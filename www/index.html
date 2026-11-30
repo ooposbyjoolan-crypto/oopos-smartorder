@@ -169,7 +169,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .rays .chip{height:42px;font-size:15px}
 .rays .chip.on{background:var(--ac);border-color:var(--ac)}
 @media (max-width:520px){.prow{flex-wrap:wrap}.prow .bt{width:100%;justify-content:flex-start}}
-.demo{background:#7c3aed;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:4px}
+.demo{flex:0 0 auto;background:#7c3aed;color:#fff;text-align:center;font-size:13px;font-weight:800;padding:6px 10px}
+.demo[hidden]{display:none}
 @media (max-width:900px){
   .main{grid-template-columns:minmax(0,1fr)}
   .pgrid{padding-bottom:96px;grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
@@ -273,6 +274,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
 <!-- ============ PLAN DE SALLE ============ -->
 <section class="scr" id="s-plan">
+  <div class="demo demo-band" hidden>MODE DÉMONSTRATION — aucune commande n'est envoyée à OOPOS (⚙ → Serveur)</div>
   <div class="hd"><div class="logo">O</div><div class="tt"><b>Plan de salle</b><small id="plan-sub"></small></div><span class="net" id="net2"><i></i><span>En ligne</span></span><button class="hbtn" data-act="refresh-cat" title="Recharger les articles">⟳</button><button class="hbtn" data-act="logout">Changer</button></div>
   <div class="zones" id="zones"></div>
   <div class="legend"><span><i style="background:var(--ln)"></i>Libre</span><span><i style="background:var(--wa)"></i>En saisie</span><span><i style="background:var(--bl)"></i>Envoyée</span><span><i style="background:#f5a524"></i>En attente réseau</span><span><i style="background:var(--er)"></i>Erreur</span></div>
@@ -281,6 +283,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
 <!-- ============ PRISE DE COMMANDE ============ -->
 <section class="scr" id="s-order">
+  <div class="demo demo-band" hidden>MODE DÉMONSTRATION — aucune commande n'est envoyée à OOPOS (⚙ → Serveur)</div>
   <div class="hd"><button class="hbtn" data-act="back-plan">← Plan</button><div class="tt"><b id="o-title">Table</b><small id="o-sub"></small></div><span class="net" id="net3"><i></i><span>En ligne</span></span></div>
   <div class="main">
     <div class="catl">
@@ -679,10 +682,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     if (t.sent.length) {
       h += '<div class="sec">Déjà envoyé</div>' + t.sent.slice().reverse().map(function (s) {
         var st = sentStatus(s.code), o = outbox.filter(function (x) { return x.code === s.code; })[0];
-        var lab = st === 'sent' ? '✓ À la caisse' : st === 'error' ? '✕ Erreur' : '⏳ En attente';
+        var lab = st === 'sent' ? (o && o.demo ? '✓ Démo (non envoyé)' : '✓ À la caisse') : st === 'error' ? '✕ Erreur' : '⏳ En attente';
         var cls = st === 'sent' ? 'st-sent' : st === 'error' ? 'st-err' : 'st-wait';
         var det = s.lines.map(function (l) { return l.qty + '× ' + l.name + (l.note ? ' (' + l.note + ')' : ''); }).join(', ');
         var x = '<div class="sent ' + cls + '"><div class="top"><span>' + new Date(s.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + money(s.total) + '</span><span>' + lab + '</span></div><div class="det">' + esc(det) + '</div>';
+        if (st === 'sent' && o && !o.demo && o.ticket) x += '<div class="det"><b>Pièce OOPOS n° ' + esc(o.entete || '?') + '</b> · ' + esc(o.ticket.Nature) + ' · magasin ' + esc(o.ticket.Magasin) + ' · caisse ' + esc(o.ticket.Caisse) + ' · client ' + esc(o.ticket.Client) + '</div>';
         if (st === 'error' && o) x += '<div class="det" style="color:var(--er);font-weight:700">' + esc(o.error || '') + '</div><div class="acts"><button class="btn btn-d" data-act="retry" data-k="' + s.code + '">Réessayer</button><button class="btn btn-g" data-act="restore" data-k="' + s.code + '">Reprendre pour corriger</button></div>';
         if (st === 'uncertain' && o && o.verifyError) x += '<div class="det" style="color:var(--wa);font-weight:700">' + esc(o.verifyError) + '</div>';
         return x + '</div>';
@@ -751,7 +755,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
+  function renderDemo() { Array.prototype.forEach.call(document.querySelectorAll('.demo-band'), function (el) { el.hidden = !isDemo(); }); }
   function renderNet() {
+    renderDemo();
     var pend = outbox.filter(function (o) { return o.status === 'pending' || o.status === 'uncertain'; }).length;
     var errs = outbox.filter(function (o) { return o.status === 'error'; }).length;
     var off = navigator.onLine === false;
@@ -909,8 +915,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
             if (!r.ok) { o.status = 'uncertain'; saveAll(); rerender(); return true; }   // pas de réponse : on vérifiera
             var j = r.json, d = j && j.data && j.data[0];
             if (j && j.result === 'ok' && d && d.Entete) {
-              o.status = 'sent'; o.entete = d.Entete; o.error = '';
-              toast(o.label && tableLabel(o.label) + ' envoyée à la caisse ✓');
+              o.status = 'sent'; o.entete = d.Entete; o.error = ''; o.demo = isDemo();
+              toast(isDemo() ? tableLabel(o.label) + ' : démonstration, rien n\'a été envoyé à OOPOS' : tableLabel(o.label) + ' envoyée · pièce n° ' + d.Entete + ' · caisse ' + o.ticket.Caisse + ' ✓', isDemo() ? 'in' : '', 4000);
               if (cfg.msg && !isDemo()) {
                 var form = 'magasin-expediteur=' + enc(cfg.magasin) + '&magasin-destinataire=' + enc(cfg.magasin) + '&utilisateur-expediteur=' + enc('PRISE DE COMMANDE') + '&message=' + enc(o.msgText);
                 call(cfg, 'POST', 'envoyer-message.do', '', form, 'application/x-www-form-urlencoded;charset=UTF-8');
