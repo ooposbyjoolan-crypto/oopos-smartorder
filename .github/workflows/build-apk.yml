@@ -31,6 +31,12 @@ jobs:
       - name: Créer le projet Android
         run: npx cap add android
 
+      - name: Appliquer la marque SmartOrder by OOPOS (icônes, écran de démarrage)
+        run: |
+          cp -r resources/android/res/* android/app/src/main/res/
+          for f in $(find android/app/src/main/res -name 'splash.png'); do cp resources/splash.png "$f"; done
+          ls android/app/src/main/res/mipmap-xxxhdpi
+
       - name: Autoriser le serveur local en http (http://IP) et l'appareil photo
         run: |
           M=android/app/src/main/AndroidManifest.xml
@@ -48,12 +54,14 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Renommer l'APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk OOPOS-SmartOrder.apk
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk SmartOrder-by-OOPOS.apk
+          cp SmartOrder-by-OOPOS.apk OOPOS-SmartOrder.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: oopos-smartorder-apk
-          path: OOPOS-SmartOrder.apk
+          name: smartorder-apk
+          path: SmartOrder-by-OOPOS.apk
 
       # Lien de téléchargement permanent (dernière version) :
       # https://github.com/<compte>/<dépôt>/releases/latest/download/OOPOS-SmartOrder.apk
@@ -61,7 +69,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
-          name: OOPOS Smart Order v1.${{ github.run_number }}
-          body: "Application Android OOPOS Smart Order — installer OOPOS-SmartOrder.apk sur la tablette."
-          files: OOPOS-SmartOrder.apk
+          name: SmartOrder by OOPOS v1.${{ github.run_number }}
+          body: "SmartOrder by OOPOS — la prise de commande en toute mobilité. Installer SmartOrder-by-OOPOS.apk."
+          files: |
+            SmartOrder-by-OOPOS.apk
+            OOPOS-SmartOrder.apk
           make_latest: true

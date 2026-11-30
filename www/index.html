@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d2433">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%231663D6%22/%3E%3Cpath d=%22M7 10l1.5 1.5L11 9M7 15l1.5 1.5L11 14M13 10.5h4M13 15.5h4%22 stroke=%22white%22 stroke-width=%221.8%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>OOPOS Smart Order — Prise de commande</title>
+<title>SmartOrder by OOPOS</title>
 <style>
-:root{--ac:#ff6b2c;--ac-soft:#fff1ea;--ink:#1d2433;--mu:#6b7385;--ln:#e6e8ee;--bg:#f4f5f8;--sf:#fff;--hd:#1d2433;--hdm:#aab2c5;--ok:#1f9d55;--ok-soft:#e8f6ee;--er:#e5484d;--er-soft:#fdecec;--wa:#d97706;--wa-soft:#fff7e6;--bl:#2563eb;--bl-soft:#eaf1fe;--r:14px;--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+:root{--ac:#1663d6;--ac-soft:#e8f0fd;--ink:#1d2433;--mu:#6b7385;--ln:#e6e8ee;--bg:#f4f5f8;--sf:#fff;--hd:#1d2433;--hdm:#aab2c5;--ok:#1f9d55;--ok-soft:#e8f6ee;--er:#e5484d;--er-soft:#fdecec;--wa:#d97706;--wa-soft:#fff7e6;--bl:#2563eb;--bl-soft:#eaf1fe;--r:14px;--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -18,7 +19,7 @@ input,textarea,select{outline:none}
 .scr.on{display:flex}
 /* en-tête */
 .hd{flex:0 0 auto;height:62px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--hd);color:#fff}
-.hd .logo{width:38px;height:38px;border-radius:10px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:0 0 auto}
+.hd .logo{width:38px;height:38px;border-radius:10px;background:#1663d6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:0 0 auto}
 .hd .tt{min-width:0;flex:1 1 auto}
 .hd .tt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .tt small{display:block;font-size:12px;color:var(--hdm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -58,6 +59,13 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .vbtn{height:110px;border-radius:18px;background:var(--sf);box-shadow:0 6px 20px rgba(29,36,51,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:17px}
 .vbtn .av{width:46px;height:46px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900}
 .vbtn:active{transform:scale(.97)}
+.brand{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 4px}
+.brand .logo.big{width:72px;height:72px;border-radius:18px;background:#1663d6;display:flex;align-items:center;justify-content:center}
+.brand .logo.big svg{width:44px;height:44px}
+.brand .bn{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1;text-align:left}.brand .bn em{font-style:normal;color:#1663d6}
+.brand .bb{font-size:15px;font-weight:700;letter-spacing:.35em;text-align:left;margin-top:4px}
+.bt2{font-size:13px;color:var(--mu);margin:0 0 22px!important}
+.center-title h1{margin-top:10px!important}
 .center-title{text-align:center;margin:10px 0 20px}
 .center-title h1{margin:0;font-size:24px}.center-title p{margin:6px 0 0;color:var(--mu)}
 /* plan de salle */
@@ -75,6 +83,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .tbl small{font-size:12px;color:var(--mu);font-weight:600}
 .tbl .amt{font-size:14px;font-weight:800}
 .tbl .st{position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%}
+.tbl .own{font-size:11px;font-weight:800;color:var(--mu)}
+.tbl.lock{opacity:.55}.tbl.lock b::after{content:' 🔒';font-size:14px}
+.tbl.mine .own{color:var(--ac)}
 .tbl.s-draft{border-color:var(--wa);background:var(--wa-soft)}.tbl.s-draft .st{background:var(--wa)}
 .tbl.s-sent{border-color:var(--bl);background:var(--bl-soft)}.tbl.s-sent .st{background:var(--bl)}
 .tbl.s-wait{border-color:#f5a524;background:#fff8e1}.tbl.s-wait .st{background:#f5a524;animation:pulse 1s infinite}
@@ -168,6 +179,14 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .paytot{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 12px}
 .paytot span{color:var(--mu);font-weight:700}.paytot strong{font-size:28px;font-weight:900}
 .paytot.rest strong{font-size:22px}.paytot.rest.ok strong{color:var(--ok)}.paytot.rest.ko strong{color:var(--er)}
+.qnl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qnl button{height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-size:12px;font-weight:700;color:var(--ink)}
+.qnl button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.qnl button.more{border-style:dashed;color:var(--mu)}
+.ornotes{display:flex;flex-wrap:wrap;gap:6px}
+.ornotes button{height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);font-size:12px;font-weight:700}
+.ornotes button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.famins{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.famins button{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);font-size:12px;font-weight:700}
 .pmodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
 .pmodes button{min-height:56px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);font-weight:800;font-size:14px;padding:6px}
 .pmodes button:active{background:var(--ac-soft)}
@@ -244,7 +263,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
 <!-- ============ PARAMÉTRAGE ============ -->
 <section class="scr" id="s-setup">
-  <div class="hd"><div class="logo">O</div><div class="tt"><b>Paramétrage</b><small>OOPOS Smart Order — réservé au responsable</small></div><button class="hbtn" data-act="setup-close" id="setup-close">✕</button></div>
+  <div class="hd"><div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#fff"/><path d="M8 10l1.2 1.2L11.5 9M8 14.2l1.2 1.2 2.3-2.2"/><path d="M13.5 10.2H16M13.5 14.5H16"/></svg></div><div class="tt"><b>Paramétrage</b><small>SmartOrder by OOPOS — réservé au responsable</small></div><button class="hbtn" data-act="setup-close" id="setup-close">✕</button></div>
   <div class="wrap">
     <div class="card">
       <h2>1. Connexion à OOPOS</h2>
@@ -296,7 +315,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       <h2>3. Salle et équipe</h2>
       <label class="fld"><span>Tables (une zone par ligne)</span><textarea class="inp" id="c-tables" rows="4" placeholder="Salle: 1-12&#10;Terrasse: T1-T6&#10;Bar: B1, B2, B3"></textarea><em>Format : <b>Zone: 1-12</b> (plage) ou <b>Zone: T1, T2, T3</b> (liste).</em></label>
       <label class="fld"><span>Serveurs (un par ligne : CODE_VENDEUR ; Nom affiché)</span><textarea class="inp" id="c-vendeurs" rows="4" placeholder="INES ; Inès&#10;SAMI ; Sami"></textarea><em>Le code doit exister comme vendeur dans OOPOS.</em></label>
-      <label class="fld"><span>Notes rapides (une par ligne)</span><textarea class="inp" id="c-notes" rows="4"></textarea></label>
+      <label class="fld"><span>Commentaires cuisine par famille (une ligne par famille)</span><textarea class="inp" id="c-notes" rows="6"></textarea>
+        <em>Format : <b>Famille : commentaire, commentaire</b>. La ligne <b>* :</b> s'applique à tous les articles. Ils s'affichent sous chaque article de la commande : le serveur touche pour les ajouter. Touchez une famille pour l'insérer :</em>
+        <div class="famins" id="famins"></div></label>
+      <label class="fld"><span>Commentaires de table (séparés par des virgules)</span><input class="inp" id="c-onotes" placeholder="Servir ensemble, Entrées d'abord, Urgent, Enfant, Allergie"></label>
+      <label class="fld" style="max-width:520px"><span>Tables par serveur</span><select class="inp" id="c-lock"><option value="1">Une table ouverte est réservée au serveur qui l'a ouverte</option><option value="0">Tous les serveurs peuvent ouvrir toutes les tables</option></select><em>Le code responsable permet de reprendre la table d'un autre serveur.</em></label>
       <div class="row2">
         <label class="fld"><span>Code responsable (accès au paramétrage)</span><input class="inp" id="c-pin" inputmode="numeric" maxlength="6" placeholder="4 à 6 chiffres"></label>
         <label class="fld"><span>Message à la caisse à chaque envoi</span><select class="inp" id="c-msg"><option value="0">Non</option><option value="1">Oui (droit api_envoyer_message)</option></select></label>
@@ -335,17 +358,17 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
 <!-- ============ CONNEXION SERVEUR ============ -->
 <section class="scr" id="s-login">
-  <div class="hd"><div class="logo">O</div><div class="tt"><b>OOPOS Smart Order</b><small id="login-sub">Prise de commande</small></div><span class="net" id="net1"><i></i><span>En ligne</span></span><button class="hbtn" data-act="admin" title="Paramétrage">⚙</button></div>
+  <div class="hd"><div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#fff"/><path d="M8 10l1.2 1.2L11.5 9M8 14.2l1.2 1.2 2.3-2.2"/><path d="M13.5 10.2H16M13.5 14.5H16"/></svg></div><div class="tt"><b>Smart<span style="color:#5b9cff">Order</span> <span style="font-weight:500;font-size:12px;color:var(--hdm)">by OOPOS</span></b><small id="login-sub">La prise de commande en toute mobilité</small></div><span class="net" id="net1"><i></i><span>En ligne</span></span><button class="hbtn" data-act="admin" title="Paramétrage">⚙</button></div>
   <div class="wrap">
-    <div class="center-title"><h1>Qui prend les commandes ?</h1><p>Touchez votre nom pour commencer le service</p></div>
+    <div class="center-title"><div class="brand"><span class="bi"><div class="logo big"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#fff"/><path d="M8 10l1.2 1.2L11.5 9M8 14.2l1.2 1.2 2.3-2.2"/><path d="M13.5 10.2H16M13.5 14.5H16"/></svg></div></span><div><div class="bn">Smart<em>Order</em></div><div class="bb">by OOPOS</div></div></div><p class="bt2">La prise de commande en toute mobilité</p><h1>Qui prend les commandes ?</h1><p>Touchez votre nom pour commencer le service</p></div>
     <div class="vgrid" id="vgrid"></div>
   </div>
 </section>
 
 <!-- ============ PLAN DE SALLE ============ -->
 <section class="scr" id="s-plan">
-  <div class="demo demo-band" hidden>MODE DÉMONSTRATION — aucune commande n'est envoyée à OOPOS (⚙ → Serveur)</div>
-  <div class="hd"><div class="logo">O</div><div class="tt"><b>Plan de salle</b><small id="plan-sub"></small></div><span class="net" id="net2"><i></i><span>En ligne</span></span><button class="hbtn" data-act="hist" title="Ventes encaissées">🧾</button><button class="hbtn" data-act="refresh-cat" title="Recharger les articles">⟳</button><button class="hbtn" data-act="logout">Changer</button></div>
+  <div class="demo demo-band" hidden>MODE DÉMONSTRATION — SmartOrder n'envoie rien à OOPOS (⚙ → Serveur)</div>
+  <div class="hd"><div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#fff"/><path d="M8 10l1.2 1.2L11.5 9M8 14.2l1.2 1.2 2.3-2.2"/><path d="M13.5 10.2H16M13.5 14.5H16"/></svg></div><div class="tt"><b>Plan de salle</b><small id="plan-sub"></small></div><span class="net" id="net2"><i></i><span>En ligne</span></span><button class="hbtn" data-act="hist" title="Ventes encaissées">🧾</button><button class="hbtn" data-act="refresh-cat" title="Recharger les articles">⟳</button><button class="hbtn" data-act="logout">Changer</button></div>
   <div class="zones" id="zones"></div>
   <div class="legend"><span><i style="background:var(--ln)"></i>Libre</span><span><i style="background:var(--wa)"></i>En saisie</span><span><i style="background:var(--bl)"></i>Envoyée</span><span><i style="background:#f5a524"></i>En attente réseau</span><span><i style="background:var(--er)"></i>Erreur</span></div>
   <div class="tgrid" id="tgrid"></div>
@@ -353,7 +376,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
 <!-- ============ PRISE DE COMMANDE ============ -->
 <section class="scr" id="s-order">
-  <div class="demo demo-band" hidden>MODE DÉMONSTRATION — aucune commande n'est envoyée à OOPOS (⚙ → Serveur)</div>
+  <div class="demo demo-band" hidden>MODE DÉMONSTRATION — SmartOrder n'envoie rien à OOPOS (⚙ → Serveur)</div>
   <div class="hd"><button class="hbtn" data-act="back-plan">← Plan</button><div class="tt"><b id="o-title">Table</b><small id="o-sub"></small></div><span class="net" id="net3"><i></i><span>En ligne</span></span></div>
   <div class="main">
     <div class="catl">
@@ -368,6 +391,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       <div class="ch"><h2>Commande</h2><div class="cov"><button data-act="cov" data-d="-1">−</button><span id="cov">2 couv.</span><button data-act="cov" data-d="1">+</button></div><button class="xbtn" data-act="close">✕</button></div>
       <div class="lines" id="lines"></div>
       <div class="cf">
+        <div class="ornotes" id="ornotes"></div>
         <textarea class="inp" id="onote" rows="1" style="min-height:44px" placeholder="Note pour la cuisine (allergies, ordre de service…)"></textarea>
         <div class="tot small" id="tot-sent"></div>
         <div class="tot"><span>À envoyer</span><strong id="tot">0,000 DT</strong></div>
@@ -402,7 +426,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  var DEFAULT_NOTES = 'Sans oignon\nSans piment\nBien cuit\nÀ point\nSaignant\nSans glaçons\nSans sucre\nServir en premier\nÀ emporter';
+  var DEFAULT_NOTES = '* : Sans oignon, Sans piment, Sans sel, À emporter\nPlats : Saignant, À point, Bien cuit, Sauce à part, Sans frites\nPizzas : Sans fromage, Pâte fine, Bien cuite\nBoissons : Sans glaçons, Sans sucre, Bien fraîche\nCafés : Serré, Allongé, Sans sucre';
+  var DEFAULT_ONOTES = 'Servir ensemble, Entrées d\'abord, Urgent, Enfant, Allergie';
   var cfg = LS.get('so_cfg', null);
   var cat = LS.get('so_cat', { items: [], fams: [], at: 0 });
   var tables = LS.get('so_tables', {});
@@ -526,6 +551,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('c-tables').value = c.tables || 'Salle: 1-12\nTerrasse: T1-T6';
     $('c-vendeurs').value = c.vendeurs || 'INES ; Inès';
     $('c-notes').value = c.notes || DEFAULT_NOTES;
+    $('c-onotes').value = c.onotes == null ? DEFAULT_ONOTES : c.onotes;
+    $('c-lock').value = c.lock === false ? '0' : '1';
+    $('famins').innerHTML = (cat.fams || []).map(function (f) { return '<button type="button" data-act="fam-ins" data-f="' + esc(f) + '">' + esc(f) + '</button>'; }).join('') || '<small style="color:var(--mu)">(familles disponibles après la connexion à OOPOS)</small>';
     $('c-pin').value = c.pin || '';
     $('c-msg').value = c.msg ? '1' : '0';
     $('c-sync').value = String(c.sync == null ? 30 : c.sync);
@@ -540,7 +568,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       magasin: $('c-magasin').value.trim(), caisse: parseInt($('c-caisse').value, 10) || 1,
       client: parseInt($('c-client').value, 10) || 0, nature: $('c-nature').value || 'PANIER',
       pay: $('c-pay').value === '1', print: $('c-print').value, modes: $('c-modes').value, autoFree: $('c-autofree').value !== '0',
-      tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value,
+      tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value, onotes: $('c-onotes').value, lock: $('c-lock').value !== '0',
       pin: $('c-pin').value.trim(), msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0, autoAssign: $('c-auto').value !== '0'
     };
   }
@@ -706,7 +734,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('zones').innerHTML = zones.map(function (z, i) {
       var busy = z.tables.filter(function (t) { return tableState(t) !== 'free'; }).length;
       return '<button class="chip' + (i === ui.zone ? ' on' : '') + '" data-act="zone" data-i="' + i + '">' + esc(z.name) + (busy ? ' · ' + busy : '') + '</button>';
-    }).join('');
+    }).join('') + (cfg.lock !== false ? '<button class="chip' + (ui.mine ? ' on' : '') + '" data-act="mine" style="margin-left:auto">👤 Mes tables</button>' : '');
     var z = zones[ui.zone];
     $('tgrid').innerHTML = z ? z.tables.map(function (label) {
       var st = tableState(label), t = tables[label];
@@ -718,7 +746,10 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         if (st === 'err') info += '<small style="color:var(--er)">Erreur d\'envoi</small>';
         if (st === 'draft') info += '<small style="color:var(--wa)">Non envoyée</small>';
       }
-      return '<button class="tbl s-' + st + '" data-act="open-table" data-t="' + esc(label) + '"><span class="st"></span><b>' + esc(tableShort(label)) + '</b>' + info + '</button>';
+      var own = t && t.owner && st !== 'free' ? t.owner : null, other = own && vendeur && own.code !== vendeur.code && cfg.lock !== false;
+      if (own) info += '<small class="own">' + (other ? 'Servie par ' : '') + esc(own.name) + '</small>';
+      if (ui.mine && other) return '';
+      return '<button class="tbl s-' + st + (other ? ' lock' : own ? ' mine' : '') + '" data-act="open-table" data-t="' + esc(label) + '"><span class="st"></span><b>' + esc(tableShort(label)) + '</b>' + info + '</button>';
     }).join('') : '<div class="empty">Aucune table paramétrée.</div>';
     renderNet();
   }
@@ -764,6 +795,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         var vv = [l.couleur, l.taille].filter(function (x) { return x && !/^(uni|tu|u)$/i.test(x); }).join(' ');
         return '<div class="ln"><div><div class="n">' + esc(l.name) + (vv ? ' <span class="u">(' + esc(vv) + ')</span>' : '') + '</div><div class="u">' + money(pu) + ' / u.</div></div>' +
           '<div class="t">' + money(r3(pu * l.qty)) + '</div>' + (l.note ? '<div class="note">' + esc(l.note) + '</div>' : '') +
+          (function () {
+            var qs = notesForLine(l); if (!qs.length) return '';
+            var on = noteParts(l.note).map(norm);
+            return '<div class="qnl">' + qs.map(function (q) { return '<button class="' + (on.indexOf(norm(q)) >= 0 ? 'on' : '') + '" data-act="qnl" data-u="' + l.uid + '" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') +
+              '<button class="more" data-act="note" data-u="' + l.uid + '">✎ Autre…</button>' + (l.qty > 1 ? '<button class="more" data-act="split" data-u="' + l.uid + '">Séparer 1</button>' : '') + '</div>';
+          })() +
           '<div class="ac"><div class="qty"><button data-act="dec" data-u="' + l.uid + '">−</button><span>' + l.qty + '</span><button data-act="inc" data-u="' + l.uid + '">+</button></div>' +
           '<button class="nbtn' + (l.note ? ' on' : '') + '" data-act="note" data-u="' + l.uid + '">✎ ' + (l.note ? 'Modifier' : 'Note') + '</button>' +
           '<button class="del" data-act="del" data-u="' + l.uid + '">🗑</button></div></div>';
@@ -787,6 +824,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     }
     $('lines').innerHTML = h;
     var noteEl = $('onote'); if (document.activeElement !== noteEl) noteEl.value = t.note || '';
+    var ons = String(cfg.onotes == null ? DEFAULT_ONOTES : cfg.onotes).split(',').map(function (x) { return x.trim(); }).filter(Boolean), onp = noteParts(t.note).map(norm);
+    $('ornotes').innerHTML = ons.map(function (q) { return '<button class="' + (onp.indexOf(norm(q)) >= 0 ? 'on' : '') + '" data-act="onq" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
     var dt = draftTotal(t), n = draftCount(t), stt = sentTotal(t);
     $('tot').textContent = money(dt);
     $('tot-sent').innerHTML = stt ? '<span>Déjà envoyé</span><strong>' + money(stt) + '</strong>' : '';
@@ -912,6 +951,35 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   }
 
   /* =================== ACTIONS COMMANDE =================== */
+  /* ----- Commentaires paramétrés ----- */
+  function parseNotes(txt) {
+    var g = [], by = {};
+    String(txt || '').split(/\n/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var i = line.indexOf(':');
+      if (i < 0) { g.push(line); return; }                     // ancien format : un commentaire par ligne
+      var k = line.slice(0, i).trim(), list = line.slice(i + 1).split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (k === '*' || k === '') g = g.concat(list); else by[norm(k)] = (by[norm(k)] || []).concat(list);
+    });
+    return { g: g, by: by };
+  }
+  function notesForLine(l) {
+    var pn = parseNotes(cfg.notes == null ? DEFAULT_NOTES : cfg.notes), p = cat.items.filter(function (x) { return x.code === l.code; })[0], out = [];
+    if (p) { out = out.concat(pn.by[norm(p.fam)] || []); if (p.ray) out = out.concat(pn.by[norm(p.ray)] || []); }
+    out = out.concat(pn.g);
+    return out.filter(function (x, i) { return out.indexOf(x) === i; });
+  }
+  function noteParts(n) { return String(n || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function toggleIn(n, q) {
+    var parts = noteParts(n), i = parts.map(norm).indexOf(norm(q));
+    if (i >= 0) parts.splice(i, 1); else parts.push(q);
+    return parts.join(', ');
+  }
+  function mergeTwins(t, l) {
+    var twin = t.draft.filter(function (x) { return x !== l && x.code === l.code && x.couleur === l.couleur && x.taille === l.taille && x.note === l.note; })[0];
+    if (twin) { twin.qty += l.qty; t.draft.splice(t.draft.indexOf(l), 1); }
+  }
+
   function addProduct(code, variant) {
     var p = cat.items.filter(function (x) { return x.code === code; })[0]; if (!p) return;
     if (!variant && p.variants.length > 1) {
@@ -923,6 +991,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     }
     var v = variant || p.variants[0];
     var t = T(ui.table); if (!t.openedAt) t.openedAt = Date.now();
+    if (!t.owner && vendeur) t.owner = { code: vendeur.code, name: vendeur.name };
     var line = t.draft.filter(function (l) { return l.code === code && l.couleur === v.couleur && l.taille === v.taille && !l.note; })[0];
     if (line) line.qty++;
     else t.draft.push({ uid: uid(), code: code, name: p.name, couleur: v.couleur, taille: v.taille, price: v.price, remise: v.remise, qty: 1, note: '' });
@@ -937,7 +1006,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     else if (act === 'del') t.draft.splice(t.draft.indexOf(l), 1);
     else if (act === 'note') {
       ui.noteUid = u; $('m-note-t').textContent = 'Note · ' + l.name; $('m-note-in').value = l.note || '';
-      $('m-note-q').innerHTML = String(cfg.notes || '').split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (q) { return '<button class="chip" data-act="qn" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
+      $('m-note-q').innerHTML = notesForLine(l).map(function (q) { return '<button class="chip" data-act="qn" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
       openLayer('m-note'); return;
     }
     if (!t.draft.length && !t.sent.length) t.openedAt = 0;
@@ -1431,9 +1500,17 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       case 'refresh-cat': toast('Synchronisation des articles…', 'in'); refreshCatalog(false).then(function () { if ($('s-plan').classList.contains('on')) renderPlan(); }, function () {}); break;
       // plan
       case 'zone': ui.zone = +b.getAttribute('data-i'); renderPlan(); break;
+      case 'mine': ui.mine = !ui.mine; renderPlan(); break;
       case 'open-table':
-        ui.table = b.getAttribute('data-t'); ui.ray = 'all'; ui.fam = 'all'; ui.q = ''; $('q').value = '';
-        show('s-order'); renderFams(); renderProducts(); renderCart(); break;
+        var otl = b.getAttribute('data-t'), ot = tables[otl];
+        var goTable = function () { ui.table = otl; ui.ray = 'all'; ui.fam = 'all'; ui.q = ''; $('q').value = ''; show('s-order'); renderFams(); renderProducts(); renderCart(); };
+        if (cfg.lock !== false && ot && ot.owner && vendeur && ot.owner.code !== vendeur.code && tableState(otl) !== 'free') {
+          confirmBox(tableLabel(otl) + ' est servie par ' + ot.owner.name,
+            '<p>Seul ' + esc(ot.owner.name) + ' peut ouvrir cette table.</p><p>Pour la reprendre (changement de serveur, fin de service…), le <b>code responsable</b> est demandé.</p>',
+            'Reprendre la table', function () { askPin(function () { ot.owner = { code: vendeur.code, name: vendeur.name }; saveAll(); toast(tableLabel(otl) + ' reprise par ' + vendeur.name, 'in'); goTable(); }); });
+          break;
+        }
+        goTable(); break;
       case 'back-plan': show('s-plan'); renderPlan(); checkPaid(); break;
       // commande
       case 'fam': ui.fam = b.getAttribute('data-f'); renderFams(); renderProducts(); break;
@@ -1442,6 +1519,20 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         var p = cat.items.filter(function (x) { return x.code === b.getAttribute('data-c'); })[0];
         closeLayers(); if (p) addProduct(p.code, p.variants[+b.getAttribute('data-i')]); break;
       case 'inc': case 'dec': case 'del': case 'note': lineAct(a, b.getAttribute('data-u')); break;
+      case 'qnl':
+        var tq = T(ui.table), lq = findLine(b.getAttribute('data-u'));
+        if (lq) { lq.note = toggleIn(lq.note, b.getAttribute('data-q')).slice(0, 120); mergeTwins(tq, lq); saveAll(); renderCart(); }
+        break;
+      case 'split':   // isoler 1 portion pour lui donner un commentaire différent
+        var ts = T(ui.table), ls = findLine(b.getAttribute('data-u'));
+        if (ls && ls.qty > 1) { ls.qty--; var cp = JSON.parse(JSON.stringify(ls)); cp.uid = uid(); cp.qty = 1; cp.note = ''; ts.draft.splice(ts.draft.indexOf(ls) + 1, 0, cp); saveAll(); renderCart(); toast('1 portion séparée : ajoutez-lui son commentaire', 'in'); }
+        break;
+      case 'onq':
+        var to = T(ui.table); to.note = toggleIn(to.note, b.getAttribute('data-q')).slice(0, 200); $('onote').value = to.note; saveAll(); renderCart(); break;
+      case 'fam-ins':
+        var ta = $('c-notes'), fn = b.getAttribute('data-f');
+        if (parseNotes(ta.value).by[norm(fn)]) { toast('« ' + fn + ' » est déjà dans la liste', 'in'); break; }
+        ta.value = ta.value.replace(/\s+$/, '') + '\n' + fn + ' : '; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); break;
       case 'qn': var inp = $('m-note-in'), q = b.getAttribute('data-q'); inp.value = inp.value.trim() ? inp.value.trim().replace(/[,\s]+$/, '') + ', ' + q : q; break;
       case 'note-save': saveNote(); break;
       case 'cov': var t = T(ui.table); t.covers = Math.max(1, Math.min(99, t.covers + +b.getAttribute('data-d'))); saveAll(); renderCart(); break;
