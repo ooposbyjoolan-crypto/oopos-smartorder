@@ -1,0 +1,10 @@
+{
+  "appId": "tn.zai.oopos.smartorder",
+  "appName": "OOPOS Smart Order",
+  "webDir": "www",
+  "server": { "androidScheme": "https", "cleartext": true },
+  "android": { "allowMixedContent": true },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

@@ -1,0 +1,53 @@
+# Construit l'application Android (APK) à chaque modification, sans Android Studio.
+# Résultat : onglet « Actions » du dépôt → dernière exécution → « Artifacts » → oopos-smartorder-apk
+name: Construire l'APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Installer Capacitor
+        run: npm install
+
+      - name: Créer le projet Android
+        run: npx cap add android
+
+      - name: Autoriser le serveur local en http (http://IP) et l'appareil photo
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' $M
+          grep -q 'android.permission.CAMERA' $M || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />#' $M
+          cat $M
+
+      - name: Copier l'application web dans le projet Android
+        run: npx cap sync android
+
+      - name: Compiler l'APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renommer l'APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk OOPOS-SmartOrder.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oopos-smartorder-apk
+          path: OOPOS-SmartOrder.apk
