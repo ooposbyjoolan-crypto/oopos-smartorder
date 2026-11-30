@@ -155,7 +155,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .plist{flex:1 1 auto;overflow-y:auto;padding:4px 14px 40px}
 .pgrp{font-size:12px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;padding:14px 2px 6px}
 .prow{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:8px 10px;margin-bottom:8px}
-.prow.hid{opacity:.5}
+.prow.hid .tap{opacity:.55}
 .prow .th{flex:0 0 64px;width:64px;height:64px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;position:relative}
 .prow .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .prow .inf{flex:1 1 auto;min-width:0}
@@ -179,6 +179,32 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .hrow .i{flex:1;min-width:160px}.hrow .i b{display:block}.hrow .i small{color:var(--mu)}
 .hrow .btn{height:38px;font-size:13px;padding:0 12px}
 .bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.frow{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.frow .sw{cursor:pointer}.frow.on .sw{background:var(--ok)}.frow.on .sw::after{transform:translateX(22px)}
+.frow.part .sw{background:#f5a524}.frow.part .sw::after{transform:translateX(11px)}
+.frow .fn{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column}
+.frow .fn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .fn small{color:var(--mu);font-size:12px}
+.frow .go{font-size:22px;color:var(--mu);padding:0 4px}
+.rayh{font-size:12px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;padding:14px 2px 6px}
+.back-fam{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:10px;background:var(--ac-soft);color:var(--ac);font-weight:800;font-size:13px;margin:6px 0}
+@media (max-width:640px){
+  #s-photos .tool{padding:8px 10px 6px;gap:8px}
+  #ph-flt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0}#ph-flt::-webkit-scrollbar{display:none}
+  #ph-flt button{flex:0 0 auto}
+  #s-photos .bulk{position:absolute;left:0;right:0;bottom:0;z-index:20;background:var(--sf);border-top:1px solid var(--ln);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  #s-photos .bulk .cnt{grid-column:1/-1;margin:0;text-align:center;font-size:12px}
+  #s-photos .bulk .btn{height:44px;font-size:12px;padding:0 6px;white-space:normal;line-height:1.1}
+  .plist{padding:4px 10px 130px}
+  .prow{padding:6px 8px;gap:8px;flex-wrap:nowrap}
+  .prow .th{flex:0 0 44px;width:44px;height:44px;font-size:14px}
+  .prow .tap{gap:8px}.prow .inf b{font-size:13px}.prow .inf small{font-size:11px}
+  .prow .tag{display:none}
+  .prow .bt{width:auto}.prow .bt .btn{height:40px;padding:0 10px}
+  .prow .bt .btn-g{display:none}
+  .pgrp{flex-wrap:wrap}.pgrp span{flex:1 1 100%}
+  .sw{flex:0 0 46px;width:46px;height:28px}.sw::after{width:22px;height:22px}
+  .prow.on .sw::after,.frow.on .sw::after{transform:translateX(18px)}.frow.part .sw::after{transform:translateX(9px)}
+}
 .bulk .btn{height:40px;font-size:13px;padding:0 12px}
 .bulk .cnt{font-size:13px;font-weight:800;color:var(--mu);margin-right:auto}
 .pgrp{display:flex;align-items:center;gap:8px}
@@ -192,7 +218,6 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .rays{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.rays::-webkit-scrollbar{display:none}
 .rays .chip{height:42px;font-size:15px}
 .rays .chip.on{background:var(--ac);border-color:var(--ac)}
-@media (max-width:520px){.prow{flex-wrap:wrap}.prow .bt{width:100%;justify-content:flex-start}}
 .demo{flex:0 0 auto;background:#7c3aed;color:#fff;text-align:center;font-size:13px;font-weight:800;padding:6px 10px}
 .demo[hidden]{display:none}
 @media (max-width:900px){
@@ -256,10 +281,15 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         <label class="fld"><span>Encaissement depuis la tablette</span><select class="inp" id="c-pay"><option value="0">Non (encaissement à la caisse centrale)</option><option value="1">Oui (vente envoyée à OOPOS, nature VENTE)</option></select><em>Droit api_import_tickets. Le ticket est une vraie vente OOPOS.</em></label>
         <label class="fld"><span>Ticket de caisse après encaissement</span><select class="inp" id="c-print"><option value="ask">Proposer l'impression</option><option value="auto">Imprimer automatiquement</option><option value="no">Ne pas imprimer</option></select><em>Droit api_ticket_pdf (ticket OOPOS officiel).</em></label>
       </div>
-      <label class="fld" style="max-width:520px"><span>Quand la caisse encaisse un panier de la tablette</span><select class="inp" id="c-autofree"><option value="1">Libérer automatiquement la table (vérification chaque minute)</option><option value="0">Ne rien faire (libération manuelle)</option></select><em>Droit api_query (ou api_export_tickets).</em></label>
+      <label class="fld" style="max-width:520px"><span>Quand la caisse encaisse un panier de la tablette</span><select class="inp" id="c-autofree"><option value="1">Libérer automatiquement la table (vérification toutes les 20 secondes)</option><option value="0">Ne rien faire (libération manuelle)</option></select><em>Droit api_query (ou api_export_tickets).</em></label>
       <label class="fld"><span>Modes de règlement proposés (un par ligne : CODE ; Libellé)</span><textarea class="inp" id="c-modes" rows="4" placeholder="300 ; Espèces&#10;100 ; Carte bancaire&#10;200 ; Chèque"></textarea><em>Le CODE doit être celui du mode de règlement dans OOPOS. Supprimez les lignes à ne pas proposer.</em></label>
       <div class="acts"><button class="btn btn-d" type="button" data-act="import-modes">Importer les modes de règlement OOPOS</button></div>
       <div id="modes-msg"></div>
+      <div id="modes-pick" style="display:none;margin-top:10px">
+        <div class="row2"><label class="fld"><span>Colonne du CODE (utilisé par OOPOS)</span><select class="inp" id="mp-code"></select></label>
+        <label class="fld"><span>Colonne du LIBELLÉ</span><select class="inp" id="mp-lib"></select></label></div>
+        <div style="overflow-x:auto;border:1px solid var(--ln);border-radius:10px"><table id="mp-prev" style="border-collapse:collapse;font-size:12px;width:100%"></table></div>
+      </div>
     </div>
 
     <div class="card">
@@ -295,6 +325,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   <div class="tool">
     <label class="search"><span>🔍</span><input type="search" id="ph-q" placeholder="Rechercher un article…" autocomplete="off"></label>
     <div class="rays" id="ph-ray"></div>
+    <div class="seg" id="ph-view"><button type="button" data-act="ph-view" data-v="fam" class="on">Par famille</button><button type="button" data-act="ph-view" data-v="art">Par article</button></div>
     <div class="seg" id="ph-flt"><button type="button" data-act="ph-flt" data-f="all" class="on">Tous</button><button type="button" data-act="ph-flt" data-f="on">Affectés</button><button type="button" data-act="ph-flt" data-f="off">Non affectés</button><button type="button" data-act="ph-flt" data-f="nophoto">Sans photo</button></div>
     <div class="bulk"><span class="cnt" id="ph-cnt"></span><button type="button" class="btn btn-d" data-act="bulk" data-v="1">✓ Affecter la sélection</button><button type="button" class="btn btn-g" data-act="bulk" data-v="0">Retirer la sélection</button><button type="button" class="btn btn-g" data-act="bulk-inv">Inverser</button></div>
   </div>
@@ -359,7 +390,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   <div id="pay-lines"></div><div class="paytot rest" id="pay-rest-b"><span id="pay-rest-l">Reste à payer</span><strong id="pay-rest"></strong></div></div>
   <div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-p" data-act="pay-go" id="pay-go">Valider l'encaissement</button></div></div>
 <div class="md" id="m-done" style="width:460px"><div class="mh"><h3 id="done-t">Encaissement</h3></div><div class="mb" id="done-b"></div><div class="mf" id="done-f"></div></div>
-<div class="md" id="m-hist" style="width:640px"><div class="mh"><h3>Ventes encaissées sur cette tablette</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="hist" id="hist-l"></div></div></div>
+<div class="md" id="m-hist" style="width:640px"><div class="mh"><h3>Ventes encaissées sur cette tablette</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="acts" style="margin:0 0 12px;align-items:center"><input class="inp" id="hist-n" type="number" inputmode="numeric" placeholder="N° de pièce OOPOS" style="max-width:220px"><button class="btn btn-d" data-act="print-n">🖨 Imprimer ce ticket</button></div><div class="hist" id="hist-l"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -380,7 +411,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   var assign = LS.get('so_assign', null);   // code article → true (affecté) / false (retiré)
   if (!assign) { assign = {}; LS.get('so_hidden', []).forEach(function (c) { assign[c] = false; }); LS.set('so_assign', assign); }
   var photos = {};   // photos prises sur la tablette (IndexedDB) : code article -> image
-  var ui = { zone: 0, table: null, ray: 'all', fam: 'all', q: '', noteUid: null, confirm: null, pin: '', pinOk: null, phRay: 'all', phQ: '', phFlt: 'all', phCode: null };
+  var ui = { phView: 'fam', phFam: null, zone: 0, table: null, ray: 'all', fam: 'all', q: '', noteUid: null, confirm: null, pin: '', pinOk: null, phRay: 'all', phQ: '', phFlt: 'all', phCode: null };
 
   function saveAll() { LS.set('so_tables', tables); LS.set('so_outbox', outbox); }
   function isDemo() { return !cfg || !cfg.server; }
@@ -785,6 +816,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var q = norm(ui.phQ.trim());
     return cat.items.filter(function (p) {
       if (ui.phRay !== 'all' && p.ray !== ui.phRay) return false;
+      if (ui.phFam && p.fam !== ui.phFam) return false;
       if (q && norm(p.name + ' ' + p.code + ' ' + p.fam + ' ' + p.ray).indexOf(q) < 0) return false;
       if (ui.phFlt === 'nophoto' && photoOf(p)) return false;
       if (ui.phFlt === 'on' && !isOn(p.code)) return false;
@@ -802,12 +834,31 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       rays.map(function (r) { return '<button class="chip' + (ui.phRay === r ? ' on' : '') + '" data-act="ph-ray" data-r="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#ph-flt button'), function (b) { b.classList.toggle('on', b.getAttribute('data-f') === ui.phFlt); });
     var list = phList();
+    Array.prototype.forEach.call(document.querySelectorAll('#ph-view button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === (ui.phFam ? 'art' : ui.phView)); });
+    $('ph-flt').style.display = (ui.phView === 'art' || ui.phFam) ? '' : 'none';
     $('ph-cnt').textContent = list.length + ' article(s) dans la sélection';
+    if (ui.phView === 'fam' && !ui.phFam && !ui.phQ.trim()) {
+      if (!cat.items.length) { $('plist').innerHTML = '<div class="empty">Aucun article chargé. Vérifiez la connexion (section 1) puis touchez ⟳.</div>'; return; }
+      var fams = {}, forder = [];
+      list.forEach(function (p) { var k = (p.ray || '') + '|' + p.fam; if (!fams[k]) { fams[k] = { ray: p.ray, fam: p.fam, codes: [] }; forder.push(k); } fams[k].codes.push(p.code); });
+      forder.sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+      var hh = '', lastR = null;
+      ui.phGroups = forder.map(function (k) { return fams[k].codes; });
+      forder.forEach(function (k, i) {
+        var f = fams[k], on = f.codes.filter(isOn).length, cls = on === f.codes.length ? ' on' : on ? ' part' : '';
+        if (f.ray !== lastR) { hh += '<div class="rayh">' + esc(f.ray || 'Sans rayon') + '</div>'; lastR = f.ray; }
+        hh += '<div class="frow' + cls + '"><span class="sw" data-act="fam-tog" data-g="' + i + '"></span>' +
+          '<button class="fn" data-act="fam-open" data-f="' + esc(f.fam) + '"><b>' + esc(f.fam) + '</b><small>' + on + ' / ' + f.codes.length + ' article(s) affecté(s)</small></button>' +
+          '<button class="go" data-act="fam-open" data-f="' + esc(f.fam) + '">›</button></div>';
+      });
+      $('plist').innerHTML = hh || '<div class="empty">Aucun article.</div>';
+      return;
+    }
     if (!cat.items.length) { $('plist').innerHTML = '<div class="empty">Aucun article chargé. Vérifiez la connexion (section 1) puis touchez ⟳.</div>'; return; }
     if (!list.length) { $('plist').innerHTML = '<div class="empty">Aucun article dans cette sélection.</div>'; return; }
     var groups = {}, order = [];
     list.forEach(function (p) { var g = (p.ray ? p.ray + ' › ' : '') + p.fam; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(p); });
-    var h = '';
+    var h = ui.phFam ? '<button class="back-fam" data-act="fam-back">← Toutes les familles</button>' : '';
     order.forEach(function (g, gi) {
       var ps = groups[g], on = ps.filter(function (p) { return isOn(p.code); }).length;
       h += '<div class="pgrp"><span>' + esc(g) + ' · ' + on + '/' + ps.length + '</span>' +
@@ -1066,23 +1117,48 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   }
 
   /* ----- Import des modes de règlement (query.do : table modesreglement, lecture seule) ----- */
-  function importModes(c) {
+  function modeRowsFetch(c) {
     return call(c, 'POST', 'query.do', '', 'SELECT * FROM modesreglement LIMIT 300', 'text/plain;charset=UTF-8', 30000).then(function (r) {
       if (!r.ok || !r.json || r.json.result !== 'ok' || !Array.isArray(r.json.data)) throw new Error(plainError(r) + ' — droit api_query requis sur la clé API.');
-      var rows = r.json.data; if (!rows.length) throw new Error('Aucun mode de règlement trouvé dans OOPOS.');
-      var keys = Object.keys(rows[0]);
-      function pick(re) { for (var i = 0; i < keys.length; i++) if (re.test(keys[i])) return keys[i]; return null; }
-      var kc = pick(/^(modereg|mode_?reglement|code|mode|id)$/i) || keys[0];
-      var kl = pick(/libel|designation|intitul|^nom$|label/i) || keys[1] || kc;
-      var ka = pick(/^actif$/i), km = pick(/magasin/i), kn = pick(/^nature/i);
-      var out = rows.filter(function (x) {
-        if (ka && String(x[ka]) === '0') return false;
-        if (kn && /avoir|acompte/i.test(String(x[kn]))) return false;
-        if (km && c.magasin && String(x[km] || '').trim() && String(x[km]).toUpperCase().indexOf(String(c.magasin).toUpperCase()) < 0) return false;
-        return true;
-      }).map(function (x) { return String(x[kc]).trim() + ' ; ' + String(x[kl] == null || x[kl] === '' ? x[kc] : x[kl]).trim(); });
-      return { lines: out, cols: keys, kc: kc, kl: kl, total: rows.length };
+      if (!r.json.data.length) throw new Error('Aucun mode de règlement trouvé dans OOPOS.');
+      return r.json.data;
     });
+  }
+  function guessCols(rows) {
+    var keys = Object.keys(rows[0]);
+    function pick(re) { for (var i = 0; i < keys.length; i++) if (re.test(keys[i])) return keys[i]; return null; }
+    return { keys: keys, code: pick(/^(modereg|mode_?reg(lement)?)$/i) || pick(/^(code|mode)$/i) || keys[0], lib: pick(/libel|designation|intitul|^nom$|label/i) || keys[1] || keys[0] };
+  }
+  function modesFromRows(rows, kc, kl, magasin) {
+    var keys = Object.keys(rows[0]);
+    function pick(re) { for (var i = 0; i < keys.length; i++) if (re.test(keys[i])) return keys[i]; return null; }
+    var ka = pick(/^actif$/i), km = pick(/magasin/i), kn = pick(/^nature/i);
+    return rows.filter(function (x) {
+      if (ka && String(x[ka]) === '0') return false;
+      if (kn && /avoir|acompte/i.test(String(x[kn]))) return false;
+      if (km && magasin && String(x[km] || '').trim() && String(x[km]).toUpperCase().indexOf(String(magasin).toUpperCase()) < 0) return false;
+      return String(x[kc] == null ? '' : x[kc]).trim() !== '';
+    }).map(function (x) { return String(x[kc]).trim() + ' ; ' + String(x[kl] == null || x[kl] === '' ? x[kc] : x[kl]).trim(); });
+  }
+  function renderModePick() {
+    var rows = ui.modeRows; if (!rows) return;
+    var kc = $('mp-code').value, kl = $('mp-lib').value, keys = Object.keys(rows[0]);
+    $('mp-prev').innerHTML = '<tr>' + keys.map(function (k) { return '<th style="text-align:left;padding:6px;border-bottom:1px solid var(--ln);background:' + (k === kc ? 'var(--ok-soft)' : k === kl ? 'var(--bl-soft)' : 'var(--bg)') + '">' + esc(k) + '</th>'; }).join('') + '</tr>' +
+      rows.slice(0, 8).map(function (x) { return '<tr>' + keys.map(function (k) { return '<td style="padding:6px;border-bottom:1px solid var(--ln);white-space:nowrap">' + esc(x[k]) + '</td>'; }).join('') + '</tr>'; }).join('');
+    var lines = modesFromRows(rows, kc, kl, readSetup().magasin);
+    $('c-modes').value = lines.join('\n');
+    setMsg('modes-msg', 'ok', lines.length + ' mode(s) prêt(s). Vérifiez que la colonne <b>verte</b> contient bien le code du mode de règlement (ex. 300, CB, ESP), puis supprimez les lignes à ne pas proposer et enregistrez.');
+  }
+  // Vérifie que chaque code configuré existe dans OOPOS (un code inconnu est ignoré par OOPOS → vente refusée)
+  var modesChecked = null;
+  function checkModes() {
+    if (isDemo() || modesChecked === cfg.modes) return Promise.resolve([]);
+    return modeRowsFetch(cfg).then(function (rows) {
+      var all = {}; rows.forEach(function (x) { Object.keys(x).forEach(function (k) { all[String(x[k]).trim().toUpperCase()] = true; }); });
+      var bad = parseModes(cfg.modes).filter(function (m) { return !all[String(m.code).trim().toUpperCase()]; });
+      if (!bad.length) modesChecked = cfg.modes;
+      return bad;
+    }, function () { return []; });   // sans droit api_query : pas de vérification
   }
 
   /* =================== LIBÉRATION AUTOMATIQUE : encaissement détecté en caisse ===================
@@ -1134,7 +1210,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       if (Object.keys(changed).length) { saveAll(); rerender(); }
     }, function () { paidBusy = false; });
   }
-  setInterval(checkPaid, 60000);
+  setInterval(checkPaid, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkPaid(); processOutbox(); } });
 
   /* =================== FILE D'ENVOI + ANTI-DOUBLON ===================
      pending   : à envoyer
@@ -1193,7 +1270,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
             var j = r.json, d = j && j.data && j.data[0];
             if (o.kind === 'vente') {
               if (j && j.result === 'ok' && d && d.Entete) { o.status = 'sent'; o.entete = d.Entete; o.error = ''; o.demo = isDemo(); }
-              else { o.status = 'error'; o.error = friendly(d && d.Erreur ? d.Erreur : plainError(r)); }
+              else {
+                o.status = 'error'; var em = d && d.Erreur ? d.Erreur : plainError(r);
+                o.error = /total des paiements .* <> 0/i.test(em)
+                  ? 'OOPOS n\'a reconnu aucun mode de règlement (codes inconnus : ' + o.ticket.Reglements.map(function (x) { return x.ModeReg; }).join(', ') + '). Corrigez les codes dans ⚙ → section 2 (bouton « Importer les modes de règlement OOPOS »). ⚠ Un panier incomplet est resté dans la caisse : supprimez-le dans Paniers.'
+                  : friendly(em) + (/validation de panier/i.test(em) ? ' ⚠ Un panier incomplet a pu rester dans la caisse : vérifiez Paniers.' : '');
+              }
               saveAll(); rerender(); saleDone(o); return false;
             }
             if (!pieceMode() && d && /total des paiements/i.test(d.Erreur || '')) {
@@ -1241,8 +1323,16 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         if (pm) { ui.pay.lines.push({ code: pm.code, label: pm.label, amount: pst.rest > 0 ? pst.rest : 0 }); renderPay(); }
         break;
       case 'pay-del': ui.pay.lines.splice(+b.getAttribute('data-i'), 1); renderPay(); break;
-      case 'pay-go': payGo(); break;
+      case 'pay-go':
+        $('pay-go').disabled = true; $('pay-go').textContent = 'Vérification…';
+        checkModes().then(function (bad) {
+          $('pay-go').textContent = 'Valider l\'encaissement';
+          if (bad.length) { $('pay-go').disabled = false; toast('Mode(s) inconnu(s) dans OOPOS : ' + bad.map(function (m) { return m.label + ' (code ' + m.code + ')'; }).join(', ') + '. Corrigez les codes dans ⚙ → section 2.', 'er', 9000); return; }
+          payGo();
+        });
+        break;
       case 'print': printTicket(b.getAttribute('data-e')); break;
+      case 'print-n': var pn = $('hist-n').value.trim(); if (pn) printTicket(pn); else toast('Saisissez un n° de pièce (ex. 43)', 'er'); break;
       case 'hist': renderHist(); openLayer('m-hist'); break;
       case 'retry-sale': var rs = outbox.filter(function (x) { return x.code === b.getAttribute('data-k'); })[0]; if (rs) { rs.status = 'pending'; rs.error = ''; ui.waitSale = rs.code; saveAll(); showDone('Encaissement ' + tableLabel(rs.label), '<p>Nouvel envoi…</p>', ''); processOutbox(); } break;
       case 'sale-restore':
@@ -1256,19 +1346,27 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         var cm = readSetup();
         if (!cm.server) { setMsg('modes-msg', 'in', 'Indisponible en mode démonstration. Exemple : « 300 ; Espèces ».'); break; }
         setMsg('modes-msg', 'in', 'Lecture des modes de règlement dans OOPOS…');
-        importModes(cm).then(function (res) {
-          $('c-modes').value = res.lines.join('\n');
-          setMsg('modes-msg', 'ok', res.lines.length + ' mode(s) importé(s) sur ' + res.total + ' (colonnes utilisées : code = <b>' + esc(res.kc) + '</b>, libellé = <b>' + esc(res.kl) + '</b>). Supprimez les lignes à ne pas proposer, puis enregistrez.');
+        modeRowsFetch(cm).then(function (rows) {
+          ui.modeRows = rows; var g = guessCols(rows);
+          $('mp-code').innerHTML = g.keys.map(function (k) { return '<option' + (k === g.code ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+          $('mp-lib').innerHTML = g.keys.map(function (k) { return '<option' + (k === g.lib ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+          $('modes-pick').style.display = ''; renderModePick();
         }, function (er) { setMsg('modes-msg', 'er', esc(er.message) + '<br>Vous pouvez aussi les saisir à la main : « CODE ; Libellé ».'); });
         break;
       // articles et photos
       case 'open-photos':
-        ui.phQ = ''; $('ph-q').value = ''; show('s-photos'); renderPhotos();
+        ui.phFam = null; ui.phQ = ''; $('ph-q').value = ''; show('s-photos'); renderPhotos();
         if (!cat.items.length) { loadCatalog(cfg || readSetup()).then(function (cc) { cat = cc; LS.set('so_cat', cat); renderPhotos(); }, function (er) { toast(er.message, 'er', 5000); }); }
         break;
       case 'photos-back': show('s-setup'); break;   // les champs saisis restent en place
       case 'ph-reload': loadCatalog(cfg || readSetup()).then(function (cc) { cat = cc; LS.set('so_cat', cat); renderPhotos(); toast(cat.items.length + ' articles chargés', 'in'); }, function (er) { toast(er.message, 'er', 5000); }); break;
-      case 'ph-ray': ui.phRay = b.getAttribute('data-r'); renderPhotos(); break;
+      case 'ph-ray': ui.phRay = b.getAttribute('data-r'); ui.phFam = null; renderPhotos(); break;
+      case 'ph-view': ui.phView = b.getAttribute('data-v'); ui.phFam = null; renderPhotos(); break;
+      case 'fam-open': ui.phFam = b.getAttribute('data-f'); ui.phFlt = 'all'; renderPhotos(); $('plist').scrollTop = 0; break;
+      case 'fam-back': ui.phFam = null; renderPhotos(); break;
+      case 'fam-tog':
+        var fg = ui.phGroups[+b.getAttribute('data-g')] || [], allOn = fg.every(isOn);
+        setOn(fg, !allOn); renderPhotos(); break;
       case 'ph-flt': ui.phFlt = b.getAttribute('data-f'); renderPhotos(); break;
       case 'ph-take': ui.phCode = b.getAttribute('data-c'); $('ph-file').value = ''; $('ph-file').click(); break;
       case 'ph-del': var dc = b.getAttribute('data-c'); delete photos[dc]; dbPut(dc, null).then(renderPhotos); break;
@@ -1336,7 +1434,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       case 'open-table':
         ui.table = b.getAttribute('data-t'); ui.ray = 'all'; ui.fam = 'all'; ui.q = ''; $('q').value = '';
         show('s-order'); renderFams(); renderProducts(); renderCart(); break;
-      case 'back-plan': show('s-plan'); renderPlan(); break;
+      case 'back-plan': show('s-plan'); renderPlan(); checkPaid(); break;
       // commande
       case 'fam': ui.fam = b.getAttribute('data-f'); renderFams(); renderProducts(); break;
       case 'add': addProduct(b.getAttribute('data-c')); break;
@@ -1380,6 +1478,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   });
   $('q').addEventListener('input', function () { ui.q = this.value; renderProducts(); });
   $('ph-q').addEventListener('input', function () { ui.phQ = this.value; renderPhotos(); });
+  $('mp-code').addEventListener('change', renderModePick);
+  $('mp-lib').addEventListener('change', renderModePick);
   $('pay-lines').addEventListener('input', function (e) {
     var i = e.target.getAttribute('data-pl'); if (i == null) return;
     ui.pay.lines[+i].amount = e.target.value;
