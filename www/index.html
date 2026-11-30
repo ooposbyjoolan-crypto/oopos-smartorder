@@ -219,7 +219,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       <p class="sub">Toutes les commandes sont envoyées au nom de ce client ; la table est écrite dans la commande.</p>
       <div class="row2">
         <label class="fld"><span>N° du client « SALLE »</span><input class="inp" id="c-client" type="number" placeholder="ex. 36"></label>
-        <label class="fld"><span>Nature des pièces</span><select class="inp" id="c-nature"><option value="COMMANDE">COMMANDE</option><option value="RESERVATION">RESERVATION</option></select></label>
+        <label class="fld"><span>Destination des commandes</span><select class="inp" id="c-nature"><option value="PANIER">Panier en attente en caisse (recommandé)</option><option value="COMMANDE">Pièce COMMANDE (historique)</option><option value="RESERVATION">Pièce RESERVATION (historique)</option></select></label>
       </div>
       <div class="acts"><button class="btn btn-g" type="button" data-act="ensure-client">Trouver / créer le client « SALLE »</button></div>
       <div id="client-msg"></div>
@@ -432,7 +432,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('c-magasin').value = c.magasin || '';
     $('c-caisse').value = c.caisse || 1;
     $('c-client').value = c.client || '';
-    $('c-nature').value = c.nature || 'COMMANDE';
+    $('c-nature').value = c.nature || 'PANIER';
     $('c-tables').value = c.tables || 'Salle: 1-12\nTerrasse: T1-T6';
     $('c-vendeurs').value = c.vendeurs || 'INES ; Inès';
     $('c-notes').value = c.notes || DEFAULT_NOTES;
@@ -447,7 +447,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       server: $('c-server').value.trim().replace(/\/+$/, '').replace(/\/api\/v2$/, ''),
       enseigne: $('c-enseigne').value.trim(), key: $('c-key').value.trim(),
       magasin: $('c-magasin').value.trim(), caisse: parseInt($('c-caisse').value, 10) || 1,
-      client: parseInt($('c-client').value, 10) || 0, nature: $('c-nature').value,
+      client: parseInt($('c-client').value, 10) || 0, nature: $('c-nature').value || 'PANIER',
       tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value,
       pin: $('c-pin').value.trim(), msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0
     };
@@ -591,7 +591,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function tableState(label) {
     var t = tables[label]; if (!t) return 'free';
     var ob = obFor(label);
-    if (ob.some(function (o) { return o.status === 'error'; })) return 'err';
+    if (ob.some(function (o) { return o.status === 'error' || o.status === 'check'; })) return 'err';
     if (ob.some(function (o) { return o.status === 'pending' || o.status === 'uncertain'; })) return 'wait';
     if (t.draft.length) return 'draft';
     if (t.sent.length) return 'sent';
@@ -682,11 +682,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     if (t.sent.length) {
       h += '<div class="sec">Déjà envoyé</div>' + t.sent.slice().reverse().map(function (s) {
         var st = sentStatus(s.code), o = outbox.filter(function (x) { return x.code === s.code; })[0];
-        var lab = st === 'sent' ? (o && o.demo ? '✓ Démo (non envoyé)' : '✓ À la caisse') : st === 'error' ? '✕ Erreur' : '⏳ En attente';
-        var cls = st === 'sent' ? 'st-sent' : st === 'error' ? 'st-err' : 'st-wait';
+        var lab = st === 'sent' ? (o && o.demo ? '✓ Démo (non envoyé)' : '✓ À la caisse') : st === 'error' ? '✕ Erreur' : st === 'check' ? '? À vérifier' : '⏳ En attente';
+        var cls = st === 'sent' ? 'st-sent' : (st === 'error' || st === 'check') ? 'st-err' : 'st-wait';
         var det = s.lines.map(function (l) { return l.qty + '× ' + l.name + (l.note ? ' (' + l.note + ')' : ''); }).join(', ');
         var x = '<div class="sent ' + cls + '"><div class="top"><span>' + new Date(s.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + money(s.total) + '</span><span>' + lab + '</span></div><div class="det">' + esc(det) + '</div>';
-        if (st === 'sent' && o && !o.demo && o.ticket) x += '<div class="det"><b>Pièce OOPOS n° ' + esc(o.entete || '?') + '</b> · ' + esc(o.ticket.Nature) + ' · magasin ' + esc(o.ticket.Magasin) + ' · caisse ' + esc(o.ticket.Caisse) + ' · client ' + esc(o.ticket.Client) + '</div>';
+        if (st === 'sent' && o && !o.demo && o.ticket) x += '<div class="det"><b>' + (o.entete === 'panier' ? 'Panier en attente « ' + esc(tableLabel(o.label)) + ' »' : 'Pièce OOPOS n° ' + esc(o.entete || '?') + ' · ' + esc(o.ticket.Nature || '')) + '</b> · magasin ' + esc(o.ticket.Magasin) + ' · caisse ' + esc(o.ticket.Caisse) + ' · réf. #' + esc(o.code) + '</div>';
+        if (st === 'check' && o) x += '<div class="det" style="color:var(--er);font-weight:700">La connexion a coupé pendant l\'envoi. Regardez dans la caisse (Paniers) si « ' + esc(tableLabel(o.label)) + ' #' + esc(o.code) + ' » est arrivé.</div><div class="acts"><button class="btn btn-d" data-act="arrived" data-k="' + o.code + '">Il est arrivé</button><button class="btn btn-g" data-act="retry" data-k="' + o.code + '">Il n\'est pas arrivé : renvoyer</button></div>';
         if (st === 'error' && o) x += '<div class="det" style="color:var(--er);font-weight:700">' + esc(o.error || '') + '</div><div class="acts"><button class="btn btn-d" data-act="retry" data-k="' + s.code + '">Réessayer</button><button class="btn btn-g" data-act="restore" data-k="' + s.code + '">Reprendre pour corriger</button></div>';
         if (st === 'uncertain' && o && o.verifyError) x += '<div class="det" style="color:var(--wa);font-weight:700">' + esc(o.verifyError) + '</div>';
         return x + '</div>';
@@ -759,7 +760,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function renderNet() {
     renderDemo();
     var pend = outbox.filter(function (o) { return o.status === 'pending' || o.status === 'uncertain'; }).length;
-    var errs = outbox.filter(function (o) { return o.status === 'error'; }).length;
+    var errs = outbox.filter(function (o) { return o.status === 'error' || o.status === 'check'; }).length;
     var off = navigator.onLine === false;
     ['net1', 'net2', 'net3'].forEach(function (id) {
       var el = $(id); if (!el) return;
@@ -839,16 +840,22 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       if (l.note) lignes.push(L('$-', '', '', '   -> ' + l.note, 0, 0, 0));
     });
     if (t.note && t.note.trim()) lignes.push(L('$-', '', '', 'NOTE : ' + t.note.trim().slice(0, 200), 0, 0, 0));
-    return {
+    var tk = {
       ID: code, Magasin: cfg.magasin, Caisse: cfg.caisse || 1, Client: cfg.client || 0,
-      Nature: cfg.nature || 'COMMANDE', Vendeur: vendeur ? vendeur.code : '',
-      Observation: 'ID:' + tableLabel(label) + ' · ' + t.covers + ' couv. · #' + code,
+      Vendeur: vendeur ? vendeur.code : '',
+      Observation: 'ID:' + tableLabel(label) + ' · ' + t.covers + ' couv. #' + code,
       Lignes: lignes
     };
+    // Mode PANIER : ni nature ni règlement → OOPOS crée le panier de caisse puis s'arrête faute de paiement :
+    // le panier reste « en attente » dans Paniers → Ma caisse, prêt à être encaissé.
+    if (pieceMode()) tk.Nature = cfg.nature;
+    return tk;
   }
+  function pieceMode() { return cfg && (cfg.nature === 'COMMANDE' || cfg.nature === 'RESERVATION'); }
   function sendTable() {
     var label = ui.table, t = T(label);
     if (!t.draft.length) return;
+    if (!pieceMode() && draftTotal(t) <= 0) { toast('Montant nul : ajoutez au moins un article payant', 'er', 4000); return; }
     var code = code4();
     var item = { code: code, label: label, ticket: buildTicket(label, t, code), status: 'pending', createdAt: Date.now(), date: today(), tries: 0,
       total: draftTotal(t), msgText: tableLabel(label) + ' (' + (vendeur ? vendeur.name : '') + ') : ' + t.draft.map(function (l) { return l.qty + 'x ' + l.name + (l.note ? ' [' + l.note + ']' : ''); }).join(', ') + (t.note ? ' — ' + t.note : '') };
@@ -869,6 +876,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   var busy = false;
   function verify(o) {
     if (isDemo()) return Promise.resolve('notfound');
+    if (!pieceMode()) return Promise.resolve('manual');   // les paniers en attente ne sont pas consultables par l'API
     var dates = [o.date]; if (today() !== o.date) dates.push(today());
     var found = false, unknown = false;
     return dates.reduce(function (p, d) {
@@ -904,6 +912,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
           ? verify(o).then(function (v) {
               if (v === 'found') { o.status = 'sent'; o.verifyError = ''; return 'done'; }
               if (v === 'unknown') return 'stop';
+              if (v === 'manual') { o.status = 'check'; return 'done'; }
               o.status = 'pending'; return 'send';
             })
           : Promise.resolve('send');
@@ -914,7 +923,13 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
           return postTicket(o).then(function (r) {
             if (!r.ok) { o.status = 'uncertain'; saveAll(); rerender(); return true; }   // pas de réponse : on vérifiera
             var j = r.json, d = j && j.data && j.data[0];
-            if (j && j.result === 'ok' && d && d.Entete) {
+            if (!pieceMode() && d && /total des paiements/i.test(d.Erreur || '')) {
+              o.status = 'sent'; o.entete = 'panier'; o.error = ''; o.demo = false;
+              toast(tableLabel(o.label) + ' déposée dans les paniers de la caisse ' + o.ticket.Caisse + ' ✓', '', 4000);
+            } else if (j && j.result === 'ok' && d && d.Entete && !pieceMode() && !isDemo()) {
+              o.status = 'error'; o.entete = d.Entete;
+              o.error = 'OOPOS a validé une vente (pièce n° ' + d.Entete + ') au lieu de la laisser en panier : vérifiez dans la caisse.';
+            } else if (j && j.result === 'ok' && d && d.Entete) {
               o.status = 'sent'; o.entete = d.Entete; o.error = ''; o.demo = isDemo();
               toast(isDemo() ? tableLabel(o.label) + ' : démonstration, rien n\'a été envoyé à OOPOS' : tableLabel(o.label) + ' envoyée · pièce n° ' + d.Entete + ' · caisse ' + o.ticket.Caisse + ' ✓', isDemo() ? 'in' : '', 4000);
               if (cfg.msg && !isDemo()) {
@@ -1032,6 +1047,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       case 'cov': var t = T(ui.table); t.covers = Math.max(1, Math.min(99, t.covers + +b.getAttribute('data-d'))); saveAll(); renderCart(); break;
       case 'open-cart': openLayer('cart'); break;
       case 'send': sendTable(); break;
+      case 'arrived': var oa = outbox.filter(function (x) { return x.code === b.getAttribute('data-k'); })[0]; if (oa) { oa.status = 'sent'; oa.entete = 'panier'; saveAll(); renderCart(); renderNet(); } break;
       case 'retry': var o = outbox.filter(function (x) { return x.code === b.getAttribute('data-k'); })[0]; if (o) { o.status = 'pending'; saveAll(); renderCart(); processOutbox(); } break;
       case 'restore':
         var code = b.getAttribute('data-k'), tt = T(ui.table), s = tt.sent.filter(function (x) { return x.code === code; })[0];
