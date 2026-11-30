@@ -54,6 +54,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .msg{border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;margin:10px 0}
 .syncbox{border:1.5px solid var(--ac);background:var(--ac-soft);border-radius:14px;padding:14px;margin:6px 0 14px}.syncbox .btn{width:100%;white-space:normal;font-size:16px;height:auto;min-height:54px;padding:10px 14px}.syncbox .fld{margin-top:0}
 .srep{background:var(--sf);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.45}.srep b.big{font-size:17px;color:var(--ac)}.srep .sch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.srep .sch span{background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 10px;font-weight:700;font-size:12.5px}.srep .wr{color:#9a5b00;margin-top:8px}.srep h4{margin:10px 0 2px;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
+.vpick{border:1.5px solid var(--ln);border-radius:14px;padding:12px;margin:8px 0 14px;background:var(--sf)}.vpick label.vr{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--ln);font-weight:700}.vpick label.vr:last-of-type{border-bottom:0}.vpick input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}.vpick label.vr small{color:var(--mu);font-weight:600;margin-left:auto;text-align:right}.vpick .acts{margin-top:10px}
 .msg.ok{background:var(--ok-soft);color:var(--ok)}.msg.er{background:var(--er-soft);color:var(--er)}.msg.in{background:var(--bl-soft);color:var(--bl)}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 /* connexion vendeur */
@@ -322,6 +323,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       <h2>3. Salle et équipe</h2>
       <label class="fld"><span>Tables (une zone par ligne)</span><textarea class="inp" id="c-tables" rows="4" placeholder="Salle: 1-12&#10;Terrasse: T1-T6&#10;Bar: B1, B2, B3"></textarea><em>Format : <b>Zone: 1-12</b> (plage) ou <b>Zone: T1, T2, T3</b> (liste).</em></label>
       <label class="fld"><span>Serveurs (un par ligne : CODE_VENDEUR ; Nom affiché ; Code personnel)</span><textarea class="inp" id="c-vendeurs" rows="4" placeholder="INES ; Inès ; 1234&#10;SALMA ; Salma ; 5678"></textarea><em>Le code vendeur doit exister dans OOPOS. Le <b>code personnel</b> (chiffres) est demandé quand le serveur se connecte : sans lui, n'importe qui peut choisir le nom d'un collègue et ouvrir ses tables.</em></label>
+      <div class="acts"><button class="btn btn-d" type="button" data-act="import-vend">Importer les vendeurs OOPOS du magasin</button></div>
+      <div id="vend-msg"></div>
+      <div id="vend-pick" class="vpick" style="display:none"></div>
       <label class="fld"><span>Commentaires cuisine par famille (une ligne par famille)</span><textarea class="inp" id="c-notes" rows="6"></textarea>
         <em>Format : <b>Famille : commentaire, commentaire</b>. La ligne <b>* :</b> s'applique à tous les articles. Ils s'affichent sous chaque article de la commande : le serveur touche pour les ajouter. Touchez une famille pour l'insérer :</em>
         <div class="famins" id="famins"></div></label>
@@ -1334,6 +1338,42 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     });
   }
 
+  /* ----- Import des vendeurs (query.do, lecture seule) ----- */
+  function vendRowsFetch(c) {
+    var tries = ['SELECT * FROM vendeurs LIMIT 500', 'SELECT * FROM vendeur LIMIT 500'], i = 0, lastErr = '';
+    function next() {
+      if (i >= tries.length) return Promise.reject(new Error(lastErr + ' — droit api_query requis sur la clé API.'));
+      return qry(c, tries[i++]).then(function (d) { return d; }, function (e) { lastErr = e.message; return next(); });
+    }
+    return next();
+  }
+  function vendFromRows(rows, magasin) {
+    if (!rows.length) return [];
+    var r0 = rows[0];
+    var kc = kOf(r0, /^(vendeur|code_?vendeur|code)$/i) || Object.keys(r0)[0];
+    var kn = kOf(r0, /^nom$/i), kp = kOf(r0, /^pr[ée]nom$/i), kl = kOf(r0, /libel|^nom_?complet$|designation/i);
+    var km = kOf(r0, /magasin/i), ka = kOf(r0, /^actif$/i);
+    return rows.map(function (r) {
+      var code = String(r[kc] == null ? '' : r[kc]).trim(); if (!code) return null;
+      var name = kp || kn ? [kp ? r[kp] : '', kn ? r[kn] : ''].join(' ').replace(/\s+/g, ' ').trim() : '';
+      if (!name && kl) name = String(r[kl] || '').trim();
+      var mag = km ? String(r[km] || '').trim() : '';
+      var active = !ka || String(r[ka]) !== '0';
+      var here = !km || !mag || !magasin || norm(mag) === norm(magasin);
+      return { code: code.toUpperCase(), name: name ? name.toLowerCase().replace(/(^|[\s-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }) : code, mag: mag, active: active, here: here };
+    }).filter(Boolean).sort(function (a, b) { return (b.here - a.here) || a.name.localeCompare(b.name, 'fr'); });
+  }
+  function renderVendPick() {
+    var list = ui.vendList || [], have = parseVendeurs($('c-vendeurs').value).map(function (v) { return v.code; });
+    var shown = list.filter(function (v) { return v.active && (ui.vendAll || v.here); });
+    var other = list.filter(function (v) { return v.active && !v.here; }).length;
+    $('vend-pick').innerHTML = (shown.length ? shown.map(function (v) {
+      var on = have.indexOf(v.code) >= 0 || (!have.length && v.here);
+      return '<label class="vr"><input type="checkbox" data-vc="' + esc(v.code) + '" data-vn="' + esc(v.name) + '"' + (on ? ' checked' : '') + '>' + esc(v.name) + '<small>' + esc(v.code) + (v.mag ? '<br>' + esc(v.mag) : '') + '</small></label>';
+    }).join('') : '<div class="empty">Aucun vendeur actif pour ce magasin.</div>') +
+      (other ? '<label class="vr" style="font-weight:600;color:var(--mu)"><input type="checkbox" data-act="vend-all"' + (ui.vendAll ? ' checked' : '') + '>Afficher aussi les vendeurs des autres magasins (' + other + ')</label>' : '') +
+      '<div class="acts"><button class="btn btn-p" type="button" data-act="vend-apply">Utiliser les vendeurs cochés</button><button class="btn btn-g" type="button" data-act="vend-close">Fermer</button></div>';
+  }
   /* ----- Import des modes de règlement (query.do : table modesreglement, lecture seule) ----- */
   function modeRowsFetch(c) {
     return call(c, 'POST', 'query.do', '', 'SELECT * FROM modesreglement LIMIT 300', 'text/plain;charset=UTF-8', 30000).then(function (r) {
@@ -1570,6 +1610,31 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
           $('mp-lib').innerHTML = g.keys.map(function (k) { return '<option' + (k === g.lib ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
           $('modes-pick').style.display = ''; renderModePick();
         }, function (er) { setMsg('modes-msg', 'er', esc(er.message) + '<br>Vous pouvez aussi les saisir à la main : « CODE ; Libellé ».'); });
+        break;
+      case 'import-vend':
+        var cv = readSetup();
+        if (!cv.server) { setMsg('vend-msg', 'in', 'Indisponible en mode démonstration.'); break; }
+        setMsg('vend-msg', 'in', 'Lecture des vendeurs dans OOPOS…');
+        vendRowsFetch(cv).then(function (rows) {
+          ui.vendList = vendFromRows(rows, cv.magasin); ui.vendAll = false;
+          var n = ui.vendList.filter(function (v) { return v.active && v.here; }).length;
+          setMsg('vend-msg', 'ok', n + ' vendeur(s) actif(s) trouvé(s)' + (cv.magasin ? ' pour le magasin ' + esc(cv.magasin) : '') + '. Cochez ceux qui prennent les commandes.');
+          $('vend-pick').style.display = ''; renderVendPick();
+        }, function (er) { setMsg('vend-msg', 'er', 'Import impossible : ' + esc(er.message) + '<br>Vous pouvez les saisir à la main : « CODE ; Nom ; code personnel ».'); });
+        break;
+      case 'vend-all': ui.vendAll = !ui.vendAll; renderVendPick(); break;
+      case 'vend-close': $('vend-pick').style.display = 'none'; $('vend-msg').innerHTML = ''; break;
+      case 'vend-apply':
+        var old = {}; parseVendeurs($('c-vendeurs').value).forEach(function (v) { old[v.code] = v; });
+        var picked = [].slice.call(document.querySelectorAll('#vend-pick input[data-vc]:checked')).map(function (x) {
+          var c0 = x.getAttribute('data-vc'), o = old[c0];
+          return c0 + ' ; ' + (o ? o.name : x.getAttribute('data-vn')) + ((o && o.pin) ? ' ; ' + o.pin : ' ; ');
+        });
+        if (!picked.length) { toast('Cochez au moins un vendeur', 'er'); break; }
+        $('c-vendeurs').value = picked.join('\n');
+        $('vend-pick').style.display = 'none';
+        setMsg('vend-msg', 'ok', picked.length + ' serveur(s) ajouté(s). Ajoutez un <b>code personnel</b> à la fin de chaque ligne (ex. « INES ; Inès ; 1111 »), puis enregistrez.');
+        $('c-vendeurs').focus();
         break;
       // articles et photos
       case 'open-photos':
