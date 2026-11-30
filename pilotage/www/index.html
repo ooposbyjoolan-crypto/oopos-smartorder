@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2433">
+<title>SmartOrder Pilotage</title>
+<style>
+:root{--ac:#1663d6;--ac2:#7aa7ec;--ac-soft:#e8f0fd;--ink:#1d2433;--mu:#6b7385;--ln:#e6e8ee;--bg:#f4f5f8;--sf:#fff;--hd:#1d2433;--hdm:#aab2c5;--ok:#1f9d55;--ok-soft:#e8f6ee;--er:#e5484d;--er-soft:#fdecec;--wa:#d97706;--wa-soft:#fff7e6;--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+.scr{display:none;min-height:100vh;min-height:100dvh;flex-direction:column}
+.scr.on{display:flex}
+.hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--hd);color:#fff}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--ac);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tt{min-width:0;flex:1 1 auto}.tt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt small{display:block;font-size:12px;color:var(--hdm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{height:40px;min-width:40px;padding:0 11px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.hbtn.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.bar{position:sticky;top:60px;z-index:4;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--ln)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.filt{display:flex;gap:8px;margin-top:6px}.filt select,.filt input{flex:1 1 0;min-width:0;height:38px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);padding:0 10px;font-weight:600;font-size:14px}
+.cust{display:none;gap:8px;margin-top:6px}.cust.on{display:flex}.cust input{flex:1;height:38px;border:1px solid var(--ln);border-radius:10px;padding:0 8px;background:var(--sf)}
+.main{padding:12px;display:flex;flex-direction:column;gap:12px;max-width:1100px;width:100%;margin:0 auto}
+.live{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);font-weight:600}.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(31,157,85,.5);animation:pl 2s infinite}@keyframes pl{70%{box-shadow:0 0 0 8px rgba(31,157,85,0)}100%{box-shadow:0 0 0 0 rgba(31,157,85,0)}}
+.live.off i{background:var(--mu);animation:none}
+.hero{background:linear-gradient(135deg,#1663d6,#0f4aa8);color:#fff;border-radius:18px;padding:16px 18px;position:relative;overflow:hidden}
+.hero small{opacity:.8;font-weight:600}.hero .v{font-size:34px;font-weight:900;letter-spacing:-.5px;margin:2px 0}.hero .v span{font-size:16px;font-weight:700;opacity:.8}
+.hero .d{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800}
+.hero .cmp{font-size:12.5px;opacity:.85;margin-left:6px}
+.hero svg.spark{position:absolute;right:0;bottom:0;width:55%;height:70px;opacity:.35}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.k{background:var(--sf);border-radius:14px;padding:12px 14px;border:1px solid var(--ln)}
+.k small{display:block;color:var(--mu);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.02em}
+.k b{display:block;font-size:22px;font-weight:900;margin:3px 0 2px;letter-spacing:-.3px}
+.dl{font-size:12.5px;font-weight:800}.up{color:var(--ok)}.dn{color:var(--er)}.eq{color:var(--mu)}
+.card{background:var(--sf);border-radius:16px;border:1px solid var(--ln);padding:14px}
+.card h3{margin:0 0 2px;font-size:16px}.card .sub{margin:0 0 10px;color:var(--mu);font-size:12.5px;font-weight:600}
+.grid2{display:grid;gap:12px}@media(min-width:880px){.grid2{grid-template-columns:1fr 1fr}}
+.rk{display:flex;flex-direction:column;gap:10px}
+.ri{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:center}
+.ri .n{width:28px;height:28px;border-radius:8px;background:var(--ac-soft);color:var(--ac);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;grid-row:span 2}
+.ri .l{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ri .r{font-weight:800;text-align:right}
+.ri .t{grid-column:2/4;height:7px;border-radius:9px;background:var(--bg);overflow:hidden}.ri .t i{display:block;height:100%;border-radius:9px;background:var(--ac)}
+.ri .m{grid-column:2/4;font-size:12px;color:var(--mu);font-weight:600;margin-top:-2px}
+.seg{display:flex;height:16px;border-radius:9px;overflow:hidden;margin:6px 0 10px}.seg i{display:block;height:100%}
+.leg{display:flex;flex-direction:column;gap:6px}.leg div{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}.leg em{width:12px;height:12px;border-radius:4px;flex:0 0 auto}.leg span{margin-left:auto;font-weight:800}.leg small{color:var(--mu);font-weight:700;width:46px;text-align:right}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.split>div{background:var(--bg);border-radius:12px;padding:10px 12px}.split small{color:var(--mu);font-weight:700;font-size:12px}.split b{display:block;font-size:19px;font-weight:900}.split p{margin:2px 0 0;font-size:12px;color:var(--mu);font-weight:600}
+.feed{display:flex;flex-direction:column}.feed div{display:grid;grid-template-columns:50px 1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--ln);align-items:center}.feed div:last-child{border:0}
+.feed time{font-weight:800;color:var(--mu);font-size:13px}.feed b{font-weight:800}.feed small{display:block;color:var(--mu);font-size:12px;font-weight:600}
+.tog{display:inline-flex;background:var(--bg);border-radius:9px;padding:3px;float:right}.tog button{padding:4px 10px;border-radius:7px;font-weight:700;font-size:12.5px;color:var(--mu)}.tog button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chart svg{width:100%;height:auto;display:block}
+.chart .lg{display:flex;gap:14px;font-size:12px;color:var(--mu);font-weight:700;margin-top:4px}.chart .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600}.msg.er{background:var(--er-soft);color:var(--er)}.msg.in{background:var(--ac-soft);color:var(--ac)}.msg.ok{background:var(--ok-soft);color:var(--ok)}
+.empty{color:var(--mu);font-weight:600;text-align:center;padding:16px 6px}
+.demo{background:#7c3aed;color:#fff;text-align:center;font-weight:800;font-size:12.5px;padding:6px}
+.skel{animation:sk 1.2s infinite;background:linear-gradient(90deg,#eef0f4,#f7f8fa,#eef0f4);background-size:200% 100%;border-radius:14px;height:80px}@keyframes sk{to{background-position:-200% 0}}
+/* paramétrage */
+.form{padding:14px;display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin:0 auto}
+.fld{display:flex;flex-direction:column;gap:5px}.fld span{font-weight:800;font-size:14px}.fld em{font-style:normal;color:var(--mu);font-size:12.5px}
+.inp{height:46px;border:1.5px solid var(--ln);border-radius:12px;padding:0 12px;background:var(--sf);font-size:15px}.inp:focus{border-color:var(--ac)}
+.btn{height:48px;border-radius:12px;font-weight:800;font-size:15px;padding:0 16px}.btn-p{background:var(--ac);color:#fff}.btn-g{background:var(--sf);border:1.5px solid var(--ln)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+/* code */
+.pin{position:fixed;inset:0;background:var(--hd);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:50}.pin.on{display:flex}
+.dots{display:flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,72px);gap:12px}.keys button{height:62px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-size:22px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:60;max-width:90vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}.toast.er{background:var(--er)}
+</style>
+</head>
+<body>
+
+<!-- ============ TABLEAU DE BORD ============ -->
+<section class="scr" id="s-dash">
+  <div id="demo-band"></div>
+  <div class="hd">
+    <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><rect x="5" y="13" width="3.2" height="7" rx="1"/><rect x="10.4" y="10" width="3.2" height="10" rx="1"/><rect x="15.8" y="6.5" width="3.2" height="13.5" rx="1"/><path d="M4.5 11.5l5-3.4 3.4 1.7 5.6-4.6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="tt"><b>SmartOrder Pilotage</b><small id="h-sub">—</small></div>
+    <button class="hbtn" data-act="refresh" id="b-ref" title="Actualiser"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
+    <button class="hbtn" data-act="settings" title="Paramétrage">⚙</button>
+  </div>
+  <div class="bar">
+    <div class="chips" id="periods"></div>
+    <div class="cust" id="cust"><input type="date" id="d-from"><input type="date" id="d-to"></div>
+    <div class="filt"><select id="f-mag"></select><select id="f-scope"><option value="so">Prise de commande</option><option value="all">Toutes les ventes</option></select></div>
+  </div>
+  <div class="main" id="main"></div>
+</section>
+
+<!-- ============ PARAMÉTRAGE ============ -->
+<section class="scr" id="s-set">
+  <div class="hd"><button class="hbtn" data-act="back" id="b-back">←</button><div class="tt"><b>Paramétrage</b><small>Connexion à OOPOS</small></div></div>
+  <div class="form">
+    <div class="msg in">Mêmes informations que dans SmartOrder. La clé API doit avoir le droit <b>api_query</b> (lecture seule).</div>
+    <label class="fld"><span>Adresse du serveur</span><input class="inp" id="c-server" placeholder="https://caisse.oopos.fr ou http://192.168.1.10" autocomplete="off"><em>Laisser vide pour la démonstration.</em></label>
+    <div class="row"><label class="fld"><span>Enseigne</span><input class="inp" id="c-enseigne" autocomplete="off"></label><label class="fld"><span>Magasin par défaut</span><input class="inp" id="c-magasin" placeholder="ex. AZUR_CITY" autocomplete="off"></label></div>
+    <label class="fld"><span>Clé API</span><input class="inp" id="c-key" type="password" autocomplete="off"></label>
+    <div class="row"><label class="fld"><span>N° client « SALLE »</span><input class="inp" id="c-client" type="number" placeholder="ex. 38"><em>Pour reconnaître les ventes de la prise de commande.</em></label>
+    <label class="fld"><span>Actualisation</span><select class="inp" id="c-refresh"><option value="60">Toutes les minutes</option><option value="120">Toutes les 2 minutes</option><option value="300">Toutes les 5 minutes</option><option value="0">Manuelle</option></select></label></div>
+    <div class="row"><label class="fld"><span>Fin du service midi</span><select class="inp" id="c-noon"></select></label><label class="fld"><span>Code d'accès (facultatif)</span><input class="inp" id="c-pin" inputmode="numeric" maxlength="8" placeholder="ex. 2580"></label></div>
+    <div class="row"><button class="btn btn-g" data-act="test">Tester la connexion</button><button class="btn btn-p" data-act="save">Enregistrer</button></div>
+    <div id="set-msg"></div>
+  </div>
+</section>
+
+<div class="pin" id="pin"><b style="font-size:18px">Code d'accès</b><div class="dots" id="pin-dots"></div><div class="keys" id="pin-keys"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  function $(i) { return document.getElementById(i); }
+  var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(v) { return Number(v) || 0; }
+  function money(v, d) { return n(v).toLocaleString('fr-FR', { minimumFractionDigits: d == null ? 3 : d, maximumFractionDigits: d == null ? 3 : d }); }
+  function short(v) { v = n(v); if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' M'; if (Math.abs(v) >= 1e4) return (v / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' k'; return v.toLocaleString('fr-FR', { maximumFractionDigits: 0 }); }
+  function int(v) { return Math.round(n(v)).toLocaleString('fr-FR'); }
+  function pad(x) { return (x < 10 ? '0' : '') + x; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function addD(d, k) { var x = new Date(d); x.setDate(x.getDate() + k); return x; }
+  function fdate(s) { var p = s.split('-'); return p[2] + '/' + p[1]; }
+  function sq(v) { return "'" + String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/'/g, "''") + "'"; }
+  var toastT; function toast(m, t) { var e = $('toast'); e.textContent = m; e.className = 'toast on' + (t ? ' ' + t : ''); clearTimeout(toastT); toastT = setTimeout(function () { e.className = 'toast'; }, 3200); }
+  function show(id) { ['s-dash', 's-set'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); window.scrollTo(0, 0); }
+
+  var cfg = LS.get('sp_cfg', null);
+  var ui = LS.get('sp_ui', { period: 'today', scope: 'so', mag: '', view: 'ca' });
+  var data = null, loading = false, timer = null, names = {};
+
+  /* =================== API =================== */
+  function api(c, sql) {
+    var url = c.server.replace(/\/+$/, '').replace(/\/api\/v2$/, '') + '/api/v2/query.do?Enseigne=' + encodeURIComponent(c.enseigne) + '&api-key=' + encodeURIComponent(c.key);
+    var req = fetch(url, { method: 'POST', body: sql, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, cache: 'no-store' }).then(function (r) { return r.text(); });
+    var lim = new Promise(function (res, rej) { setTimeout(function () { rej(new Error('délai dépassé')); }, 45000); });
+    return Promise.race([req, lim]).then(function (t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) {}
+      if (j && j.result === 'ok' && Array.isArray(j.data)) return j.data;
+      if (j && j.result === 'ko') throw new Error(/api key not recognized/i.test(j.error_message || '') ? 'Clé API ou enseigne non reconnue' : (j.error_message || 'erreur'));
+      t = (t || '').trim();
+      if (/not authorized/i.test(t)) throw new Error('La clé API n\'a pas le droit api_query');
+      if (/limit/i.test(t)) throw new Error('Quota d\'appels API dépassé pour cette heure');
+      throw new Error(t ? t.slice(0, 160) : 'Réponse vide (enseigne ou clé absente ?)');
+    }, function (e) { throw new Error('Serveur injoignable (' + (e.message || e) + ')'); });
+  }
+
+  /* =================== PÉRIODES =================== */
+  var PERIODS = [['today', 'Aujourd\'hui'], ['yday', 'Hier'], ['7d', '7 jours'], ['month', 'Ce mois'], ['lmonth', 'Mois dernier'], ['custom', 'Période…']];
+  function range() {
+    var t = new Date(); t.setHours(12, 0, 0, 0);
+    var a, b, pa, pb, lab;
+    switch (ui.period) {
+      case 'yday': a = b = addD(t, -1); pa = pb = addD(t, -8); lab = 'vs même jour S-1'; break;
+      case '7d': a = addD(t, -6); b = t; pa = addD(t, -13); pb = addD(t, -7); lab = 'vs 7 jours précédents'; break;
+      case 'month': a = new Date(t.getFullYear(), t.getMonth(), 1, 12); b = t; pa = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12);
+        pb = new Date(t.getFullYear(), t.getMonth() - 1, Math.min(t.getDate(), new Date(t.getFullYear(), t.getMonth(), 0).getDate()), 12); lab = 'vs même période M-1'; break;
+      case 'lmonth': a = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12); b = new Date(t.getFullYear(), t.getMonth(), 0, 12);
+        pa = new Date(t.getFullYear(), t.getMonth() - 2, 1, 12); pb = new Date(t.getFullYear(), t.getMonth() - 1, 0, 12); lab = 'vs mois précédent'; break;
+      case 'custom':
+        a = ui.from ? new Date(ui.from + 'T12:00') : addD(t, -6); b = ui.to ? new Date(ui.to + 'T12:00') : t; if (b < a) { var x = a; a = b; b = x; }
+        var len = Math.round((b - a) / 864e5) + 1; pb = addD(a, -1); pa = addD(a, -len); lab = 'vs période précédente'; break;
+      default: a = b = t; pa = pb = addD(t, -7); lab = 'vs même jour S-1';
+    }
+    return { a: iso(a), b: iso(b), pa: iso(pa), pb: iso(pb), lab: lab, oneDay: iso(a) === iso(b), live: iso(b) === iso(t) };
+  }
+
+  /* =================== REQUÊTES =================== */
+  var TBL = "substring_index(substring(e.Observation, 4), ' ', 2)";
+  var COUV = "(case when e.Observation like '% couv.%' then substring_index(substring_index(e.Observation, ' couv.', 1), ' ', -1) + 0 else 0 end)";
+  function where(c, a, b) {
+    var w = "e.Nature = 'VENTE' and e.Date between " + sq(a) + ' and ' + sq(b);
+    if (ui.mag) w += ' and e.Magasin = ' + sq(ui.mag);
+    if (ui.scope !== 'all') w += " and (e.Observation like 'ID:TABLE%'" + (n(c.client) ? ' or e.Client = ' + n(c.client) : '') + ')';
+    return w;
+  }
+  function kpiSql(c, a, b) {
+    return 'select count(*) as nb, sum(e.Total_TTC) as ca, sum(e.Total_HT) as ht, sum(e.Total_Quantite) as qte, sum(' + COUV + ') as couv, ' +
+      "count(distinct case when e.Observation like 'ID:TABLE%' then concat(e.Date, '|', e.Magasin, '|', " + TBL + ') end) as tables from entetes e where ' + where(c, a, b);
+  }
+  function load(c) {
+    var r = range(), W = where(c, r.a, r.b), jobs = {};
+    jobs.kpi = kpiSql(c, r.a, r.b);
+    jobs.prev = kpiSql(c, r.pa, r.pb);
+    jobs.hours = 'select hour(e.Heure) as h, count(*) as nb, sum(e.Total_TTC) as ca, sum(' + COUV + ') as couv from entetes e where ' + W + ' group by hour(e.Heure) order by h';
+    if (r.oneDay) jobs.phours = 'select hour(e.Heure) as h, sum(e.Total_TTC) as ca from entetes e where ' + where(c, r.pa, r.pb) + ' group by hour(e.Heure) order by h';
+    else jobs.days = 'select e.Date as d, count(*) as nb, sum(e.Total_TTC) as ca from entetes e where ' + W + ' group by e.Date order by e.Date';
+    jobs.servers = 'select e.Vendeur as v, count(*) as nb, sum(e.Total_TTC) as ca, sum(' + COUV + ') as couv from entetes e where ' + W + ' group by e.Vendeur order by ca desc limit 20';
+    jobs.items = "select l.Produit as p, max(l.Designation) as des, sum(l.Quantite) as qte, sum(l.Total) as ca from entetes e join lignes l on l.Entete = e.Entete where " + W + " and l.Produit not like '$%' group by l.Produit order by ca desc limit 40";
+    jobs.fams = "select coalesce(nullif(p.Famille, ''), 'Divers') as f, sum(l.Total) as ca, sum(l.Quantite) as qte from entetes e join lignes l on l.Entete = e.Entete left join produits p on p.Produit = l.Produit where " + W + " and l.Produit not like '$%' group by f order by ca desc limit 12";
+    jobs.pays = 'select r.Libelle as m, sum(r.Montant) as mt from entetes e join reglements r on r.Entete = e.Entete where ' + W + ' group by r.Libelle order by mt desc';
+    jobs.tables = "select " + TBL + " as t, count(*) as nb, sum(e.Total_TTC) as ca, sum(" + COUV + ") as couv from entetes e where " + W + " and e.Observation like 'ID:TABLE%' group by t order by ca desc limit 12";
+    jobs.last = 'select e.Entete as id, e.Date as d, e.Heure as hr, e.Vendeur as v, e.Total_TTC as ca, e.Observation as o, e.Magasin as mg from entetes e where ' + W + ' order by e.Date desc, e.Heure desc limit 10';
+    var keys = Object.keys(jobs), out = { r: r, err: {} };
+    return Promise.all(keys.map(function (k) {
+      return api(c, jobs[k]).then(function (d) { out[k] = d; }, function (e) { out.err[k] = e.message; out[k] = []; });
+    })).then(function () {
+      if (Object.keys(out.err).length === keys.length) throw new Error(out.err.kpi);
+      return out;
+    });
+  }
+
+  /* =================== DÉMONSTRATION =================== */
+  function rnd(seed) { var s = seed % 2147483647; if (s <= 0) s += 2147483646; return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
+  function demo() {
+    var r = range(), R = rnd(r.a.replace(/-/g, '') * 1 + (ui.scope === 'all' ? 7 : 0));
+    var days = Math.round((new Date(r.b) - new Date(r.a)) / 864e5) + 1, nowH = new Date().getHours(); if (nowH < 11) nowH = 23;   // la nuit, la démo montre une journée complète
+    var SV = ['INES', 'SALMA', 'SAMI', 'KARIM'], IT = [['COUS-AG', 'Couscous agneau', 28, 'Plats'], ['OJJA', 'Ojja merguez', 14, 'Plats'], ['ENTRE', 'Entrecôte grillée', 38, 'Plats'], ['PIZ-NEP', 'Pizza Neptune', 19, 'Pizzas'], ['BRIK', 'Brik à l\'œuf', 4.5, 'Entrées'], ['SAL-TUN', 'Salade tunisienne', 9.5, 'Entrées'], ['FOND', 'Fondant chocolat', 11, 'Desserts'], ['SODA', 'Soda 33 cl', 3.5, 'Boissons'], ['EAU05', 'Eau minérale', 2, 'Boissons'], ['EXP', 'Express', 2.5, 'Cafés'], ['THE-M', 'Thé à la menthe', 3, 'Cafés'], ['JUS-OR', 'Jus d\'orange', 6.5, 'Boissons']];
+    var W = { 11: .3, 12: 1.2, 13: 1.5, 14: .8, 15: .3, 16: .2, 17: .3, 18: .5, 19: 1.1, 20: 1.6, 21: 1.3, 22: .6, 23: .2 };
+    var tk = [];
+    for (var di = 0; di < days; di++) {
+      var dd = iso(addD(new Date(r.a + 'T12:00'), di)), live = dd === iso(new Date());
+      Object.keys(W).forEach(function (h) {
+        h = +h; if (live && h > nowH) return;
+        var cnt = Math.round(W[h] * (3 + R() * 4) * (ui.scope === 'all' ? 1.4 : 1));
+        for (var i = 0; i < cnt; i++) {
+          var cv = 1 + Math.floor(R() * 5), lines = [], tot = 0;
+          for (var j = 0; j < cv + 1 + Math.floor(R() * 3); j++) { var it = IT[Math.floor(R() * IT.length)]; lines.push(it); tot += it[2]; }
+          tk.push({ d: dd, h: h, m: Math.floor(R() * 60), v: SV[Math.floor(R() * (R() < .3 ? 4 : 3))], t: 'TABLE ' + pad(1 + Math.floor(R() * 12)), cv: cv, ca: tot, lines: lines, pay: R() < .55 ? 'Espèces' : R() < .85 ? 'Carte bancaire' : 'Ticket restaurant' });
+        }
+      });
+    }
+    function agg(list) { var o = { nb: list.length, ca: 0, ht: 0, qte: 0, couv: 0, tables: {} }; list.forEach(function (x) { o.ca += x.ca; o.qte += x.lines.length; o.couv += x.cv; o.tables[x.d + x.t] = 1; }); o.ht = o.ca / 1.07; o.tables = Object.keys(o.tables).length; return o; }
+    function group(list, key, f) { var m = {}; list.forEach(function (x) { var k = key(x); (m[k] = m[k] || []).push(x); }); return Object.keys(m).map(function (k) { return f(k, m[k]); }); }
+    var prevF = 0.82 + R() * 0.35, out = { r: r, err: {}, demo: true };
+    out.kpi = [agg(tk)]; var p = agg(tk); out.prev = [{ nb: p.nb / prevF, ca: p.ca / prevF, ht: p.ht / prevF, qte: p.qte / prevF, couv: p.couv / prevF * 1.03, tables: p.tables / prevF }];
+    out.hours = group(tk, function (x) { return x.h; }, function (k, l) { var a = agg(l); return { h: +k, nb: a.nb, ca: a.ca, couv: a.couv }; }).sort(function (a, b) { return a.h - b.h; });
+    if (r.oneDay) out.phours = out.hours.map(function (x) { return { h: x.h, ca: x.ca / prevF * (0.75 + R() * 0.5) }; });
+    else out.days = group(tk, function (x) { return x.d; }, function (k, l) { var a = agg(l); return { d: k, nb: a.nb, ca: a.ca }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+    out.servers = group(tk, function (x) { return x.v; }, function (k, l) { var a = agg(l); return { v: k, nb: a.nb, ca: a.ca, couv: a.couv }; }).sort(function (a, b) { return b.ca - a.ca; });
+    var all = []; tk.forEach(function (x) { x.lines.forEach(function (it) { all.push(it); }); });
+    out.items = group(all, function (x) { return x[0]; }, function (k, l) { return { p: k, des: l[0][1], qte: l.length, ca: l.length * l[0][2] }; }).sort(function (a, b) { return b.ca - a.ca; });
+    out.fams = group(all, function (x) { return x[3]; }, function (k, l) { return { f: k, ca: l.reduce(function (s, x) { return s + x[2]; }, 0), qte: l.length }; }).sort(function (a, b) { return b.ca - a.ca; });
+    out.pays = group(tk, function (x) { return x.pay; }, function (k, l) { return { m: k, mt: agg(l).ca }; }).sort(function (a, b) { return b.mt - a.mt; });
+    out.tables = group(tk, function (x) { return x.t; }, function (k, l) { var a = agg(l); return { t: k, nb: a.nb, ca: a.ca, couv: a.couv }; }).sort(function (a, b) { return b.ca - a.ca; }).slice(0, 12);
+    out.last = tk.slice().sort(function (a, b) { return (b.d + pad(b.h) + pad(b.m)) < (a.d + pad(a.h) + pad(a.m)) ? -1 : 1; }).slice(0, 10).map(function (x, i) { return { id: 9000 + i, d: x.d, hr: pad(x.h) + ':' + pad(x.m) + ':00', v: x.v, ca: x.ca, o: 'ID:' + x.t + ' · ' + x.cv + ' couv. #DEMO' }; });
+    names = { INES: 'Inès', SALMA: 'Salma', SAMI: 'Sami', KARIM: 'Karim' };
+    return Promise.resolve(out);
+  }
+
+  /* =================== RENDU =================== */
+  function delta(cur, prev) {
+    cur = n(cur); prev = n(prev);
+    if (!prev) return cur ? '<span class="dl eq">nouveau</span>' : '<span class="dl eq">—</span>';
+    var p = (cur - prev) / prev * 100, cls = Math.abs(p) < 0.5 ? 'eq' : p > 0 ? 'up' : 'dn';
+    return '<span class="dl ' + cls + '">' + (p > 0 ? '▲ +' : p < 0 ? '▼ ' : '') + p.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %</span>';
+  }
+  function vname(code) { code = String(code || ''); return names[code.toUpperCase()] || code || '(sans serveur)'; }
+  function rank(list, label, val, meta, max) {
+    if (!list.length) return '<div class="empty">Aucune donnée sur la période.</div>';
+    var mx = max || Math.max.apply(null, list.map(val)) || 1;
+    return '<div class="rk">' + list.map(function (x, i) {
+      return '<div class="ri"><span class="n">' + (i + 1) + '</span><span class="l">' + esc(label(x)) + '</span><span class="r">' + money(val(x), 0) + '</span>' +
+        '<span class="t"><i style="width:' + Math.max(2, val(x) / mx * 100) + '%"></i></span>' + (meta ? '<span class="m">' + meta(x) + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  var PAL = ['#1663d6', '#2fb6a6', '#f2a541', '#e5484d', '#8b5cf6', '#64748b', '#0ea5e9', '#84cc16', '#ec4899', '#a16207', '#14b8a6', '#6366f1'];
+  function segments(list, label, val) {
+    var tot = list.reduce(function (s, x) { return s + n(val(x)); }, 0) || 1;
+    return '<div class="seg">' + list.map(function (x, i) { return '<i style="width:' + (n(val(x)) / tot * 100) + '%;background:' + PAL[i % PAL.length] + '"></i>'; }).join('') + '</div><div class="leg">' +
+      list.map(function (x, i) { return '<div><em style="background:' + PAL[i % PAL.length] + '"></em>' + esc(label(x)) + '<span>' + money(val(x), 0) + '</span><small>' + Math.round(n(val(x)) / tot * 100) + ' %</small></div>'; }).join('') + '</div>';
+  }
+  function barChart(points, cmp, fmtX) {
+    // points : [{x, y}] ; cmp : [{x, y}] (période de comparaison, en fantôme)
+    if (!points.length) return '<div class="empty">Aucune vente sur la période.</div>';
+    var W = Math.max(280, Math.min(1060, ($('main').clientWidth || 400) - 30)), H = 190, L = 6, B = 22, T = 16, cw = (W - L * 2) / points.length;
+    var cm = {}; (cmp || []).forEach(function (p) { cm[p.x] = p.y; });
+    var mx = Math.max.apply(null, points.map(function (p) { return p.y; }).concat((cmp || []).map(function (p) { return p.y; }))) || 1;
+    var h = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    [0.25, 0.5, 0.75, 1].forEach(function (g) { var y = T + (H - B - T) * (1 - g); h += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#e6e8ee" stroke-width="1"/>'; });
+    var step = Math.ceil(points.length / 12);
+    points.forEach(function (p, i) {
+      var x = L + i * cw, bw = Math.max(3, cw * 0.62), bx = x + (cw - bw) / 2, bh = (H - B - T) * p.y / mx;
+      h += '<rect x="' + bx + '" y="' + (H - B - bh) + '" width="' + bw + '" height="' + Math.max(bh, p.y > 0 ? 2 : 0) + '" rx="4" fill="#1663d6"><title>' + esc(fmtX(p.x)) + ' : ' + money(p.y, 0) + '</title></rect>';
+      if (cm[p.x] != null) { var gy = H - B - (H - B - T) * cm[p.x] / mx; h += '<rect x="' + (bx - 3) + '" y="' + (gy - 2) + '" width="' + (bw + 6) + '" height="4" rx="2" fill="#f2a541"/>'; }
+      if (i % step === 0) h += '<text x="' + (x + cw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6b7385">' + esc(fmtX(p.x)) + '</text>';
+    });
+    var top = points.reduce(function (a, p) { return p.y > a.y ? p : a; }, points[0]), ti = points.indexOf(top);
+    h += '<text x="' + Math.min(W - 40, Math.max(30, L + ti * cw + cw / 2)) + '" y="' + Math.max(11, H - B - (H - B - T) * top.y / mx - 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#1d2433">' + short(top.y) + '</text>';
+    return h + '</svg>';
+  }
+  function spark(points) {
+    if (points.length < 2) return '';
+    var mx = Math.max.apply(null, points) || 1, W = 300, H = 70;
+    var d = points.map(function (v, i) { return (i ? 'L' : 'M') + (i / (points.length - 1) * W).toFixed(1) + ' ' + (H - 6 - v / mx * (H - 12)).toFixed(1); }).join(' ');
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><path d="' + d + ' L' + W + ' ' + H + ' L0 ' + H + 'Z" fill="#fff" opacity=".35"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="2.5"/></svg>';
+  }
+  function render() {
+    var M = $('main');
+    if (!data) { M.innerHTML = '<div class="skel" style="height:130px"></div><div class="kpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div class="skel" style="height:220px"></div>'; return; }
+    var r = data.r, k = data.kpi[0] || {}, p = data.prev[0] || {}, noon = n(cfg && cfg.noon) || 16;
+    var nb = n(k.nb), ca = n(k.ca), cv = n(k.couv), pnb = n(p.nb), pca = n(p.ca), pcv = n(p.couv);
+    var tm = nb ? ca / nb : 0, ptm = pnb ? pca / pnb : 0, pc = cv ? ca / cv : 0, ppc = pcv ? pca / pcv : 0, ap = nb ? n(k.qte) / nb : 0, pap = pnb ? n(p.qte) / pnb : 0;
+    var per = r.oneDay ? (r.a === iso(new Date()) ? 'Aujourd\'hui' : fdate(r.a)) : 'Du ' + fdate(r.a) + ' au ' + fdate(r.b);
+    var errs = Object.keys(data.err);
+    var h = '';
+    h += '<div class="live' + (r.live && cfg && n(cfg.refresh) ? '' : ' off') + '"><i></i>' + (r.live && cfg && n(cfg.refresh) ? 'En direct · ' : '') + 'mis à jour à ' + new Date(data.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + (ui.scope === 'all' ? ' · toutes les ventes' : ' · prise de commande') + '</div>';
+    if (errs.length) h += '<div class="msg er">Certaines données n\'ont pas pu être lues : ' + esc(errs.map(function (x) { return x + ' (' + data.err[x] + ')'; }).join(' ; ')) + '</div>';
+    if (!nb && !data.demo) h += '<div class="msg in">Aucune vente trouvée sur la période' + (ui.scope === 'so' ? ' pour la prise de commande. Si les ventes SmartOrder sont encaissées en caisse, renseignez le <b>n° du client SALLE</b> dans ⚙, ou passez sur « Toutes les ventes ».' : '.') + '</div>';
+    var sp = (r.oneDay ? data.hours.map(function (x) { return n(x.ca); }) : (data.days || []).map(function (x) { return n(x.ca); }));
+    h += '<div class="hero"><small>Chiffre d\'affaires TTC · ' + esc(per) + '</small><div class="v">' + money(ca, 3) + ' <span>DT</span></div>' +
+      '<span class="d">' + (pca ? ((ca - pca) / pca * 100 >= 0 ? '▲ +' : '▼ ') + ((ca - pca) / pca * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '—') + '</span><span class="cmp">' + esc(r.lab) + ' : ' + money(pca, 0) + ' DT</span>' + spark(sp) + '</div>';
+    h += '<div class="kpis">' +
+      kc('Additions', int(nb), delta(nb, pnb)) + kc('Couverts', int(cv), delta(cv, pcv)) + kc('Ticket moyen', money(tm, 3), delta(tm, ptm)) +
+      kc('Dépense / couvert', money(pc, 3), delta(pc, ppc)) + kc('Articles / addition', ap.toLocaleString('fr-FR', { maximumFractionDigits: 1 }), delta(ap, pap)) + kc('Tables servies', int(k.tables), delta(k.tables, p.tables)) + '</div>';
+    // service midi / soir
+    var mid = { ca: 0, nb: 0, cv: 0 }, soi = { ca: 0, nb: 0, cv: 0 };
+    data.hours.forEach(function (x) { var o = n(x.h) < noon ? mid : soi; o.ca += n(x.ca); o.nb += n(x.nb); o.cv += n(x.couv); });
+    h += '<div class="card"><h3>Services</h3><p class="sub">Midi : avant ' + noon + ' h · Soir : à partir de ' + noon + ' h</p><div class="split">' +
+      sv('☀️ Midi', mid, ca) + sv('🌙 Soir', soi, ca) + '</div></div>';
+    // graphique
+    if (r.oneDay) {
+      var hs = [], hm = {}; data.hours.forEach(function (x) { hm[n(x.h)] = n(x.ca); });
+      var hmin = 23, hmax = 0; data.hours.concat(data.phours || []).forEach(function (x) { hmin = Math.min(hmin, n(x.h)); hmax = Math.max(hmax, n(x.h)); });
+      if (hmin > hmax) { hmin = 11; hmax = 23; }
+      for (var i = hmin; i <= hmax; i++) hs.push({ x: i, y: hm[i] || 0 });
+      h += '<div class="card chart"><h3>Activité par heure</h3><p class="sub">CA TTC par heure (barres) et ' + esc(r.lab.replace('vs ', '')) + ' (trait orange)</p>' + barChart(hs, (data.phours || []).map(function (x) { return { x: n(x.h), y: n(x.ca) }; }), function (x) { return x + 'h'; }) +
+        '<div class="lg"><span><i style="background:#1663d6"></i>' + esc(per) + '</span><span><i style="background:#f2a541;height:4px;vertical-align:2px"></i>' + esc(r.lab.replace('vs ', '')) + '</span></div></div>';
+    } else {
+      var dm = {}; (data.days || []).forEach(function (x) { dm[String(x.d).slice(0, 10)] = n(x.ca); });
+      var pts = [], d0 = new Date(r.a + 'T12:00'), d1 = new Date(r.b + 'T12:00');
+      for (var d = d0; d <= d1; d = addD(d, 1)) pts.push({ x: iso(d), y: dm[iso(d)] || 0 });
+      var best = pts.reduce(function (a, x) { return x.y > a.y ? x : a; }, pts[0] || { y: 0, x: '' });
+      h += '<div class="card chart"><h3>CA par jour</h3><p class="sub">Meilleur jour : ' + (best.y ? fdate(best.x) + ' · ' + money(best.y, 0) + ' DT' : '—') + ' · moyenne ' + money(ca / Math.max(1, pts.length), 0) + ' DT / jour</p>' + barChart(pts, null, function (x) { return fdate(x); }) + '</div>';
+      var hs2 = data.hours.map(function (x) { return { x: n(x.h), y: n(x.ca) }; });
+      h += '<div class="card chart"><h3>Heures d\'affluence</h3><p class="sub">CA cumulé par heure sur la période</p>' + barChart(hs2, null, function (x) { return x + 'h'; }) + '</div>';
+    }
+    h += '<div class="grid2">';
+    h += '<div class="card"><h3>Serveurs</h3><p class="sub">CA TTC, additions et ticket moyen</p>' + rank(data.servers, function (x) { return vname(x.v); }, function (x) { return n(x.ca); }, function (x) {
+      return int(x.nb) + ' additions · ' + int(x.couv) + ' couv. · ticket moyen ' + money(n(x.nb) ? n(x.ca) / n(x.nb) : 0, 3) + ' · ' + Math.round(ca ? n(x.ca) / ca * 100 : 0) + ' % du CA'; }) + '</div>';
+    var byQ = ui.view === 'qte', items = data.items.slice().sort(function (a, b) { return byQ ? n(b.qte) - n(a.qte) : n(b.ca) - n(a.ca); }).slice(0, 10);
+    h += '<div class="card"><div class="tog"><button class="' + (byQ ? '' : 'on') + '" data-act="view" data-v="ca">CA</button><button class="' + (byQ ? 'on' : '') + '" data-act="view" data-v="qte">Quantité</button></div><h3>Top 10 articles</h3><p class="sub">Les plus vendus sur la période</p>' +
+      rank(items, function (x) { return x.des || x.p; }, function (x) { return byQ ? n(x.qte) : n(x.ca); }, function (x) { return byQ ? money(x.ca, 3) + ' DT' : int(x.qte) + ' vendus'; }) + '</div>';
+    h += '<div class="card"><h3>CA par famille</h3><p class="sub">Répartition des ventes</p>' + (data.fams.length ? segments(data.fams.slice(0, 8), function (x) { return x.f; }, function (x) { return x.ca; }) : '<div class="empty">Aucune donnée.</div>') + '</div>';
+    h += '<div class="card"><h3>Règlements</h3><p class="sub">Encaissements par mode</p>' + (data.pays.length ? segments(data.pays, function (x) { return x.m || '—'; }, function (x) { return x.mt; }) : '<div class="empty">Aucune donnée.</div>') + '</div>';
+    if (ui.scope !== 'all' || data.tables.length) h += '<div class="card"><h3>Tables</h3><p class="sub">Les tables qui rapportent le plus</p>' + rank(data.tables, function (x) { return String(x.t).replace('TABLE', 'Table'); }, function (x) { return n(x.ca); }, function (x) { return int(x.nb) + ' passages · ' + int(x.couv) + ' couv. · ' + money(n(x.nb) ? n(x.ca) / n(x.nb) : 0, 3) + ' / addition'; }) + '</div>';
+    h += '<div class="card"><h3>Dernières additions</h3><p class="sub">Les 10 plus récentes</p>' + (data.last.length ? '<div class="feed">' + data.last.map(function (x) {
+      var o = String(x.o || ''), t = /^ID:TABLE/.test(o) ? o.slice(3).split(' ').slice(0, 2).join(' ').replace('TABLE', 'Table') : 'Vente n° ' + x.id, c = (o.match(/(\d+) couv\./) || [])[1];
+      return '<div><time>' + esc(String(x.hr || '').slice(0, 5)) + (r.oneDay ? '' : '<small>' + fdate(String(x.d).slice(0, 10)) + '</small>') + '</time><span><b>' + esc(t) + '</b><small>' + esc(vname(x.v)) + (c ? ' · ' + c + ' couv.' : '') + '</small></span><b>' + money(x.ca, 3) + '</b></div>';
+    }).join('') + '</div>' : '<div class="empty">Aucune addition.</div>') + '</div>';
+    h += '</div>';
+    M.innerHTML = h;
+  }
+  function kc(t, v, d) { return '<div class="k"><small>' + t + '</small><b>' + v + '</b>' + d + '</div>'; }
+  function sv(t, o, tot) { return '<div><small>' + t + '</small><b>' + money(o.ca, 0) + ' DT</b><p>' + int(o.nb) + ' additions · ' + int(o.cv) + ' couv. · ' + Math.round(tot ? o.ca / tot * 100 : 0) + ' %</p></div>'; }
+
+  function renderBar() {
+    $('periods').innerHTML = PERIODS.map(function (p) { return '<button class="chip' + (ui.period === p[0] ? ' on' : '') + '" data-act="period" data-p="' + p[0] + '">' + p[1] + '</button>'; }).join('');
+    $('cust').classList.toggle('on', ui.period === 'custom');
+    $('f-scope').value = ui.scope;
+    var demoMode = !cfg || !cfg.server;
+    $('demo-band').innerHTML = demoMode ? '<div class="demo">MODE DÉMONSTRATION — données fictives (⚙ pour se connecter à OOPOS)</div>' : '';
+    $('h-sub').textContent = demoMode ? 'Démonstration' : (cfg.enseigne + ' · ' + (ui.mag || 'tous les magasins'));
+  }
+  function refresh(silent) {
+    if (loading) return; loading = true; $('b-ref').classList.add('spin');
+    if (!silent) { data = null; render(); }
+    var p = (!cfg || !cfg.server) ? demo() : load(cfg);
+    p.then(function (d) { d.at = Date.now(); data = d; render(); }, function (e) {
+      if (!silent || !data) $('main').innerHTML = '<div class="msg er">Lecture impossible : ' + esc(e.message) + '</div><button class="btn btn-p" data-act="settings">Vérifier le paramétrage</button>';
+      else toast('Actualisation impossible : ' + e.message, 'er');
+    }).then(function () { loading = false; $('b-ref').classList.remove('spin'); schedule(); });
+  }
+  function schedule() {
+    clearTimeout(timer);
+    var s = cfg ? n(cfg.refresh) : 60; if (!s && cfg) return;
+    if (!range().live) return;
+    timer = setTimeout(function () { if (!document.hidden && $('s-dash').classList.contains('on')) refresh(true); else schedule(); }, (s || 60) * 1000);
+  }
+  function loadMags() {
+    var sel = $('f-mag');
+    function fill(list) {
+      sel.innerHTML = '<option value="">Tous les magasins</option>' + list.map(function (m) { return '<option' + (m === ui.mag ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('');
+      sel.value = ui.mag || '';
+    }
+    if (!cfg || !cfg.server) { fill(['RESTO_CENTRE']); return; }
+    fill(ui.mag ? [ui.mag] : []);
+    api(cfg, 'select Magasin from magasins order by Magasin').then(function (d) { fill(d.map(function (x) { return String(x.Magasin); })); }, function () {});
+    api(cfg, 'select * from vendeurs limit 500').then(function (d) {
+      if (!d.length) return; var ks = Object.keys(d[0]);
+      function k(re) { for (var i = 0; i < ks.length; i++) if (re.test(ks[i])) return ks[i]; return null; }
+      var kc_ = k(/^(vendeur|code)$/i) || ks[0], kn = k(/^nom$/i), kp = k(/^pr[ée]nom$/i);
+      d.forEach(function (x) { var nm = [kp ? x[kp] : '', kn ? x[kn] : ''].join(' ').trim(); if (nm) names[String(x[kc_]).toUpperCase()] = nm.toLowerCase().replace(/(^|[\s-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); });
+      if (data) render();
+    }, function () {});
+  }
+
+  /* =================== PARAMÉTRAGE =================== */
+  function fillSet() {
+    var c = cfg || {};
+    $('c-server').value = c.server || ''; $('c-enseigne').value = c.enseigne || ''; $('c-key').value = c.key || ''; $('c-magasin').value = c.magasin || '';
+    $('c-client').value = c.client || ''; $('c-refresh').value = String(c.refresh == null ? 60 : c.refresh); $('c-pin').value = c.pin || '';
+    $('c-noon').innerHTML = [14, 15, 16, 17, 18].map(function (h) { return '<option value="' + h + '">' + h + ' h</option>'; }).join(''); $('c-noon').value = String(c.noon || 16);
+    $('b-back').style.display = cfg ? '' : 'none'; $('set-msg').innerHTML = '';
+  }
+  function readSet() {
+    return { server: $('c-server').value.trim().replace(/\/+$/, '').replace(/\/api\/v2$/, ''), enseigne: $('c-enseigne').value.trim(), key: $('c-key').value.trim(), magasin: $('c-magasin').value.trim(),
+      client: parseInt($('c-client').value, 10) || 0, refresh: parseInt($('c-refresh').value, 10) || 0, noon: parseInt($('c-noon').value, 10) || 16, pin: $('c-pin').value.replace(/\D/g, '') };
+  }
+
+  /* =================== CODE D'ACCÈS =================== */
+  var pinBuf = '';
+  function pinDraw() {
+    $('pin-dots').innerHTML = cfg.pin.split('').map(function (x, i) { return '<i class="' + (i < pinBuf.length ? 'f' : '') + '"></i>'; }).join('');
+    $('pin-keys').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map(function (k) { return '<button data-act="pin" data-k="' + k + '">' + k + '</button>'; }).join('');
+  }
+
+  /* =================== ÉVÉNEMENTS =================== */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b) return;
+    switch (b.getAttribute('data-act')) {
+      case 'period': ui.period = b.getAttribute('data-p'); LS.set('sp_ui', ui); renderBar(); if (ui.period !== 'custom' || (ui.from && ui.to)) refresh(); break;
+      case 'view': ui.view = b.getAttribute('data-v'); LS.set('sp_ui', ui); render(); break;
+      case 'refresh': refresh(true); break;
+      case 'settings': fillSet(); show('s-set'); break;
+      case 'back': show('s-dash'); break;
+      case 'test':
+        var c = readSet(); if (!c.server) { $('set-msg').innerHTML = '<div class="msg in">Sans adresse de serveur, l\'application reste en démonstration.</div>'; break; }
+        $('set-msg').innerHTML = '<div class="msg in">Connexion à OOPOS…</div>';
+        api(c, "select count(*) as nb, max(Date) as d from entetes where Nature = 'VENTE' and Date >= curdate() - interval 30 day").then(function (d) {
+          $('set-msg').innerHTML = '<div class="msg ok">✓ Connexion réussie : ' + int(d[0] && d[0].nb) + ' ventes ces 30 derniers jours' + (d[0] && d[0].d ? ' (dernière le ' + esc(String(d[0].d)) + ')' : '') + '.</div>';
+        }, function (er) { $('set-msg').innerHTML = '<div class="msg er">' + esc(er.message) + '</div>'; });
+        break;
+      case 'save':
+        var c2 = readSet(); if (c2.server && (!c2.enseigne || !c2.key)) { $('set-msg').innerHTML = '<div class="msg er">Renseignez l\'enseigne et la clé API.</div>'; break; }
+        var magChanged = !cfg || cfg.magasin !== c2.magasin;
+        cfg = c2; LS.set('sp_cfg', cfg); if (magChanged) { ui.mag = cfg.magasin; LS.set('sp_ui', ui); }
+        names = {}; show('s-dash'); renderBar(); loadMags(); refresh(); break;
+      case 'pin':
+        var k = b.getAttribute('data-k');
+        if (k === 'C') pinBuf = ''; else if (k === '⌫') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < cfg.pin.length) pinBuf += k;
+        pinDraw();
+        if (pinBuf.length === cfg.pin.length) { if (pinBuf === cfg.pin) { $('pin').classList.remove('on'); start(); } else { pinBuf = ''; setTimeout(pinDraw, 150); toast('Code incorrect', 'er'); } }
+        break;
+    }
+  });
+  $('f-mag').addEventListener('change', function () { ui.mag = this.value; LS.set('sp_ui', ui); renderBar(); refresh(); });
+  $('f-scope').addEventListener('change', function () { ui.scope = this.value; LS.set('sp_ui', ui); refresh(); });
+  ['d-from', 'd-to'].forEach(function (id) { $(id).addEventListener('change', function () { ui.from = $('d-from').value; ui.to = $('d-to').value; LS.set('sp_ui', ui); if (ui.from && ui.to) refresh(); }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && data && range().live && $('s-dash').classList.contains('on') && Date.now() - data.at > 30000) refresh(true); });
+
+  function start() {
+    $('d-from').value = ui.from || ''; $('d-to').value = ui.to || '';
+    show('s-dash'); renderBar(); loadMags(); refresh();
+  }
+  if (cfg && cfg.pin) { pinDraw(); $('pin').classList.add('on'); } else start();
+})();
+</script>
+</body>
+</html>
