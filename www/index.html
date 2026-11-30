@@ -52,6 +52,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .seg button{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:13px}
 .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .msg{border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;margin:10px 0}
+.syncbox{border:1.5px solid var(--ac);background:var(--ac-soft);border-radius:14px;padding:14px;margin:6px 0 14px}.syncbox .btn{width:100%;white-space:normal;font-size:16px;height:auto;min-height:54px;padding:10px 14px}.syncbox .fld{margin-top:0}
+.srep{background:var(--sf);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.45}.srep b.big{font-size:17px;color:var(--ac)}.srep .sch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.srep .sch span{background:var(--ac-soft);color:var(--ac);border-radius:999px;padding:3px 10px;font-weight:700;font-size:12.5px}.srep .wr{color:#9a5b00;margin-top:8px}.srep h4{margin:10px 0 2px;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
 .msg.ok{background:var(--ok-soft);color:var(--ok)}.msg.er{background:var(--er-soft);color:var(--er)}.msg.in{background:var(--bl-soft);color:var(--bl)}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 /* connexion vendeur */
@@ -272,7 +274,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       <label class="fld"><span>Serveur</span><input class="inp" id="c-server" placeholder="https://caisse.oopos.fr  ou  http://192.168.1.10"><em>Serveur local : http:// suivi de l'adresse IP fixe du serveur OOPOS.</em></label>
       <div class="row2">
         <label class="fld"><span>Enseigne</span><input class="inp" id="c-enseigne" placeholder="DEMO_MYBOUTIQUE" autocapitalize="characters"></label>
-        <label class="fld"><span>Clé API</span><input class="inp" id="c-key" type="password" placeholder="Paramétrage → Clés API" autocomplete="off"><em>Droits : api_catalogue, api_import_tickets, api_export_tickets (+ api_import_clients pour créer le client).</em></label>
+        <label class="fld"><span>Clé API</span><input class="inp" id="c-key" type="password" placeholder="Paramétrage → Clés API" autocomplete="off"><em>Droits : api_catalogue, api_query, api_import_tickets, api_export_tickets (+ api_import_clients pour créer le client).</em></label>
       </div>
       <div class="row2">
         <label class="fld"><span>Code magasin</span><input class="inp" id="c-magasin" placeholder="AZUR_CITY" autocapitalize="characters"></label>
@@ -328,7 +330,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
     <div class="card">
       <h2>4. Articles et photos</h2>
-      <p class="sub">Articles, rayons et familles sont lus dans OOPOS (API catalogue : articles cochés « e-commerce »). Ici, vous choisissez les articles affectés à la prise de commande (en masse par rayon, famille ou recherche) et ajoutez des photos.</p>
+      <p class="sub">Articles, rayons et familles sont lus dans OOPOS. Ici, vous choisissez les articles affectés à la prise de commande (en masse par rayon, famille ou recherche) et ajoutez des photos.</p>
+      <div class="syncbox">
+        <label class="fld"><span>Articles à récupérer depuis OOPOS</span><select class="inp" id="c-src"><option value="all">Tous les articles actifs</option><option value="web">Seulement les articles « e-commerce »</option></select><em>« Tous les articles » demande le droit <b>api_query</b> sur la clé API. Les photos e-commerce sont reprises dans les deux cas.</em></label>
+        <button class="btn btn-p big" type="button" data-act="sync-now" id="b-sync">⟳ Synchroniser les articles</button>
+        <div id="sync-rep"></div>
+      </div>
       <label class="fld" style="max-width:420px"><span>Nouveaux articles arrivant d'OOPOS</span><select class="inp" id="c-auto"><option value="1">Affectés automatiquement à la prise de commande</option><option value="0">À affecter manuellement</option></select></label>
       <label class="fld" style="max-width:360px"><span>Synchronisation automatique des articles</span><select class="inp" id="c-sync"><option value="15">Toutes les 15 minutes</option><option value="30">Toutes les 30 minutes</option><option value="60">Toutes les heures</option><option value="240">Toutes les 4 heures</option><option value="0">Manuelle uniquement (bouton ⟳)</option></select><em>Elle se fait aussi à chaque connexion d'un serveur.</em></label>
       <div class="acts"><button class="btn btn-d" type="button" data-act="open-photos">Affecter les articles et photos</button><button class="btn btn-g" type="button" data-act="export-cfg">Exporter le paramétrage</button><label class="btn btn-g" style="cursor:pointer">Importer un paramétrage<input type="file" id="imp-file" accept=".json,application/json" hidden></label></div>
@@ -557,6 +564,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('c-pin').value = c.pin || '';
     $('c-msg').value = c.msg ? '1' : '0';
     $('c-sync').value = String(c.sync == null ? 30 : c.sync);
+    $('c-src').value = c.src === 'web' ? 'web' : 'all';
+    renderSyncRep();
     $('c-auto').value = c.autoAssign === false ? '0' : '1';
     $('setup-close').style.display = cfg ? '' : 'none';
     ['conn-msg', 'client-msg', 'save-msg'].forEach(function (i) { $(i).innerHTML = ''; });
@@ -569,7 +578,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       client: parseInt($('c-client').value, 10) || 0, nature: $('c-nature').value || 'PANIER',
       pay: $('c-pay').value === '1', print: $('c-print').value, modes: $('c-modes').value, autoFree: $('c-autofree').value !== '0',
       tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value, onotes: $('c-onotes').value, lock: $('c-lock').value !== '0',
-      pin: $('c-pin').value.trim(), msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0, autoAssign: $('c-auto').value !== '0'
+      pin: $('c-pin').value.trim(), msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0, src: $('c-src').value, autoAssign: $('c-auto').value !== '0'
     };
   }
   function setMsg(id, type, html) { $(id).innerHTML = '<div class="msg ' + type + '">' + html + '</div>'; }
@@ -655,25 +664,105 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     items.sort(function (a, b) { return a.name.localeCompare(b.name, 'fr'); });
     return { items: items, fams: fams, rays: rays, at: Date.now() };
   }
-  function loadCatalog(c) {
-    if (!c.server) {
-      return Promise.resolve(buildCatalog(DEMO_CAT.map(function (d) { return { Rayon: /Boissons|Cafés/.test(d[0]) ? 'Bar' : 'Cuisine', Famille: d[0], Produit: d[1], Designation: d[2], Prix_Vente: d[3], Actif: 1 }; })));
-    }
-    function get(withShop) {
-      return call(c, 'GET', 'catalogue-web.do', 'output-format=json' + (withShop && c.magasin ? '&Magasin=' + enc(c.magasin) : ''), null, null, 60000);
-    }
-    return get(true).then(function (r) {
-      if (r.ok && Array.isArray(r.json) && r.json.length) return r;
-      if (r.ok && Array.isArray(r.json) && c.magasin) return get(false);   // tarif du magasin vide → tarif de base
-      return r;
-    }).then(function (r) {
-      if (r.ok && Array.isArray(r.json)) {
-        var cc = buildCatalog(r.json);
-        if (!cc.items.length) throw new Error('Connexion OK mais 0 article reçu : dans OOPOS, cochez la case « e-commerce » sur les fiches articles (et vérifiez qu\'ils ont un prix de vente).');
-        return cc;
-      }
+  function sqlStr(v) { return "'" + String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/'/g, "''") + "'"; }
+  function qry(c, sql) {
+    return call(c, 'POST', 'query.do', '', sql, 'text/plain;charset=UTF-8', 90000).then(function (r) {
+      if (r.ok && r.json && r.json.result === 'ok' && Array.isArray(r.json.data)) return r.json.data;
       throw new Error(plainError(r));
     });
+  }
+  function kOf(row, re) { var ks = Object.keys(row || {}); for (var i = 0; i < ks.length; i++) if (re.test(ks[i])) return ks[i]; return null; }
+  // Catalogue e-commerce : tarif du magasin, complété par le tarif de base (un tarif partiel ne renvoie qu'une partie des articles)
+  function webRows(c) {
+    function get(shop) { return call(c, 'GET', 'catalogue-web.do', 'output-format=json' + (shop ? '&Magasin=' + enc(c.magasin) : ''), null, null, 90000); }
+    return Promise.all([c.magasin ? get(true) : Promise.resolve(null), get(false)]).then(function (rs) {
+      var shop = rs[0], base = rs[1], out = [], seen = {};
+      function add(r) {
+        if (!(r && r.ok && Array.isArray(r.json))) return;
+        r.json.forEach(function (x) { var k = x.Sku || (x.Produit + '|' + x.Couleur + '|' + x.Taille); if (!seen[k]) { seen[k] = 1; out.push(x); } });
+      }
+      add(shop); add(base);
+      if (!out.length && !(base && base.ok && Array.isArray(base.json))) throw new Error(plainError(base));
+      return out;
+    });
+  }
+  // Tous les articles actifs : tables produits + tarifsproduits (query.do, lecture seule)
+  function allRows(c, web) {
+    var tarif = '';
+    var pTry = qry(c, 'SELECT Produit, Designation, Rayon, Famille, SousFamille, Actif FROM produits')
+      .then(null, function () { return qry(c, 'SELECT * FROM produits LIMIT 20000'); });
+    var mTry = c.magasin ? qry(c, 'SELECT * FROM magasins WHERE Magasin = ' + sqlStr(c.magasin)).then(function (d) {
+      var k = d.length && kOf(d[0], /^tarif/i); return k ? String(d[0][k] || '').trim() : '';
+    }, function () { return ''; }) : Promise.resolve('');
+    return Promise.all([pTry, mTry]).then(function (res) {
+      var prods = res[0]; tarif = res[1];
+      var tl = tarif ? '(' + sqlStr('') + ', ' + sqlStr(tarif) + ')' : '(' + sqlStr('') + ')';
+      return qry(c, 'SELECT Produit, Couleur, Taille, Tarif, Prix_Vente, Remise_Vente FROM tarifsproduits WHERE Tarif IN ' + tl)
+        .then(null, function () { return []; })
+        .then(function (prices) { return { prods: prods, prices: prices }; });
+    }).then(function (d) {
+      var pm = {}, wm = {}, rows = [], noPrice = [], inactive = 0;
+      d.prices.forEach(function (x) {
+        var code = String(x.Produit || '').trim(); if (!code || !(Number(x.Prix_Vente) > 0)) return;
+        var vk = String(x.Couleur || '') + '|' + String(x.Taille || ''), t = String(x.Tarif || '').trim();
+        var m = pm[code] || (pm[code] = {}), cur = m[vk];
+        if (!cur || (t === tarif && cur.t !== tarif)) m[vk] = { t: t, c: x.Couleur || '', s: x.Taille || '', p: Number(x.Prix_Vente), r: Number(x.Remise_Vente) || 0 };
+      });
+      web.forEach(function (x) { var k = String(x.Produit || '').trim(); (wm[k] || (wm[k] = [])).push(x); });
+      var kA = d.prods.length ? kOf(d.prods[0], /^actif$/i) : null;
+      d.prods.forEach(function (p) {
+        var code = String(p.Produit || '').trim(); if (!code || code.charAt(0) === '$') return;
+        if (kA && String(p[kA]) === '0') { inactive++; return; }
+        var w = wm[code], photo = w && w[0] ? (w[0].Photo1 || '') : '';
+        var base = { Produit: code, Designation: p.Designation, Rayon: p.Rayon, Famille: p.Famille, SousFamille: p.SousFamille, Actif: 1, Photo1: photo };
+        var vs = pm[code] ? Object.keys(pm[code]).map(function (k) { return pm[code][k]; }) : [];
+        if (vs.length) vs.forEach(function (v) { rows.push(Object.assign({}, base, { Couleur: v.c, Taille: v.s, Prix_Vente: v.p, Remise_Vente: v.r })); });
+        else if (w) w.forEach(function (x) { rows.push(Object.assign({}, x, { Rayon: p.Rayon || x.Rayon, Famille: p.Famille || x.Famille, SousFamille: p.SousFamille || x.SousFamille })); });
+        else noPrice.push({ name: cleanName(p.Designation) || code, fam: String(p.Famille || p.SousFamille || p.Rayon || 'Divers').trim() });
+      });
+      return { rows: rows, noPrice: noPrice, inactive: inactive, tarif: tarif, total: d.prods.length };
+    });
+  }
+  function loadCatalog(c) {
+    if (!c.server) {
+      var dc = buildCatalog(DEMO_CAT.map(function (d) { return { Rayon: /Boissons|Cafés/.test(d[0]) ? 'Bar' : 'Cuisine', Famille: d[0], Produit: d[1], Designation: d[2], Prix_Vente: d[3], Actif: 1 }; }));
+      dc.rep = { src: 'demo', noPrice: [], inactive: 0 }; return Promise.resolve(dc);
+    }
+    var webP = webRows(c);
+    var p = c.src === 'web' ? webP.then(function (rows) { return { rows: rows, noPrice: [], inactive: 0, src: 'web' }; })
+      : webP.then(null, function () { return []; }).then(function (web) {
+          return allRows(c, web).then(function (r) {
+            if (!r.rows.length && web.length) return { rows: web, noPrice: [], inactive: 0, src: 'web', fallback: 'aucun article lisible dans la table produits' };
+            r.src = 'all'; r.web = web.length; return r;
+          }, function (e) {
+            if (!web.length) throw e;   // pas de droit api_query : on se replie sur le catalogue e-commerce
+            return { rows: web, noPrice: [], inactive: 0, src: 'web', fallback: e.message };
+          });
+        });
+    return p.then(function (r) {
+      var cc = buildCatalog(r.rows);
+      if (!cc.items.length) throw new Error(r.src === 'all' ? 'Connexion OK mais aucun article avec un prix de vente trouvé dans OOPOS.' : 'Connexion OK mais 0 article reçu : dans OOPOS, cochez la case « e-commerce » sur les fiches articles (ou choisissez « Tous les articles actifs »).');
+      cc.rep = { src: r.src, noPrice: r.noPrice, inactive: r.inactive, fallback: r.fallback || '', tarif: r.tarif || '' };
+      return cc;
+    });
+  }
+  function renderSyncRep(err) {
+    var el = $('sync-rep'); if (!el) return;
+    if (err) { el.innerHTML = '<div class="msg er">' + esc(err) + '</div>'; return; }
+    if (!cat || !cat.items || !cat.items.length) { el.innerHTML = '<div class="srep">Aucune synchronisation pour l\'instant. Touchez le bouton ci-dessus.</div>'; return; }
+    var r = cat.rep || {}, d = new Date(cat.at || Date.now());
+    var when = d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    var src = r.src === 'all' ? 'tous les articles actifs de la base' : r.src === 'demo' ? 'démonstration' : 'articles e-commerce';
+    var h = '<div class="srep"><b class="big">✓ ' + cat.items.length + ' articles · ' + cat.rays.length + ' rayons · ' + cat.fams.length + ' familles</b><br><small>Dernière synchro le ' + when + ' — source : ' + src + (r.tarif ? ' (tarif ' + esc(r.tarif) + ')' : '') + '</small>';
+    if (cat.rays.length) h += '<h4>Rayons</h4><div class="sch">' + cat.rays.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+    h += '<h4>Familles</h4><div class="sch">' + cat.fams.map(function (x) { var n = cat.items.filter(function (i) { return i.fam === x; }).length; return '<span>' + esc(x) + ' · ' + n + '</span>'; }).join('') + '</div>';
+    if (r.fallback) h += '<div class="wr">⚠️ Lecture de tous les articles impossible (' + esc(r.fallback) + '). Seuls les articles e-commerce sont chargés : ajoutez le droit <b>api_query</b> à la clé API.</div>';
+    if (r.noPrice && r.noPrice.length) {
+      var fs = {}; r.noPrice.forEach(function (x) { fs[x.fam] = (fs[x.fam] || 0) + 1; });
+      h += '<div class="wr">⚠️ ' + r.noPrice.length + ' article(s) sans prix de vente, non importés. Donnez-leur un prix dans OOPOS puis resynchronisez :<br>' + Object.keys(fs).sort().map(function (f) { return esc(f) + ' (' + fs[f] + ')'; }).join(', ') + '</div>';
+    }
+    if (r.src === 'web') h += '<div class="wr">ℹ️ Les articles non cochés « e-commerce » dans OOPOS ne sont pas récupérés.</div>';
+    el.innerHTML = h + '</div>';
   }
   function refreshCatalog(silent) {
     return loadCatalog(cfg).then(function (c) {
@@ -681,6 +770,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       if (!silent) toast(cat.items.length + ' articles chargés', 'in');
       if ($('s-order').classList.contains('on')) { renderFams(); renderProducts(); }
       if ($('s-photos').classList.contains('on')) renderPhotos();
+      renderSyncRep();
       return c;
     }, function (e) { if (!silent) toast('Articles non rechargés : ' + e.message, 'er', 5000); throw e; });
   }
@@ -1428,6 +1518,17 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         if (!cat.items.length) { loadCatalog(cfg || readSetup()).then(function (cc) { cat = cc; LS.set('so_cat', cat); renderPhotos(); }, function (er) { toast(er.message, 'er', 5000); }); }
         break;
       case 'photos-back': show('s-setup'); break;   // les champs saisis restent en place
+      case 'sync-now':
+        var cs = readSetup(), bs = $('b-sync');
+        bs.disabled = true; bs.textContent = '⏳ Synchronisation en cours…';
+        $('sync-rep').innerHTML = '<div class="msg in">Lecture des articles, rayons et familles dans OOPOS…</div>';
+        loadCatalog(cs).then(function (cc) {
+          cat = cc; LS.set('so_cat', cat); renderSyncRep();
+          $('famins').innerHTML = cat.fams.map(function (f) { return '<button type="button" data-act="fam-ins" data-f="' + esc(f) + '">' + esc(f) + '</button>'; }).join('');
+          toast(cat.items.length + ' articles synchronisés', 'in');
+        }, function (er) { renderSyncRep('Synchronisation impossible : ' + er.message); })
+          .then(function () { bs.disabled = false; bs.textContent = '⟳ Synchroniser les articles'; });
+        break;
       case 'ph-reload': loadCatalog(cfg || readSetup()).then(function (cc) { cat = cc; LS.set('so_cat', cat); renderPhotos(); toast(cat.items.length + ' articles chargés', 'in'); }, function (er) { toast(er.message, 'er', 5000); }); break;
       case 'ph-ray': ui.phRay = b.getAttribute('data-r'); ui.phFam = null; renderPhotos(); break;
       case 'ph-view': ui.phView = b.getAttribute('data-v'); ui.phFam = null; renderPhotos(); break;
