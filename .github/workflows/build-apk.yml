@@ -7,6 +7,9 @@ on:
     branches: [main, master]
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,3 +54,14 @@ jobs:
         with:
           name: oopos-smartorder-apk
           path: OOPOS-SmartOrder.apk
+
+      # Lien de téléchargement permanent (dernière version) :
+      # https://github.com/<compte>/<dépôt>/releases/latest/download/OOPOS-SmartOrder.apk
+      - name: Publier l'APK (Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: OOPOS Smart Order v1.${{ github.run_number }}
+          body: "Application Android OOPOS Smart Order — installer OOPOS-SmartOrder.apk sur la tablette."
+          files: OOPOS-SmartOrder.apk
+          make_latest: true
