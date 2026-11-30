@@ -165,6 +165,30 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .prow .tag.lo{background:var(--ok-soft);color:var(--ok)}.prow .tag.op{background:var(--bl-soft);color:var(--bl)}
 .prow .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .prow .bt .btn{height:38px;font-size:13px;padding:0 10px}
+.paytot{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 12px}
+.paytot span{color:var(--mu);font-weight:700}.paytot strong{font-size:28px;font-weight:900}
+.paytot.rest strong{font-size:22px}.paytot.rest.ok strong{color:var(--ok)}.paytot.rest.ko strong{color:var(--er)}
+.pmodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.pmodes button{min-height:56px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);font-weight:800;font-size:14px;padding:6px}
+.pmodes button:active{background:var(--ac-soft)}
+.pline{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pline b{flex:1;font-size:14px}.pline input{width:130px;height:44px;text-align:right;font-weight:800;font-size:16px}
+.pline .del{margin:0}
+.hist{display:grid;gap:8px}
+.hrow{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hrow .i{flex:1;min-width:160px}.hrow .i b{display:block}.hrow .i small{color:var(--mu)}
+.hrow .btn{height:38px;font-size:13px;padding:0 12px}
+.bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bulk .btn{height:40px;font-size:13px;padding:0 12px}
+.bulk .cnt{font-size:13px;font-weight:800;color:var(--mu);margin-right:auto}
+.pgrp{display:flex;align-items:center;gap:8px}
+.pgrp span{flex:1}
+.pgrp button{height:30px;padding:0 10px;border-radius:8px;font-size:11px;font-weight:800;background:var(--sf);border:1px solid var(--ln);color:var(--ink);text-transform:none;letter-spacing:0}
+.pgrp button.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.sw{flex:0 0 52px;width:52px;height:30px;border-radius:999px;background:var(--ln);position:relative;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.prow.on .sw{background:var(--ok)}.prow.on .sw::after{transform:translateX(22px)}
+.prow .tap{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0;text-align:left}
 .rays{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.rays::-webkit-scrollbar{display:none}
 .rays .chip{height:42px;font-size:15px}
 .rays .chip.on{background:var(--ac);border-color:var(--ac)}
@@ -215,14 +239,26 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     </div>
 
     <div class="card">
-      <h2>2. Commandes</h2>
-      <p class="sub">Toutes les commandes sont envoyées au nom de ce client ; la table est écrite dans la commande.</p>
+      <h2>2. Commandes et encaissement</h2>
+      <p class="sub">Toutes les commandes sont au nom de ce client ; la table est écrite dans chaque commande.</p>
       <div class="row2">
-        <label class="fld"><span>N° du client « SALLE »</span><input class="inp" id="c-client" type="number" placeholder="ex. 36"></label>
-        <label class="fld"><span>Destination des commandes</span><select class="inp" id="c-nature"><option value="PANIER">Panier en attente en caisse (recommandé)</option><option value="COMMANDE">Pièce COMMANDE (historique)</option><option value="RESERVATION">Pièce RESERVATION (historique)</option></select></label>
+        <label class="fld"><span>N° du client « SALLE »</span><input class="inp" id="c-client" type="number" placeholder="ex. 38"></label>
+        <label class="fld"><span>Envoi des commandes</span><select class="inp" id="c-nature">
+          <option value="PANIER">Panier en attente en caisse (recommandé)</option>
+          <option value="CUISINE">Cuisine seulement (encaissement sur la tablette)</option>
+          <option value="COMMANDE">Pièce COMMANDE (historique)</option>
+          <option value="RESERVATION">Pièce RESERVATION (historique)</option></select>
+          <em>« Cuisine seulement » : rien n'arrive en caisse avant l'encaissement sur la tablette (message cuisine si activé).</em></label>
       </div>
       <div class="acts"><button class="btn btn-g" type="button" data-act="ensure-client">Trouver / créer le client « SALLE »</button></div>
       <div id="client-msg"></div>
+      <div class="row2" style="margin-top:14px">
+        <label class="fld"><span>Encaissement depuis la tablette</span><select class="inp" id="c-pay"><option value="0">Non (encaissement à la caisse centrale)</option><option value="1">Oui (vente envoyée à OOPOS, nature VENTE)</option></select><em>Droit api_import_tickets. Le ticket est une vraie vente OOPOS.</em></label>
+        <label class="fld"><span>Ticket de caisse après encaissement</span><select class="inp" id="c-print"><option value="ask">Proposer l'impression</option><option value="auto">Imprimer automatiquement</option><option value="no">Ne pas imprimer</option></select><em>Droit api_ticket_pdf (ticket OOPOS officiel).</em></label>
+      </div>
+      <label class="fld"><span>Modes de règlement proposés (un par ligne : CODE ; Libellé)</span><textarea class="inp" id="c-modes" rows="4" placeholder="300 ; Espèces&#10;100 ; Carte bancaire&#10;200 ; Chèque"></textarea><em>Le CODE doit être celui du mode de règlement dans OOPOS. Supprimez les lignes à ne pas proposer.</em></label>
+      <div class="acts"><button class="btn btn-d" type="button" data-act="import-modes">Importer les modes de règlement OOPOS</button></div>
+      <div id="modes-msg"></div>
     </div>
 
     <div class="card">
@@ -238,9 +274,10 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
     <div class="card">
       <h2>4. Articles et photos</h2>
-      <p class="sub">Articles, rayons et familles sont lus dans OOPOS (API catalogue : articles cochés « e-commerce »). Ici, vous ajoutez des photos depuis la tablette et masquez les articles à ne pas proposer.</p>
+      <p class="sub">Articles, rayons et familles sont lus dans OOPOS (API catalogue : articles cochés « e-commerce »). Ici, vous choisissez les articles affectés à la prise de commande (en masse par rayon, famille ou recherche) et ajoutez des photos.</p>
+      <label class="fld" style="max-width:420px"><span>Nouveaux articles arrivant d'OOPOS</span><select class="inp" id="c-auto"><option value="1">Affectés automatiquement à la prise de commande</option><option value="0">À affecter manuellement</option></select></label>
       <label class="fld" style="max-width:360px"><span>Synchronisation automatique des articles</span><select class="inp" id="c-sync"><option value="15">Toutes les 15 minutes</option><option value="30">Toutes les 30 minutes</option><option value="60">Toutes les heures</option><option value="240">Toutes les 4 heures</option><option value="0">Manuelle uniquement (bouton ⟳)</option></select><em>Elle se fait aussi à chaque connexion d'un serveur.</em></label>
-      <div class="acts"><button class="btn btn-d" type="button" data-act="open-photos">Organiser les articles et photos</button><button class="btn btn-g" type="button" data-act="export-cfg">Exporter le paramétrage</button><label class="btn btn-g" style="cursor:pointer">Importer un paramétrage<input type="file" id="imp-file" accept=".json,application/json" hidden></label></div>
+      <div class="acts"><button class="btn btn-d" type="button" data-act="open-photos">Affecter les articles et photos</button><button class="btn btn-g" type="button" data-act="export-cfg">Exporter le paramétrage</button><label class="btn btn-g" style="cursor:pointer">Importer un paramétrage<input type="file" id="imp-file" accept=".json,application/json" hidden></label></div>
       <div id="photo-msg"></div>
     </div>
 
@@ -253,11 +290,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
 <!-- ============ ARTICLES ET PHOTOS ============ -->
 <section class="scr" id="s-photos">
-  <div class="hd"><button class="hbtn" data-act="photos-back">← Paramétrage</button><div class="tt"><b>Articles et photos</b><small id="ph-sub"></small></div><button class="hbtn" data-act="ph-reload" title="Recharger depuis OOPOS">⟳</button></div>
+  <div class="hd"><button class="hbtn" data-act="photos-back">← Paramétrage</button><div class="tt"><b>Articles de la prise de commande</b><small id="ph-sub"></small></div><button class="hbtn" data-act="ph-reload" title="Recharger depuis OOPOS">⟳</button></div>
   <div class="tool">
     <label class="search"><span>🔍</span><input type="search" id="ph-q" placeholder="Rechercher un article…" autocomplete="off"></label>
     <div class="rays" id="ph-ray"></div>
-    <div class="seg" id="ph-flt"><button type="button" data-act="ph-flt" data-f="all" class="on">Tous</button><button type="button" data-act="ph-flt" data-f="nophoto">Sans photo</button><button type="button" data-act="ph-flt" data-f="hidden">Masqués</button></div>
+    <div class="seg" id="ph-flt"><button type="button" data-act="ph-flt" data-f="all" class="on">Tous</button><button type="button" data-act="ph-flt" data-f="on">Affectés</button><button type="button" data-act="ph-flt" data-f="off">Non affectés</button><button type="button" data-act="ph-flt" data-f="nophoto">Sans photo</button></div>
+    <div class="bulk"><span class="cnt" id="ph-cnt"></span><button type="button" class="btn btn-d" data-act="bulk" data-v="1">✓ Affecter la sélection</button><button type="button" class="btn btn-g" data-act="bulk" data-v="0">Retirer la sélection</button><button type="button" class="btn btn-g" data-act="bulk-inv">Inverser</button></div>
   </div>
   <div class="plist" id="plist"></div>
   <input type="file" id="ph-file" accept="image/*" hidden>
@@ -275,7 +313,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 <!-- ============ PLAN DE SALLE ============ -->
 <section class="scr" id="s-plan">
   <div class="demo demo-band" hidden>MODE DÉMONSTRATION — aucune commande n'est envoyée à OOPOS (⚙ → Serveur)</div>
-  <div class="hd"><div class="logo">O</div><div class="tt"><b>Plan de salle</b><small id="plan-sub"></small></div><span class="net" id="net2"><i></i><span>En ligne</span></span><button class="hbtn" data-act="refresh-cat" title="Recharger les articles">⟳</button><button class="hbtn" data-act="logout">Changer</button></div>
+  <div class="hd"><div class="logo">O</div><div class="tt"><b>Plan de salle</b><small id="plan-sub"></small></div><span class="net" id="net2"><i></i><span>En ligne</span></span><button class="hbtn" data-act="hist" title="Ventes encaissées">🧾</button><button class="hbtn" data-act="refresh-cat" title="Recharger les articles">⟳</button><button class="hbtn" data-act="logout">Changer</button></div>
   <div class="zones" id="zones"></div>
   <div class="legend"><span><i style="background:var(--ln)"></i>Libre</span><span><i style="background:var(--wa)"></i>En saisie</span><span><i style="background:var(--bl)"></i>Envoyée</span><span><i style="background:#f5a524"></i>En attente réseau</span><span><i style="background:var(--er)"></i>Erreur</span></div>
   <div class="tgrid" id="tgrid"></div>
@@ -301,6 +339,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         <textarea class="inp" id="onote" rows="1" style="min-height:44px" placeholder="Note pour la cuisine (allergies, ordre de service…)"></textarea>
         <div class="tot small" id="tot-sent"></div>
         <div class="tot"><span>À envoyer</span><strong id="tot">0,000 DT</strong></div>
+        <button class="btn btn-d" data-act="pay-open" id="b-pay" style="width:100%">💳 Encaisser la table</button>
         <div class="fa"><button class="btn btn-g" data-act="free" id="b-free">Libérer</button><button class="btn btn-p" data-act="send" id="b-send">Envoyer à la caisse</button></div>
       </div>
     </aside>
@@ -313,6 +352,13 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 <div class="md" id="m-var"><div class="mh"><h3 id="m-var-t">Choisir</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="vlist" id="m-var-l"></div></div></div>
 <div class="md" id="m-pin" style="width:380px"><div class="mh"><h3>Code responsable</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="pin" id="pin-dots"></div><div class="keys" id="pin-keys"></div></div></div>
 <div class="md" id="m-confirm" style="width:440px"><div class="mh"><h3 id="m-c-t">Confirmer</h3></div><div class="mb" id="m-c-b"></div><div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-r" data-act="confirm-yes" id="m-c-y">Confirmer</button></div></div>
+<div class="md" id="m-pay" style="width:640px"><div class="mh"><h3 id="pay-t">Encaisser</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div>
+  <div class="mb"><div class="paytot"><span>Total à payer</span><strong id="pay-total"></strong></div><div id="pay-warn"></div>
+  <div class="sec" style="padding:0 0 6px">Touchez un mode de règlement</div><div class="pmodes" id="pay-modes"></div>
+  <div id="pay-lines"></div><div class="paytot rest" id="pay-rest-b"><span id="pay-rest-l">Reste à payer</span><strong id="pay-rest"></strong></div></div>
+  <div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-p" data-act="pay-go" id="pay-go">Valider l'encaissement</button></div></div>
+<div class="md" id="m-done" style="width:460px"><div class="mh"><h3 id="done-t">Encaissement</h3></div><div class="mb" id="done-b"></div><div class="mf" id="done-f"></div></div>
+<div class="md" id="m-hist" style="width:640px"><div class="mh"><h3>Ventes encaissées sur cette tablette</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="hist" id="hist-l"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -330,7 +376,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   var tables = LS.get('so_tables', {});
   var outbox = LS.get('so_outbox', []);
   var vendeur = LS.get('so_vendeur', null);
-  var hidden = LS.get('so_hidden', []);
+  var assign = LS.get('so_assign', null);   // code article → true (affecté) / false (retiré)
+  if (!assign) { assign = {}; LS.get('so_hidden', []).forEach(function (c) { assign[c] = false; }); LS.set('so_assign', assign); }
   var photos = {};   // photos prises sur la tablette (IndexedDB) : code article -> image
   var ui = { zone: 0, table: null, ray: 'all', fam: 'all', q: '', noteUid: null, confirm: null, pin: '', pinOk: null, phRay: 'all', phQ: '', phFlt: 'all', phCode: null };
 
@@ -392,7 +439,13 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     });
   }
   function photoOf(p) { return photos[p.code] || p.photo || ''; }
-  function isHidden(code) { return hidden.indexOf(code) >= 0; }
+  function autoDefault() {
+    // pendant le paramétrage, on suit le choix affiché (même pas encore enregistré)
+    if ($('s-setup').classList.contains('on') || $('s-photos').classList.contains('on')) return $('c-auto').value !== '0';
+    return !(cfg && cfg.autoAssign === false);
+  }
+  function isOn(code) { return Object.prototype.hasOwnProperty.call(assign, code) ? assign[code] : autoDefault(); }
+  function setOn(codes, v) { codes.forEach(function (c) { assign[c] = !!v; }); LS.set('so_assign', assign); }
 
   var toastT;
   function toast(m, type, ms) { var t = $('toast'); t.textContent = m; t.className = 'toast on' + (type ? ' ' + type : ''); clearTimeout(toastT); toastT = setTimeout(function () { t.className = 'toast'; }, ms || 2800); }
@@ -433,12 +486,17 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('c-caisse').value = c.caisse || 1;
     $('c-client').value = c.client || '';
     $('c-nature').value = c.nature || 'PANIER';
+    $('c-pay').value = c.pay ? '1' : '0';
+    $('c-print').value = c.print || 'ask';
+    $('c-modes').value = c.modes || '';
+    $('modes-msg').innerHTML = '';
     $('c-tables').value = c.tables || 'Salle: 1-12\nTerrasse: T1-T6';
     $('c-vendeurs').value = c.vendeurs || 'INES ; Inès';
     $('c-notes').value = c.notes || DEFAULT_NOTES;
     $('c-pin').value = c.pin || '';
     $('c-msg').value = c.msg ? '1' : '0';
     $('c-sync').value = String(c.sync == null ? 30 : c.sync);
+    $('c-auto').value = c.autoAssign === false ? '0' : '1';
     $('setup-close').style.display = cfg ? '' : 'none';
     ['conn-msg', 'client-msg', 'save-msg'].forEach(function (i) { $(i).innerHTML = ''; });
   }
@@ -448,8 +506,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       enseigne: $('c-enseigne').value.trim(), key: $('c-key').value.trim(),
       magasin: $('c-magasin').value.trim(), caisse: parseInt($('c-caisse').value, 10) || 1,
       client: parseInt($('c-client').value, 10) || 0, nature: $('c-nature').value || 'PANIER',
+      pay: $('c-pay').value === '1', print: $('c-print').value, modes: $('c-modes').value,
       tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value,
-      pin: $('c-pin').value.trim(), msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0
+      pin: $('c-pin').value.trim(), msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0, autoAssign: $('c-auto').value !== '0'
     };
   }
   function setMsg(id, type, html) { $(id).innerHTML = '<div class="msg ' + type + '">' + html + '</div>'; }
@@ -591,8 +650,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function tableState(label) {
     var t = tables[label]; if (!t) return 'free';
     var ob = obFor(label);
-    if (ob.some(function (o) { return o.status === 'error' || o.status === 'check'; })) return 'err';
-    if (ob.some(function (o) { return o.status === 'pending' || o.status === 'uncertain'; })) return 'wait';
+    if (ob.some(function (o) { return o.kind !== 'vente' && (o.status === 'error' || o.status === 'check'); })) return 'err';
+    if (ob.some(function (o) { return o.kind !== 'vente' && (o.status === 'pending' || o.status === 'uncertain'); })) return 'wait';
     if (t.draft.length) return 'draft';
     if (t.sent.length) return 'sent';
     return 'free';
@@ -631,7 +690,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     renderNet();
   }
 
-  function visibleItems() { return cat.items.filter(function (p) { return !isHidden(p.code); }); }
+  function visibleItems() { return cat.items.filter(function (p) { return isOn(p.code); }); }
   function famsOf(ray) {
     var out = [];
     visibleItems().forEach(function (p) { if ((ray === 'all' || p.ray === ray) && out.indexOf(p.fam) < 0) out.push(p.fam); });
@@ -681,8 +740,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     }
     if (t.sent.length) {
       h += '<div class="sec">Déjà envoyé</div>' + t.sent.slice().reverse().map(function (s) {
-        var st = sentStatus(s.code), o = outbox.filter(function (x) { return x.code === s.code; })[0];
-        var lab = st === 'sent' ? (o && o.demo ? '✓ Démo (non envoyé)' : '✓ À la caisse') : st === 'error' ? '✕ Erreur' : st === 'check' ? '? À vérifier' : '⏳ En attente';
+        var st = s.local ? 'sent' : sentStatus(s.code), o = s.local ? null : outbox.filter(function (x) { return x.code === s.code; })[0];
+        var lab = st === 'sent' ? (s.local ? '✓ Envoyé en cuisine' : o && o.demo ? '✓ Démo (non envoyé)' : '✓ À la caisse') : st === 'error' ? '✕ Erreur' : st === 'check' ? '? À vérifier' : '⏳ En attente';
         var cls = st === 'sent' ? 'st-sent' : (st === 'error' || st === 'check') ? 'st-err' : 'st-wait';
         var det = s.lines.map(function (l) { return l.qty + '× ' + l.name + (l.note ? ' (' + l.note + ')' : ''); }).join(', ');
         var x = '<div class="sent ' + cls + '"><div class="top"><span>' + new Date(s.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + money(s.total) + '</span><span>' + lab + '</span></div><div class="det">' + esc(det) + '</div>';
@@ -699,6 +758,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('tot').textContent = money(dt);
     $('tot-sent').innerHTML = stt ? '<span>Déjà envoyé</span><strong>' + money(stt) + '</strong>' : '';
     $('b-send').disabled = !n;
+    $('b-pay').style.display = cfg && cfg.pay && (n || t.sent.length) ? '' : 'none';
+    $('b-pay').textContent = '💳 Encaisser la table · ' + money(linesTotal(tableLines(t)));
+    $('b-send').textContent = cfg && cfg.nature === 'CUISINE' ? 'Envoyer en cuisine' : 'Envoyer à la caisse';
     $('b-send').textContent = n ? 'Envoyer à la caisse (' + n + ')' : 'Envoyer à la caisse';
     $('cb-n').textContent = n; $('cb-t').textContent = money(dt);
     $('cartbar').classList.toggle('hide', !n && !t.sent.length);
@@ -717,37 +779,49 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   }
   setInterval(autoSync, 60000);
 
+  function phList() {
+    var q = norm(ui.phQ.trim());
+    return cat.items.filter(function (p) {
+      if (ui.phRay !== 'all' && p.ray !== ui.phRay) return false;
+      if (q && norm(p.name + ' ' + p.code + ' ' + p.fam + ' ' + p.ray).indexOf(q) < 0) return false;
+      if (ui.phFlt === 'nophoto' && photoOf(p)) return false;
+      if (ui.phFlt === 'on' && !isOn(p.code)) return false;
+      if (ui.phFlt === 'off' && isOn(p.code)) return false;
+      return true;
+    }).sort(function (a, b) { return (a.ray + '|' + a.fam).localeCompare(b.ray + '|' + b.fam, 'fr') || a.name.localeCompare(b.name, 'fr'); });
+  }
   function renderPhotos() {
-    var c = cfg || readSetup();
+    var nOn = cat.items.filter(function (p) { return isOn(p.code); }).length;
     var nPh = cat.items.filter(function (p) { return photoOf(p); }).length;
-    $('ph-sub').textContent = syncLabel() + ' · ' + nPh + ' avec photo · ' + hidden.length + ' masqué(s)' + (c.server ? '' : ' · démo');
+    $('ph-sub').textContent = nOn + ' / ' + cat.items.length + ' articles affectés · ' + nPh + ' avec photo · ' + syncLabel();
     var rays = cat.rays || [];
     $('ph-ray').style.display = rays.length ? '' : 'none';
     $('ph-ray').innerHTML = '<button class="chip' + (ui.phRay === 'all' ? ' on' : '') + '" data-act="ph-ray" data-r="all">Tous les rayons</button>' +
       rays.map(function (r) { return '<button class="chip' + (ui.phRay === r ? ' on' : '') + '" data-act="ph-ray" data-r="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#ph-flt button'), function (b) { b.classList.toggle('on', b.getAttribute('data-f') === ui.phFlt); });
-    var q = norm(ui.phQ.trim());
-    var list = cat.items.filter(function (p) {
-      if (ui.phRay !== 'all' && p.ray !== ui.phRay) return false;
-      if (q && norm(p.name + ' ' + p.code + ' ' + p.fam).indexOf(q) < 0) return false;
-      if (ui.phFlt === 'nophoto' && photoOf(p)) return false;
-      if (ui.phFlt === 'hidden' && !isHidden(p.code)) return false;
-      return true;
-    });
+    var list = phList();
+    $('ph-cnt').textContent = list.length + ' article(s) dans la sélection';
     if (!cat.items.length) { $('plist').innerHTML = '<div class="empty">Aucun article chargé. Vérifiez la connexion (section 1) puis touchez ⟳.</div>'; return; }
-    if (!list.length) { $('plist').innerHTML = '<div class="empty">Aucun article.</div>'; return; }
-    var h = '', last = null;
-    list.slice().sort(function (a, b) { return (a.ray + '|' + a.fam).localeCompare(b.ray + '|' + b.fam, 'fr') || a.name.localeCompare(b.name, 'fr'); }).forEach(function (p) {
-      var grp = (p.ray ? p.ray + ' › ' : '') + p.fam;
-      if (grp !== last) { h += '<div class="pgrp">' + esc(grp) + '</div>'; last = grp; }
-      var ph = photoOf(p), hid = isHidden(p.code);
-      h += '<div class="prow' + (hid ? ' hid' : '') + '"><span class="th" style="background:' + famColor(p.fam) + '">' + esc(initials(p.name)) + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>' +
-        '<span class="inf"><b>' + esc(p.name) + '</b><small>' + esc(p.code) + ' · ' + money(p.price) +
-        (photos[p.code] ? '<span class="tag lo">photo tablette</span>' : p.photo ? '<span class="tag op">photo OOPOS</span>' : '') + '</small></span>' +
-        '<span class="bt"><button class="btn btn-d" data-act="ph-take" data-c="' + esc(p.code) + '">📷 Photo</button>' +
-        (photos[p.code] ? '<button class="btn btn-g" data-act="ph-del" data-c="' + esc(p.code) + '">Retirer</button>' : '') +
-        '<button class="btn ' + (hid ? 'btn-p' : 'btn-g') + '" data-act="ph-hide" data-c="' + esc(p.code) + '">' + (hid ? 'Afficher' : 'Masquer') + '</button></span></div>';
+    if (!list.length) { $('plist').innerHTML = '<div class="empty">Aucun article dans cette sélection.</div>'; return; }
+    var groups = {}, order = [];
+    list.forEach(function (p) { var g = (p.ray ? p.ray + ' › ' : '') + p.fam; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(p); });
+    var h = '';
+    order.forEach(function (g, gi) {
+      var ps = groups[g], on = ps.filter(function (p) { return isOn(p.code); }).length;
+      h += '<div class="pgrp"><span>' + esc(g) + ' · ' + on + '/' + ps.length + '</span>' +
+        '<button class="' + (on === ps.length ? 'on' : '') + '" data-act="grp" data-g="' + gi + '" data-v="1">Tout affecter</button>' +
+        '<button data-act="grp" data-g="' + gi + '" data-v="0">Tout retirer</button></div>';
+      ps.forEach(function (p) {
+        var ph = photoOf(p), on1 = isOn(p.code);
+        h += '<div class="prow' + (on1 ? ' on' : ' hid') + '"><button class="tap" data-act="ph-tog" data-c="' + esc(p.code) + '"><span class="sw"></span>' +
+          '<span class="th" style="background:' + famColor(p.fam) + '">' + esc(initials(p.name)) + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>' +
+          '<span class="inf"><b>' + esc(p.name) + '</b><small>' + esc(p.code) + ' · ' + money(p.price) +
+          (photos[p.code] ? '<span class="tag lo">photo tablette</span>' : p.photo ? '<span class="tag op">photo OOPOS</span>' : '') + '</small></span></button>' +
+          '<span class="bt"><button class="btn btn-d" data-act="ph-take" data-c="' + esc(p.code) + '">📷</button>' +
+          (photos[p.code] ? '<button class="btn btn-g" data-act="ph-del" data-c="' + esc(p.code) + '">Retirer photo</button>' : '') + '</span></div>';
+      });
     });
+    ui.phGroups = order.map(function (g) { return groups[g].map(function (p) { return p.code; }); });
     $('plist').innerHTML = h;
   }
 
@@ -772,7 +846,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
   /* =================== CALQUES =================== */
   function openLayer(id) { $('bk').classList.add('on'); $(id).classList.add('on'); }
-  function closeLayers() { ['m-note', 'm-var', 'm-pin', 'm-confirm', 'cart'].forEach(function (i) { $(i).classList.remove('on'); }); $('bk').classList.remove('on'); }
+  function closeLayers() { ['m-note', 'm-var', 'm-pin', 'm-confirm', 'm-pay', 'm-done', 'm-hist', 'cart'].forEach(function (i) { $(i).classList.remove('on'); }); $('bk').classList.remove('on'); }
   function confirmBox(title, html, yes, fn) { $('m-c-t').textContent = title; $('m-c-b').innerHTML = html; $('m-c-y').textContent = yes; ui.confirm = fn; openLayer('m-confirm'); }
   function askPin(fn) {
     if (!cfg || !cfg.pin) { fn(); return; }
@@ -857,6 +931,13 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     if (!t.draft.length) return;
     if (!pieceMode() && draftTotal(t) <= 0) { toast('Montant nul : ajoutez au moins un article payant', 'er', 4000); return; }
     var code = code4();
+    if (cfg.nature === 'CUISINE') {   // rien en caisse : la commande reste sur la tablette jusqu'à l'encaissement
+      t.sent.push({ code: code, local: true, at: Date.now(), total: draftTotal(t), lines: t.draft.map(function (l) { return { name: l.name, qty: l.qty, note: l.note, code: l.code, couleur: l.couleur, taille: l.taille, price: l.price, remise: l.remise }; }) });
+      var mtxt = tableLabel(label) + ' (' + (vendeur ? vendeur.name : '') + ') : ' + t.draft.map(function (l) { return l.qty + 'x ' + l.name + (l.note ? ' [' + l.note + ']' : ''); }).join(', ') + (t.note ? ' — ' + t.note : '');
+      if (cfg.msg && !isDemo()) call(cfg, 'POST', 'envoyer-message.do', '', 'magasin-expediteur=' + enc(cfg.magasin) + '&magasin-destinataire=' + enc(cfg.magasin) + '&utilisateur-expediteur=' + enc('PRISE DE COMMANDE') + '&message=' + enc(mtxt), 'application/x-www-form-urlencoded;charset=UTF-8');
+      t.draft = []; t.note = ''; saveAll();
+      toast(tableLabel(label) + ' envoyée en cuisine ✓'); show('s-plan'); renderPlan(); return;
+    }
     var item = { code: code, label: label, ticket: buildTicket(label, t, code), status: 'pending', createdAt: Date.now(), date: today(), tries: 0,
       total: draftTotal(t), msgText: tableLabel(label) + ' (' + (vendeur ? vendeur.name : '') + ') : ' + t.draft.map(function (l) { return l.qty + 'x ' + l.name + (l.note ? ' [' + l.note + ']' : ''); }).join(', ') + (t.note ? ' — ' + t.note : '') };
     outbox.push(item);
@@ -868,6 +949,140 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     processOutbox();
   }
 
+  /* =================== ENCAISSEMENT SUR LA TABLETTE (VENTE) =================== */
+  function parseModes(txt) {
+    return String(txt || '').split(/\n/).map(function (l) { var p = l.split(';'); var c = (p[0] || '').trim(); if (!c) return null; return { code: c, label: (p[1] || '').trim() || c }; }).filter(Boolean);
+  }
+  function isCash(m) { return /esp|cash|liquide|num[ée]raire/i.test(m.label); }
+  function tableLines(t) {
+    var out = [];
+    t.sent.forEach(function (s) { s.lines.forEach(function (l) { out.push(l); }); });
+    t.draft.forEach(function (l) { out.push(l); });
+    return out;
+  }
+  function linesTotal(ls) { return r3(ls.reduce(function (s, l) { return s + l.qty * r3(l.price * (1 - (l.remise || 0) / 100)); }, 0)); }
+  function payState() {
+    var paid = r3(ui.pay.lines.reduce(function (s, l) { return s + (Number(l.amount) || 0); }, 0));
+    return { total: ui.pay.total, paid: paid, rest: r3(ui.pay.total - paid) };
+  }
+  function renderPay() {
+    var st = payState(), modes = parseModes(cfg.modes);
+    $('pay-total').textContent = money(st.total);
+    $('pay-modes').innerHTML = modes.length ? modes.map(function (m, i) { return '<button data-act="pay-add" data-i="' + i + '">' + esc(m.label) + '</button>'; }).join('')
+      : '<div class="msg er" style="grid-column:1/-1">Aucun mode de règlement : ⚙ → section 2 → « Importer les modes de règlement OOPOS ».</div>';
+    $('pay-lines').innerHTML = ui.pay.lines.map(function (l, i) {
+      return '<div class="pline"><b>' + esc(l.label) + '</b><input class="inp" type="number" inputmode="decimal" step="0.001" min="0" data-pl="' + i + '" value="' + l.amount + '"><button class="del" data-act="pay-del" data-i="' + i + '">🗑</button></div>';
+    }).join('');
+    var cash = ui.pay.lines.some(isCash);
+    var box = $('pay-rest-b'), ok = st.rest <= 0.0005 && (st.rest >= -0.0005 || cash);
+    box.className = 'paytot rest ' + (ok ? 'ok' : 'ko');
+    $('pay-rest-l').textContent = st.rest < -0.0005 ? (cash ? 'Rendu monnaie' : 'Trop perçu (non autorisé)') : 'Reste à payer';
+    $('pay-rest').textContent = money(Math.abs(st.rest));
+    $('pay-go').disabled = !ok || !ui.pay.lines.length;
+  }
+  function openPay() {
+    var t = T(ui.table), ls = tableLines(t);
+    if (!ls.length) return;
+    ui.pay = { table: ui.table, total: linesTotal(ls), lines: [] };
+    var inCaisse = t.sent.filter(function (s) { return !s.local && sentStatus(s.code) === 'sent' && !(outbox.filter(function (o) { return o.code === s.code; })[0] || {}).demo; });
+    $('pay-t').textContent = 'Encaisser ' + tableLabel(ui.table) + ' · ' + ls.reduce(function (s, l) { return s + l.qty; }, 0) + ' article(s)';
+    $('pay-warn').innerHTML = inCaisse.length ? '<div class="msg er">' + inCaisse.length + ' envoi(s) de cette table sont déjà en caisse (réf. ' + inCaisse.map(function (s) { return '#' + s.code; }).join(', ') +
+      '). L\'encaissement ici crée la vente complète : <b>supprimez ensuite ces paniers dans la caisse</b> pour ne pas encaisser deux fois.</div>' : '';
+    renderPay(); openLayer('m-pay');
+  }
+  function payGo() {
+    var st = payState(), label = ui.pay.table, t = T(label), ls = tableLines(t);
+    var regs = ui.pay.lines.filter(function (l) { return Number(l.amount) > 0; }).map(function (l) { return { ModeReg: l.code, Montant: r3(Number(l.amount)) }; });
+    var over = r3(-st.rest);
+    if (over > 0) {   // rendu monnaie : on retire l'excédent du règlement en espèces
+      for (var i = regs.length - 1; i >= 0 && over > 0; i--) {
+        var m = ui.pay.lines.filter(function (l) { return l.code === regs[i].ModeReg; })[0];
+        if (m && isCash(m)) { var cut = Math.min(over, regs[i].Montant); regs[i].Montant = r3(regs[i].Montant - cut); over = r3(over - cut); }
+      }
+      regs = regs.filter(function (r) { return r.Montant > 0; });
+    }
+    var code = code4();
+    var lignes = [L('$-', '', '', tableLabel(label) + ' - ' + t.covers + ' couverts - ' + (vendeur ? vendeur.name : ''), 0, 0, 0)];
+    ls.forEach(function (l) { lignes.push(L(l.code, l.couleur, l.taille, l.name, l.qty, l.price, l.remise)); });
+    var ticket = { ID: code, Magasin: cfg.magasin, Caisse: cfg.caisse || 1, Client: cfg.client || 0, Vendeur: vendeur ? vendeur.code : '', Nature: 'VENTE',
+      Observation: 'ID:' + tableLabel(label) + ' · vente tablette #' + code, Lignes: lignes, Reglements: regs };
+    var item = { kind: 'vente', code: code, label: label, ticket: ticket, status: 'pending', createdAt: Date.now(), date: today(), tries: 0, total: st.total,
+      rendu: st.rest < 0 ? r3(-st.rest) : 0, modes: ui.pay.lines.map(function (l) { return l.label + ' ' + money(Number(l.amount) || 0); }).join(' + '),
+      saved: { table: JSON.parse(JSON.stringify(t)) } };
+    outbox.push(item);
+    delete tables[label];   // la table est libérée : la vente part à OOPOS
+    saveAll();
+    ui.waitSale = code;
+    closeLayers(); show('s-plan'); renderPlan();
+    showDone('Encaissement ' + tableLabel(label), '<p style="font-size:16px">Envoi de la vente à OOPOS…</p>' + (item.rendu ? '<div class="msg in">Rendu monnaie : <b>' + money(item.rendu) + '</b></div>' : ''), '');
+    processOutbox();
+  }
+  function showDone(title, body, foot) { $('done-t').textContent = title; $('done-b').innerHTML = body; $('done-f').innerHTML = foot || '<button class="btn btn-g" data-act="close">Fermer</button>'; openLayer('m-done'); }
+  function saleDone(o) {
+    if (ui.waitSale !== o.code) return;
+    ui.waitSale = null;
+    if (o.status === 'sent') {
+      var canPrint = !o.demo && o.entete && o.entete !== '?' && cfg.print !== 'no';
+      showDone('Vente enregistrée ✓', '<p style="font-size:16px"><b>' + esc(tableLabel(o.label)) + '</b> · ' + money(o.total) + '</p><p>' + esc(o.modes) + '</p>' +
+        (o.rendu ? '<div class="msg in">Rendu monnaie : <b>' + money(o.rendu) + '</b></div>' : '') + '<p>Pièce OOPOS n° <b>' + esc(o.entete) + '</b>' + (o.demo ? ' (démonstration)' : '') + '</p>',
+        (canPrint ? '<button class="btn btn-d" data-act="print" data-e="' + esc(o.entete) + '">🖨 Imprimer le ticket</button>' : '') + '<button class="btn btn-p" data-act="close">Terminer</button>');
+      if (canPrint && cfg.print === 'auto') printTicket(o.entete);
+    } else {
+      showDone('Encaissement non enregistré', '<div class="msg er">' + esc(o.error || 'Erreur') + '</div><p>La vente est conservée sur la tablette (🧾 Ventes) : corrigez puis réessayez, ou reprenez la table.</p>',
+        '<button class="btn btn-g" data-act="sale-restore" data-k="' + o.code + '">Reprendre la table</button><button class="btn btn-d" data-act="retry-sale" data-k="' + o.code + '">Réessayer</button>');
+    }
+  }
+  function renderHist() {
+    var v = outbox.filter(function (o) { return o.kind === 'vente'; }).slice().reverse();
+    $('hist-l').innerHTML = v.length ? v.map(function (o) {
+      var st = o.status === 'sent' ? '✓ Pièce n° ' + esc(o.entete) : o.status === 'error' ? '✕ ' + esc(o.error || 'Erreur') : '⏳ En attente d\'envoi';
+      return '<div class="hrow"><div class="i"><b>' + esc(tableLabel(o.label)) + ' · ' + money(o.total) + '</b><small>' + new Date(o.createdAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(o.modes || '') + '</small><small style="display:block;color:' + (o.status === 'error' ? 'var(--er)' : 'var(--mu)') + '">' + st + '</small></div>' +
+        (o.status === 'sent' && !o.demo && o.entete && o.entete !== '?' ? '<button class="btn btn-d" data-act="print" data-e="' + esc(o.entete) + '">🖨 Ticket</button>' : '') +
+        (o.status === 'error' ? '<button class="btn btn-d" data-act="retry-sale" data-k="' + o.code + '">Réessayer</button><button class="btn btn-g" data-act="sale-restore" data-k="' + o.code + '">Reprendre</button>' : '') + '</div>';
+    }).join('') : '<div class="empty">Aucune vente encaissée sur cette tablette.</div>';
+  }
+
+  /* ----- Impression du ticket OOPOS (ticket-pdf.do → PDF → partage / impression Android) ----- */
+  function printTicket(entete) {
+    if (isDemo()) { toast('Impression indisponible en démonstration', 'in'); return; }
+    toast('Préparation du ticket n° ' + entete + '…', 'in');
+    call(cfg, 'GET', 'ticket-pdf.do', 'Entete=' + enc(entete) + '&format=receipt', null, null, 60000).then(function (r) {
+      if (!r.ok || !r.json || r.json.result !== 'ok' || !r.json.pdf_content) { toast('Ticket non disponible : ' + plainError(r) + ' (droit api_ticket_pdf ?)', 'er', 7000); return; }
+      var b64 = String(r.json.pdf_content).replace(/\s+/g, ''), name = 'ticket-' + entete + '.pdf';
+      var C = window.Capacitor, P = C && C.Plugins;
+      if (C && C.isNativePlatform && C.isNativePlatform() && P && P.Filesystem && P.Share) {
+        P.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' })
+          .then(function (w) { return P.Share.share({ title: 'Ticket ' + entete, files: [w.uri], dialogTitle: 'Imprimer le ticket' }); })
+          .catch(function (e) { var m = String(e && e.message || e); if (!/cancel/i.test(m)) toast('Impression : ' + m, 'er', 6000); });
+      } else {
+        var bin = atob(b64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+        var w = window.open(url, '_blank');
+        if (!w) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+      }
+    });
+  }
+
+  /* ----- Import des modes de règlement (query.do : table modesreglement, lecture seule) ----- */
+  function importModes(c) {
+    return call(c, 'POST', 'query.do', '', 'SELECT * FROM modesreglement LIMIT 300', 'text/plain;charset=UTF-8', 30000).then(function (r) {
+      if (!r.ok || !r.json || r.json.result !== 'ok' || !Array.isArray(r.json.data)) throw new Error(plainError(r) + ' — droit api_query requis sur la clé API.');
+      var rows = r.json.data; if (!rows.length) throw new Error('Aucun mode de règlement trouvé dans OOPOS.');
+      var keys = Object.keys(rows[0]);
+      function pick(re) { for (var i = 0; i < keys.length; i++) if (re.test(keys[i])) return keys[i]; return null; }
+      var kc = pick(/^(modereg|mode_?reglement|code|mode|id)$/i) || keys[0];
+      var kl = pick(/libel|designation|intitul|^nom$|label/i) || keys[1] || kc;
+      var ka = pick(/^actif$/i), km = pick(/magasin/i), kn = pick(/^nature/i);
+      var out = rows.filter(function (x) {
+        if (ka && String(x[ka]) === '0') return false;
+        if (kn && /avoir|acompte/i.test(String(x[kn]))) return false;
+        if (km && c.magasin && String(x[km] || '').trim() && String(x[km]).toUpperCase().indexOf(String(c.magasin).toUpperCase()) < 0) return false;
+        return true;
+      }).map(function (x) { return String(x[kc]).trim() + ' ; ' + String(x[kl] == null || x[kl] === '' ? x[kc] : x[kl]).trim(); });
+      return { lines: out, cols: keys, kc: kc, kl: kl, total: rows.length };
+    });
+  }
+
   /* =================== FILE D'ENVOI + ANTI-DOUBLON ===================
      pending   : à envoyer
      uncertain : envoi sans réponse (coupure) → on vérifie dans OOPOS (export-tickets.do) avant tout renvoi
@@ -876,7 +1091,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   var busy = false;
   function verify(o) {
     if (isDemo()) return Promise.resolve('notfound');
-    if (!pieceMode()) return Promise.resolve('manual');   // les paniers en attente ne sont pas consultables par l'API
+    if (!pieceMode() && o.kind !== 'vente') return Promise.resolve('manual');   // les paniers en attente ne sont pas consultables par l'API
     var dates = [o.date]; if (today() !== o.date) dates.push(today());
     var found = false, unknown = false;
     return dates.reduce(function (p, d) {
@@ -910,7 +1125,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         if (stop) return true;
         var step = o.status === 'uncertain'
           ? verify(o).then(function (v) {
-              if (v === 'found') { o.status = 'sent'; o.verifyError = ''; return 'done'; }
+              if (v === 'found') { o.status = 'sent'; o.verifyError = ''; if (o.kind === 'vente') { o.entete = o.entete || '?'; saleDone(o); } return 'done'; }
               if (v === 'unknown') return 'stop';
               if (v === 'manual') { o.status = 'check'; return 'done'; }
               o.status = 'pending'; return 'send';
@@ -923,6 +1138,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
           return postTicket(o).then(function (r) {
             if (!r.ok) { o.status = 'uncertain'; saveAll(); rerender(); return true; }   // pas de réponse : on vérifiera
             var j = r.json, d = j && j.data && j.data[0];
+            if (o.kind === 'vente') {
+              if (j && j.result === 'ok' && d && d.Entete) { o.status = 'sent'; o.entete = d.Entete; o.error = ''; o.demo = isDemo(); }
+              else { o.status = 'error'; o.error = friendly(d && d.Erreur ? d.Erreur : plainError(r)); }
+              saveAll(); rerender(); saleDone(o); return false;
+            }
             if (!pieceMode() && d && /total des paiements/i.test(d.Erreur || '')) {
               o.status = 'sent'; o.entete = 'panier'; o.error = ''; o.demo = false;
               toast(tableLabel(o.label) + ' déposée dans les paniers de la caisse ' + o.ticket.Caisse + ' ✓', '', 4000);
@@ -948,7 +1168,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     }, Promise.resolve(false)).then(function () {
       // ménage : on garde 2 jours d'historique
       var lim = Date.now() - 2 * 86400000;
-      outbox = outbox.filter(function (o) { return o.status !== 'sent' || o.createdAt > lim; });
+      outbox = outbox.filter(function (o) { return o.status !== 'sent' || o.createdAt > lim || (o.kind === 'vente' && o.createdAt > Date.now() - 7 * 86400000); });
       saveAll(); busy = false; renderNet();
     }, function () { busy = false; });
   }
@@ -962,6 +1182,32 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var a = b.getAttribute('data-act');
     switch (a) {
       case 'close': closeLayers(); break;
+      case 'pay-open': openPay(); break;
+      case 'pay-add':
+        var pm = parseModes(cfg.modes)[+b.getAttribute('data-i')], pst = payState();
+        if (pm) { ui.pay.lines.push({ code: pm.code, label: pm.label, amount: pst.rest > 0 ? pst.rest : 0 }); renderPay(); }
+        break;
+      case 'pay-del': ui.pay.lines.splice(+b.getAttribute('data-i'), 1); renderPay(); break;
+      case 'pay-go': payGo(); break;
+      case 'print': printTicket(b.getAttribute('data-e')); break;
+      case 'hist': renderHist(); openLayer('m-hist'); break;
+      case 'retry-sale': var rs = outbox.filter(function (x) { return x.code === b.getAttribute('data-k'); })[0]; if (rs) { rs.status = 'pending'; rs.error = ''; ui.waitSale = rs.code; saveAll(); showDone('Encaissement ' + tableLabel(rs.label), '<p>Nouvel envoi…</p>', ''); processOutbox(); } break;
+      case 'sale-restore':
+        var sr = outbox.filter(function (x) { return x.code === b.getAttribute('data-k'); })[0];
+        if (sr && sr.saved && sr.saved.table) {
+          if (tables[sr.label] && (tables[sr.label].draft.length || tables[sr.label].sent.length)) { toast('La table ' + tableShort(sr.label) + ' est occupée : libérez-la d\'abord', 'er', 5000); break; }
+          tables[sr.label] = sr.saved.table; outbox = outbox.filter(function (x) { return x.code !== sr.code; }); saveAll(); closeLayers(); renderPlan(); toast(tableLabel(sr.label) + ' reprise', 'in');
+        }
+        break;
+      case 'import-modes':
+        var cm = readSetup();
+        if (!cm.server) { setMsg('modes-msg', 'in', 'Indisponible en mode démonstration. Exemple : « 300 ; Espèces ».'); break; }
+        setMsg('modes-msg', 'in', 'Lecture des modes de règlement dans OOPOS…');
+        importModes(cm).then(function (res) {
+          $('c-modes').value = res.lines.join('\n');
+          setMsg('modes-msg', 'ok', res.lines.length + ' mode(s) importé(s) sur ' + res.total + ' (colonnes utilisées : code = <b>' + esc(res.kc) + '</b>, libellé = <b>' + esc(res.kl) + '</b>). Supprimez les lignes à ne pas proposer, puis enregistrez.');
+        }, function (er) { setMsg('modes-msg', 'er', esc(er.message) + '<br>Vous pouvez aussi les saisir à la main : « CODE ; Libellé ».'); });
+        break;
       // articles et photos
       case 'open-photos':
         ui.phQ = ''; $('ph-q').value = ''; show('s-photos'); renderPhotos();
@@ -973,13 +1219,16 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       case 'ph-flt': ui.phFlt = b.getAttribute('data-f'); renderPhotos(); break;
       case 'ph-take': ui.phCode = b.getAttribute('data-c'); $('ph-file').value = ''; $('ph-file').click(); break;
       case 'ph-del': var dc = b.getAttribute('data-c'); delete photos[dc]; dbPut(dc, null).then(renderPhotos); break;
-      case 'ph-hide':
-        var hc = b.getAttribute('data-c'), hi = hidden.indexOf(hc);
-        if (hi >= 0) hidden.splice(hi, 1); else hidden.push(hc);
-        LS.set('so_hidden', hidden); renderPhotos(); break;
+      case 'ph-tog': var tc = b.getAttribute('data-c'); setOn([tc], !isOn(tc)); renderPhotos(); break;
+      case 'grp': setOn(ui.phGroups[+b.getAttribute('data-g')] || [], b.getAttribute('data-v') === '1'); renderPhotos(); break;
+      case 'bulk':
+        var bl = phList().map(function (p) { return p.code; }), bv = b.getAttribute('data-v') === '1';
+        confirmBox((bv ? 'Affecter ' : 'Retirer ') + bl.length + ' article(s) ?', '<p>' + (bv ? 'Ils apparaîtront' : 'Ils n\'apparaîtront plus') + ' dans la prise de commande. Aucun changement dans OOPOS.</p>', bv ? 'Affecter' : 'Retirer', function () { setOn(bl, bv); renderPhotos(); toast(bl.length + ' article(s) ' + (bv ? 'affecté(s)' : 'retiré(s)'), 'in'); });
+        break;
+      case 'bulk-inv': phList().forEach(function (p) { assign[p.code] = !isOn(p.code); }); LS.set('so_assign', assign); renderPhotos(); break;
       case 'export-cfg':
         var base = cfg || readSetup(), copy = {}; Object.keys(base).forEach(function (k) { copy[k] = base[k]; }); copy.key = '';
-        download('smartorder-parametrage.json', JSON.stringify({ app: 'oopos-smartorder', version: 1, date: new Date().toISOString(), cfg: copy, hidden: hidden, photos: photos }));
+        download('smartorder-parametrage.json', JSON.stringify({ app: 'oopos-smartorder', version: 1, date: new Date().toISOString(), cfg: copy, assign: assign, photos: photos }));
         setMsg('photo-msg', 'ok', 'Paramétrage exporté (' + Object.keys(photos).length + ' photos). La clé API n\'est pas incluse : saisissez-la sur chaque tablette.');
         break;
       case 'ray': ui.ray = b.getAttribute('data-r'); ui.fam = 'all'; renderFams(); renderProducts(); break;
@@ -1078,6 +1327,14 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   });
   $('q').addEventListener('input', function () { ui.q = this.value; renderProducts(); });
   $('ph-q').addEventListener('input', function () { ui.phQ = this.value; renderPhotos(); });
+  $('pay-lines').addEventListener('input', function (e) {
+    var i = e.target.getAttribute('data-pl'); if (i == null) return;
+    ui.pay.lines[+i].amount = e.target.value;
+    var st = payState(), cash = ui.pay.lines.some(isCash), ok = st.rest <= 0.0005 && (st.rest >= -0.0005 || cash);
+    $('pay-rest-b').className = 'paytot rest ' + (ok ? 'ok' : 'ko');
+    $('pay-rest-l').textContent = st.rest < -0.0005 ? (cash ? 'Rendu monnaie' : 'Trop perçu (non autorisé)') : 'Reste à payer';
+    $('pay-rest').textContent = money(Math.abs(st.rest)); $('pay-go').disabled = !ok || !ui.pay.lines.length;
+  });
   $('ph-file').addEventListener('change', function () {
     var f = this.files && this.files[0], code = ui.phCode; if (!f || !code) return;
     resizeImage(f, 480).then(function (data) { photos[code] = data; return dbPut(code, data); })
@@ -1090,11 +1347,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       try {
         var d = JSON.parse(fr.result); if (!d || d.app !== 'oopos-smartorder') throw new Error('fichier non reconnu');
         var keep = $('c-key').value; cfg = d.cfg || {}; cfg.key = keep || cfg.key || '';
-        hidden = d.hidden || []; LS.set('so_hidden', hidden);
+        assign = d.assign || {}; (d.hidden || []).forEach(function (c) { assign[c] = false; }); LS.set('so_assign', assign);
         var ph = d.photos || {}, keys = Object.keys(ph);
         Promise.all(keys.map(function (k) { photos[k] = ph[k]; return dbPut(k, ph[k]); })).then(function () {
           LS.set('so_cfg', cfg); fillSetup();
-          setMsg('photo-msg', 'ok', 'Paramétrage importé (' + keys.length + ' photos, ' + hidden.length + ' article(s) masqué(s)). Saisissez la clé API puis enregistrez.');
+          setMsg('photo-msg', 'ok', 'Paramétrage importé (' + keys.length + ' photos, ' + Object.keys(assign).length + ' affectation(s)). Saisissez la clé API puis enregistrez.');
         });
       } catch (er) { setMsg('photo-msg', 'er', 'Import impossible : ' + esc(er.message)); }
     };
