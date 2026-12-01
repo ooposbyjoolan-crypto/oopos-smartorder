@@ -51,6 +51,11 @@ jobs:
           mkdir -p $D
           cp native/android/NetPrintPlugin.java $D/
           cp native/android/MainActivity.java $D/
+      - name: Lecteur Google (ML Kit) téléchargé à l'installation
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'com.google.mlkit.vision.DEPENDENCIES' $M || sed -i 's#<application \(.*\)>#&\n        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />#' $M
+          grep -n 'mlkit' $M || true
       - name: Ajouter le lecteur de code-barres par appareil photo (ZXing)
         run: cp node_modules/@zxing/library/umd/index.min.js www/zxing.min.js
       - name: Copier l'application web dans le projet Android

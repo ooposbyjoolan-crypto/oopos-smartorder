@@ -872,12 +872,17 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         var w = wm[code], photo = w && w[0] ? (w[0].Photo1 || '') : '';
         var base = { Produit: code, Designation: p.Designation, Rayon: p.Rayon, Famille: p.Famille, SousFamille: p.SousFamille, Actif: 1, Photo1: photo };
         var vs = pm[code] ? Object.keys(pm[code]).map(function (k) { return pm[code][k]; }) : [];
-        if (vs.length) vs.forEach(function (v) { rows.push(Object.assign({}, base, { Couleur: v.c, Taille: v.s, Prix_Vente: v.p, Remise_Vente: v.r, EAN: em[code + '|' + v.c + '|' + v.s] || '' })); });
+        if (vs.length) vs.forEach(function (v) { rows.push(Object.assign({}, base, { Couleur: v.c, Taille: v.s, Prix_Vente: v.p, Remise_Vente: v.r, EAN: em[code + '|' + v.c + '|' + v.s] || webEan(w, v.c, v.s) })); });
         else if (w) w.forEach(function (x) { rows.push(Object.assign({}, x, { Rayon: p.Rayon || x.Rayon, Famille: p.Famille || x.Famille, SousFamille: p.SousFamille || x.SousFamille })); });
         else noPrice.push({ name: cleanName(p.Designation) || code, fam: String(p.Famille || p.SousFamille || p.Rayon || 'Divers').trim() });
       });
       return { rows: rows, noPrice: noPrice, inactive: inactive, tarif: tarif, total: d.prods.length };
     });
+  }
+  function webEan(w, c, t) {
+    if (!w) return '';
+    var x = w.filter(function (r) { return String(r.Couleur || '') === String(c || '') && String(r.Taille || '') === String(t || ''); })[0] || (w.length === 1 ? w[0] : null);
+    return x ? String(x.EAN || '').trim() : '';
   }
   function loadCatalog(c) {
     if (!c.server) {
@@ -909,7 +914,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var r = cat.rep || {}, d = new Date(cat.at || Date.now());
     var when = d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     var src = r.src === 'all' ? 'tous les articles actifs de la base' : r.src === 'demo' ? 'démonstration' : 'articles e-commerce';
-    var h = '<div class="srep"><b class="big">✓ ' + cat.items.length + ' articles · ' + cat.rays.length + ' rayons · ' + cat.fams.length + ' familles</b><br><small>Dernière synchro le ' + when + ' — source : ' + src + (r.tarif ? ' (tarif ' + esc(r.tarif) + ')' : '') + '</small>';
+    var nEan = 0; cat.items.forEach(function (it) { it.variants.forEach(function (v) { if (v.ean) nEan++; }); });
+    var h = '<div class="srep"><b class="big">✓ ' + cat.items.length + ' articles · ' + cat.rays.length + ' rayons · ' + cat.fams.length + ' familles · ' + nEan + ' codes-barres</b><br><small>Dernière synchro le ' + when + ' — source : ' + src + (r.tarif ? ' (tarif ' + esc(r.tarif) + ')' : '') + '</small>';
     if (cat.rays.length) h += '<h4>Rayons</h4><div class="sch">' + cat.rays.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
     h += '<h4>Familles</h4><div class="sch">' + cat.fams.map(function (x) { var n = cat.items.filter(function (i) { return i.fam === x; }).length; return '<span>' + esc(x) + ' · ' + n + '</span>'; }).join('') + '</div>';
     if (r.fallback) h += '<div class="wr">⚠️ Lecture de tous les articles impossible (' + esc(r.fallback) + '). Seuls les articles e-commerce sont chargés : ajoutez le droit <b>api_query</b> à la clé API.</div>';
@@ -1170,7 +1176,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function onScan(code) {
     code = String(code || '').trim(); if (!code) return;
     var f = findCode(code);
-    if (!f) { beep(false); toast('Code inconnu : ' + code, 'er', 3500); return; }
+    if (!f) {
+      beep(false);
+      var nE = 0; cat.items.forEach(function (it) { it.variants.forEach(function (v) { if (v.ean) nE++; }); });
+      toast('Code lu : ' + code + ' — aucun article avec ce code-barres' + (nE ? '' : ' (aucun code-barres chargé : synchronisez les articles)'), 'er', 6000);
+      return;
+    }
     beep(true);
     addProduct(f.it.code, f.v || undefined);
     var sb = $('scanbar'); sb.classList.remove('scanflash'); void sb.offsetWidth; sb.classList.add('scanflash');
@@ -1204,11 +1215,43 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     if (window.ZXing) return Promise.resolve(window.ZXing);
     return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = 'zxing.min.js'; sc.onload = function () { window.ZXing ? res(window.ZXing) : rej(new Error('ZXing absent')); }; sc.onerror = function () { rej(new Error('lecteur indisponible')); }; document.head.appendChild(sc); });
   }
+  var MLK = (function () { var C = window.Capacitor; if (!C) return null; try { if (C.registerPlugin) return C.registerPlugin('BarcodeScanner'); } catch (e) {} return (C.Plugins && C.Plugins.BarcodeScanner) || null; })();
+  var mlkOff = false;
+  function scanNative() {
+    var fm = ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_128', 'CODE_39', 'ITF', 'QR_CODE'];
+    function go() {
+      return MLK.scan({ formats: fm }).then(function (r) {
+        var bc = r && r.barcodes && r.barcodes[0];
+        if (bc) onScan(bc.rawValue || bc.displayValue);
+      });
+    }
+    return MLK.isGoogleBarcodeScannerModuleAvailable().then(function (r) {
+      if (r && r.available) return go();
+      toast('Installation du lecteur de code-barres Google… (quelques secondes, une seule fois)', 'in', 6000);
+      return MLK.installGoogleBarcodeScannerModule().then(function () {
+        return new Promise(function (res) { var n = 0, t = setInterval(function () { MLK.isGoogleBarcodeScannerModuleAvailable().then(function (x) { if ((x && x.available) || ++n > 40) { clearInterval(t); res(); } }); }, 1500); });
+      }).then(go);
+    });
+  }
   function camOpen() {
+    if (nativeApp() && MLK && !mlkOff) {
+      scanNative().then(null, function (e) {
+        var m = String(e && e.message || e);
+        if (/cancel/i.test(m)) return;
+        mlkOff = true; toast('Lecteur Google indisponible (' + m + ') : lecteur intégré utilisé', 'er', 5000); camOpenWeb();
+      });
+      return;
+    }
+    camOpenWeb();
+  }
+  function camOpenWeb() {
     var v = $('cam-v'); $('cam-msg').innerHTML = '<div class="msg in">Placez le code-barres devant l\'appareil photo, dans le cadre.</div>';
     openLayer('m-cam');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('cam-msg').innerHTML = '<div class="msg er">Appareil photo non disponible sur cet appareil.</div>'; return; }
-    var useBD = 'BarcodeDetector' in window;
+    var bdP = ('BarcodeDetector' in window && window.BarcodeDetector.getSupportedFormats) ? window.BarcodeDetector.getSupportedFormats().then(function (f) { return f.indexOf('ean_13') >= 0; }, function () { return false; }) : Promise.resolve(false);
+    bdP.then(function (useBD) { camStart(useBD, v); });
+  }
+  function camStart(useBD, v) {
     if (useBD) {
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (st) {
         cam.stream = st; v.srcObject = st; v.play();
@@ -1218,8 +1261,10 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       return;
     }
     loadZXing().then(function (Z) {
-      cam.reader = new Z.BrowserMultiFormatReader();
-      return cam.reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, v, function (res) { if (res) camHit(res.getText()); });
+      var hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.ITF, Z.BarcodeFormat.QR_CODE]);
+      cam.reader = new Z.BrowserMultiFormatReader(hints, 250);
+      return cam.reader.decodeFromConstraints({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: 'continuous' } }, v, function (res) { if (res) camHit(res.getText()); });
     }).then(null, function (e) { $('cam-msg').innerHTML = '<div class="msg er">Lecture par l\'appareil photo impossible : ' + esc(e.message || e) + '. Utilisez une douchette ou saisissez le code.</div>'; });
   }
   // envoi d'une vente comptoir en caisse (panier en attente)
