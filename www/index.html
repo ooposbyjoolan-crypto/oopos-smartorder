@@ -852,8 +852,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       return qry(c, 'SELECT Produit, Couleur, Taille, Tarif, Prix_Vente, Remise_Vente FROM tarifsproduits WHERE Tarif IN ' + tl)
         .then(null, function () { return []; })
         .then(function (prices) {
-          return qry(c, "SELECT Produit, Couleur, Taille, EAN FROM skus WHERE EAN <> ''").then(null, function () { return []; })
-            .then(function (eans) { return { prods: prods, prices: prices, eans: eans }; });
+          return { prods: prods, prices: prices, eans: [] };
         });
     }).then(function (d) {
       var pm = {}, wm = {}, rows = [], noPrice = [], inactive = 0, em = {};
@@ -884,6 +883,57 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var x = w.filter(function (r) { return String(r.Couleur || '') === String(c || '') && String(r.Taille || '') === String(t || ''); })[0] || (w.length === 1 ? w[0] : null);
     return x ? String(x.EAN || '').trim() : '';
   }
+
+  /* ----- Codes-barres : détection automatique de la table et des colonnes (ean, codes-barres…) ----- */
+  function colsOf(c, t) {
+    return qry(c, 'SHOW COLUMNS FROM `' + t.replace(/`/g, '') + '`').then(function (d) { return d.map(function (x) { return String(x.Field || x.field || x[Object.keys(x)[0]]); }); });
+  }
+  function loadEans(c) {
+    var log = [], out = [];
+    return qry(c, 'SHOW TABLES').then(function (rows) { return rows.map(function (r) { return String(r[Object.keys(r)[0]]); }); }, function (e) { log.push('liste des tables illisible (' + e.message + ')'); return ['skus']; })
+      .then(function (tabs) {
+        var cand = tabs.filter(function (t) { return /ean|code_?barre|codebarre|barcode|gencod/i.test(t); });
+        if (tabs.indexOf('skus') >= 0 || !cand.length) cand.push('skus');
+        cand = cand.filter(function (t, i) { return cand.indexOf(t) === i; });
+        var skusCols = null;
+        function skus() { return skusCols ? Promise.resolve(skusCols) : colsOf(c, 'skus').then(function (x) { skusCols = x; return x; }, function () { skusCols = []; return []; }); }
+        return cand.reduce(function (pr, t) {
+          return pr.then(function () {
+            return colsOf(c, t).then(function (cols) {
+              function f(re) { return cols.filter(function (x) { return re.test(x); })[0]; }
+              var ce = f(/^ean\d*$|^ean_|code_?barre|codebarre|barcode|gencod/i) || (/ean/i.test(t) ? f(/^code$|^valeur$|^value$/i) : null);
+              var cp = f(/^produit$/i), cs = f(/^sku$|^id_?sku$/i), cc = f(/^couleur$/i), ct = f(/^taille$/i);
+              if (!ce) { log.push(t + ' : pas de colonne code-barres'); return; }
+              if (cp) {
+                return qry(c, 'SELECT `' + cp + '` AS P, ' + (cc ? '`' + cc + '`' : "''") + ' AS C, ' + (ct ? '`' + ct + '`' : "''") + ' AS T, `' + ce + '` AS E FROM `' + t + '` WHERE `' + ce + "` <> '' LIMIT 100000")
+                  .then(function (d) { d.forEach(function (x) { out.push(x); }); log.push(t + '.' + ce + ' : ' + d.length + ' code(s)'); });
+              }
+              if (cs && t !== 'skus') {
+                return skus().then(function (sc) {
+                  if (sc.indexOf('Sku') < 0 && sc.indexOf('sku') < 0) { log.push(t + ' : lien Sku impossible'); return; }
+                  return qry(c, 'SELECT s.Produit AS P, s.Couleur AS C, s.Taille AS T, x.`' + ce + '` AS E FROM `' + t + '` x JOIN skus s ON s.Sku = x.`' + cs + '` WHERE x.`' + ce + "` <> '' LIMIT 100000")
+                    .then(function (d) { d.forEach(function (x) { out.push(x); }); log.push(t + '.' + ce + ' (par Sku) : ' + d.length + ' code(s)'); });
+                });
+              }
+              log.push(t + ' : pas de lien vers l\'article');
+            }, function (e) { log.push(t + ' : ' + e.message); });
+          });
+        }, Promise.resolve());
+      }).then(function () { return { list: out, log: log }; });
+  }
+  function attachEans(cc, list) {
+    var by = {}, n = 0; cc.items.forEach(function (it) { by[it.code] = it; });
+    list.forEach(function (x) {
+      var code = String(x.P || '').trim(), e = String(x.E || '').trim(), it = by[code]; if (!it || !e) return;
+      var v = it.variants.filter(function (v) { return String(v.couleur) === String(x.C || '') && String(v.taille) === String(x.T || ''); })[0];
+      var tgt = v || (it.variants.length === 1 ? it.variants[0] : null);
+      if (tgt) { tgt.eans = tgt.eans || []; if (tgt.ean !== e && tgt.eans.indexOf(e) < 0) { tgt.eans.push(e); n++; } }
+      else { it.eans = it.eans || []; if (it.eans.indexOf(e) < 0) { it.eans.push(e); n++; } }
+    });
+    return n;
+  }
+  function eanCount(cc) { var n = 0; (cc.items || []).forEach(function (it) { n += (it.eans || []).length; it.variants.forEach(function (v) { if (v.ean) n++; n += (v.eans || []).length; }); }); return n; }
+  function eansOf(it) { var a = (it.eans || []).slice(); it.variants.forEach(function (v) { if (v.ean) a.push(v.ean); (v.eans || []).forEach(function (e) { a.push(e); }); }); return a; }
   function loadCatalog(c) {
     if (!c.server) {
       var dc = buildCatalog(DEMO_CAT.map(function (d, i) { return { Rayon: /Boissons|Cafés/.test(d[0]) ? 'Bar' : 'Cuisine', Famille: d[0], Produit: d[1], Designation: d[2], Prix_Vente: d[3], Actif: 1, EAN: String(6190000000000 + i * 11) }; }));
@@ -904,7 +954,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       var cc = buildCatalog(r.rows);
       if (!cc.items.length) throw new Error(r.src === 'all' ? 'Connexion OK mais aucun article avec un prix de vente trouvé dans OOPOS.' : 'Connexion OK mais 0 article reçu : dans OOPOS, cochez la case « e-commerce » sur les fiches articles (ou choisissez « Tous les articles actifs »).');
       cc.rep = { src: r.src, noPrice: r.noPrice, inactive: r.inactive, fallback: r.fallback || '', tarif: r.tarif || '' };
-      return cc;
+      var webN = eanCount(cc);
+      return loadEans(c).then(function (e) {
+        var added = attachEans(cc, e.list);
+        cc.rep.ean = { web: webN, base: added, log: e.log };
+        return cc;
+      }, function (er) { cc.rep.ean = { web: webN, base: 0, log: [er.message] }; return cc; });
     });
   }
   function renderSyncRep(err) {
@@ -914,7 +969,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var r = cat.rep || {}, d = new Date(cat.at || Date.now());
     var when = d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     var src = r.src === 'all' ? 'tous les articles actifs de la base' : r.src === 'demo' ? 'démonstration' : 'articles e-commerce';
-    var nEan = 0; cat.items.forEach(function (it) { it.variants.forEach(function (v) { if (v.ean) nEan++; }); });
+    var nEan = eanCount(cat);
     var h = '<div class="srep"><b class="big">✓ ' + cat.items.length + ' articles · ' + cat.rays.length + ' rayons · ' + cat.fams.length + ' familles · ' + nEan + ' codes-barres</b><br><small>Dernière synchro le ' + when + ' — source : ' + src + (r.tarif ? ' (tarif ' + esc(r.tarif) + ')' : '') + '</small>';
     if (cat.rays.length) h += '<h4>Rayons</h4><div class="sch">' + cat.rays.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
     h += '<h4>Familles</h4><div class="sch">' + cat.fams.map(function (x) { var n = cat.items.filter(function (i) { return i.fam === x; }).length; return '<span>' + esc(x) + ' · ' + n + '</span>'; }).join('') + '</div>';
@@ -924,6 +979,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       h += '<div class="wr">⚠️ ' + r.noPrice.length + ' article(s) sans prix de vente, non importés. Donnez-leur un prix dans OOPOS puis resynchronisez :<br>' + Object.keys(fs).sort().map(function (f) { return esc(f) + ' (' + fs[f] + ')'; }).join(', ') + '</div>';
     }
     if (r.src === 'web') h += '<div class="wr">ℹ️ Les articles non cochés « e-commerce » dans OOPOS ne sont pas récupérés.</div>';
+    if (r.ean) h += '<h4>Codes-barres</h4><div style="font-size:13px">' + (nEan ? '✓ ' + nEan + ' code(s)-barres' + (r.ean.base ? ' (dont ' + r.ean.base + ' lus dans la base)' : '') : '<span style="color:#9a5b00">⚠️ Aucun code-barres trouvé</span>') + (r.ean.log && r.ean.log.length ? '<br><small style="color:var(--mu)">' + esc(r.ean.log.join(' · ')) + '</small>' : '') + '</div>';
     el.innerHTML = h + '</div>';
   }
   function refreshCatalog(silent) {
@@ -1161,7 +1217,10 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function findCode(code) {
     if (!eanIdx || eanAt !== cat.at) {
       eanIdx = {}; eanAt = cat.at;
-      cat.items.forEach(function (it) { it.variants.forEach(function (v) { if (v.ean) eanIdx[normCode(v.ean)] = { it: it, v: v }; }); });
+      cat.items.forEach(function (it) {
+        (it.eans || []).forEach(function (e) { eanIdx[normCode(e)] = { it: it, v: it.variants.length === 1 ? it.variants[0] : null }; });
+        it.variants.forEach(function (v) { if (v.ean) eanIdx[normCode(v.ean)] = { it: it, v: v }; (v.eans || []).forEach(function (e) { eanIdx[normCode(e)] = { it: it, v: v }; }); });
+      });
     }
     var k = normCode(code); if (!k) return null;
     if (eanIdx[k]) return eanIdx[k];
@@ -1178,7 +1237,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var f = findCode(code);
     if (!f) {
       beep(false);
-      var nE = 0; cat.items.forEach(function (it) { it.variants.forEach(function (v) { if (v.ean) nE++; }); });
+      var nE = eanCount(cat);
       toast('Code lu : ' + code + ' — aucun article avec ce code-barres' + (nE ? '' : ' (aucun code-barres chargé : synchronisez les articles)'), 'er', 6000);
       return;
     }
@@ -1362,7 +1421,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function qtyIn(code) { var t = T(ui.table); return t.draft.reduce(function (s, l) { return l.code === code ? s + l.qty : s; }, 0); }
   function renderProducts() {
     var q = norm(ui.q.trim());
-    var list = visibleItems().filter(function (p) { return (ui.ray === 'all' || p.ray === ui.ray) && (ui.fam === 'all' || p.fam === ui.fam) && (!q || norm(p.name + ' ' + p.code).indexOf(q) >= 0); });
+    var list = visibleItems().filter(function (p) { return (ui.ray === 'all' || p.ray === ui.ray) && (ui.fam === 'all' || p.fam === ui.fam) && (!q || norm(p.name + ' ' + p.code).indexOf(q) >= 0 || (q.length >= 4 && eansOf(p).some(function (e) { return e.indexOf(ui.q.trim()) >= 0; }))); });
     if (!cat.items.length) { $('pgrid').innerHTML = '<div class="empty">Aucun article chargé.<br><br><button class="btn btn-d" data-act="refresh-cat">Charger les articles</button></div>'; return; }
     if (!list.length) { $('pgrid').innerHTML = '<div class="empty">Aucun article trouvé</div>'; return; }
     $('pgrid').innerHTML = list.map(function (p) {
@@ -1461,7 +1520,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     return cat.items.filter(function (p) {
       if (ui.phRay !== 'all' && p.ray !== ui.phRay) return false;
       if (ui.phFam && p.fam !== ui.phFam) return false;
-      if (q && norm(p.name + ' ' + p.code + ' ' + p.fam + ' ' + p.ray).indexOf(q) < 0) return false;
+      if (q && norm(p.name + ' ' + p.code + ' ' + p.fam + ' ' + p.ray + ' ' + eansOf(p).join(' ')).indexOf(q) < 0) return false;
       if (ui.phFlt === 'nophoto' && photoOf(p)) return false;
       if (ui.phFlt === 'on' && !isOn(p.code)) return false;
       if (ui.phFlt === 'off' && isOn(p.code)) return false;
