@@ -19,6 +19,17 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 .hbtn{height:40px;min-width:40px;padding:0 11px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .hbtn.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .bar{position:sticky;top:60px;z-index:4;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--ln)}
+.tabs{position:sticky;top:60px;z-index:4;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--hd);padding:0 8px}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 14px 11px;color:var(--hdm);font-weight:800;font-size:14px;border-bottom:3px solid transparent}.tab.on{color:#fff;border-bottom-color:#5b9cff}
+.bar{top:102px!important}.bar.hide{display:none}
+.heat{display:grid;grid-template-columns:34px repeat(var(--hc),1fr);gap:3px;font-size:10.5px;font-weight:700;color:var(--mu)}.heat i{display:block;height:24px;border-radius:5px;background:#eef2fa}.heat span{display:flex;align-items:center;justify-content:center}.heat span.l{justify-content:flex-start}
+.prog{height:12px;border-radius:9px;background:var(--bg);overflow:hidden;margin:8px 0 4px;position:relative}.prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1663d6,#2fb6a6)}.prog b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.obj{display:grid;gap:12px}@media(min-width:720px){.obj{grid-template-columns:1fr 1fr}}.obj>div{background:var(--bg);border-radius:12px;padding:12px}.obj small{color:var(--mu);font-weight:700;font-size:12px}.obj .big{font-size:22px;font-weight:900}.obj p{margin:0;font-size:12.5px;color:var(--mu);font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th{text-align:right;color:var(--mu);font-size:11px;text-transform:uppercase;font-weight:800;padding:6px 6px;border-bottom:1px solid var(--ln);white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--ln);font-weight:700;white-space:nowrap}.tbl tr:last-child td{border:0}.tbl td.best{color:var(--ok)}.tbl td.low{color:var(--er)}
+.scrollx{overflow-x:auto;margin:0 -6px}
+.abc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.abc div{border-radius:12px;padding:10px;text-align:center}.abc b{display:block;font-size:22px;font-weight:900}.abc small{font-weight:700;font-size:12px}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mv h4{margin:0 0 6px;font-size:13px}.mv div.it{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13.5px;font-weight:600}.mv div.it b{white-space:nowrap}
+.alert{display:flex;gap:10px;align-items:flex-start;background:var(--wa-soft);color:#8a4b00;border-radius:12px;padding:10px 12px;font-weight:600;font-size:13.5px}.alert.ok{background:var(--ok-soft);color:var(--ok)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:14px;white-space:nowrap}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -83,6 +94,7 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
     <button class="hbtn" data-act="refresh" id="b-ref" title="Actualiser"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
     <button class="hbtn" data-act="settings" title="Paramétrage">⚙</button>
   </div>
+  <div class="tabs" id="tabs"></div>
   <div class="bar">
     <div class="chips" id="periods"></div>
     <div class="cust" id="cust"><input type="date" id="d-from"><input type="date" id="d-to"></div>
@@ -102,6 +114,8 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
     <div class="row"><label class="fld"><span>N° client « SALLE »</span><input class="inp" id="c-client" type="number" placeholder="ex. 38"><em>Pour reconnaître les ventes de la prise de commande.</em></label>
     <label class="fld"><span>Actualisation</span><select class="inp" id="c-refresh"><option value="60">Toutes les minutes</option><option value="120">Toutes les 2 minutes</option><option value="300">Toutes les 5 minutes</option><option value="0">Manuelle</option></select></label></div>
     <div class="row"><label class="fld"><span>Fin du service midi</span><select class="inp" id="c-noon"></select></label><label class="fld"><span>Code d'accès (facultatif)</span><input class="inp" id="c-pin" inputmode="numeric" maxlength="8" placeholder="ex. 2580"></label></div>
+    <div class="row"><label class="fld"><span>Objectif CA du jour (DT)</span><input class="inp" id="c-objd" type="number" inputmode="decimal" placeholder="ex. 3000"></label><label class="fld"><span>Objectif CA du mois (DT)</span><input class="inp" id="c-objm" type="number" inputmode="decimal" placeholder="ex. 80000"></label></div>
+    <div class="row"><label class="fld"><span>Nombre de tables</span><input class="inp" id="c-ntab" type="number" inputmode="numeric" placeholder="ex. 20"><em>Pour la rotation des tables.</em></label><label class="fld"><span>Ventes additionnelles suivies</span><input class="inp" id="c-track" placeholder="Dessert, Café, Boisson"><em>Mots contenus dans le nom des familles (3 maximum).</em></label></div>
     <div class="row"><button class="btn btn-g" data-act="test">Tester la connexion</button><button class="btn btn-p" data-act="save">Enregistrer</button></div>
     <div id="set-msg"></div>
   </div>
@@ -130,7 +144,8 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 
   var cfg = LS.get('sp_cfg', null);
   var ui = LS.get('sp_ui', { period: 'today', scope: 'so', mag: '', view: 'ca' });
-  var data = null, loading = false, timer = null, names = {};
+  var data = null, loading = false, timer = null, names = {}, cache = {};
+  if (!ui.tab) ui.tab = 'act';
 
   /* =================== API =================== */
   function api(c, sql) {
@@ -290,9 +305,11 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   }
   function render() {
     var M = $('main');
+    if (data && data.tab && data.tab !== 'act') { renderAny(); return; }
     if (!data) { M.innerHTML = '<div class="skel" style="height:130px"></div><div class="kpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div class="skel" style="height:220px"></div>'; return; }
     var r = data.r, k = data.kpi[0] || {}, p = data.prev[0] || {}, noon = n(cfg && cfg.noon) || 16;
     var nb = n(k.nb), ca = n(k.ca), cv = n(k.couv), pnb = n(p.nb), pca = n(p.ca), pcv = n(p.couv);
+    var ndays = Math.round((new Date(r.b) - new Date(r.a)) / 864e5) + 1;
     var tm = nb ? ca / nb : 0, ptm = pnb ? pca / pnb : 0, pc = cv ? ca / cv : 0, ppc = pcv ? pca / pcv : 0, ap = nb ? n(k.qte) / nb : 0, pap = pnb ? n(p.qte) / pnb : 0;
     var per = r.oneDay ? (r.a === iso(new Date()) ? 'Aujourd\'hui' : fdate(r.a)) : 'Du ' + fdate(r.a) + ' au ' + fdate(r.b);
     var errs = Object.keys(data.err);
@@ -305,7 +322,9 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
       '<span class="d">' + (pca ? ((ca - pca) / pca * 100 >= 0 ? '▲ +' : '▼ ') + ((ca - pca) / pca * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %' : '—') + '</span><span class="cmp">' + esc(r.lab) + ' : ' + money(pca, 0) + ' DT</span>' + spark(sp) + '</div>';
     h += '<div class="kpis">' +
       kc('Additions', int(nb), delta(nb, pnb)) + kc('Couverts', int(cv), delta(cv, pcv)) + kc('Ticket moyen', money(tm, 3), delta(tm, ptm)) +
-      kc('Dépense / couvert', money(pc, 3), delta(pc, ppc)) + kc('Articles / addition', ap.toLocaleString('fr-FR', { maximumFractionDigits: 1 }), delta(ap, pap)) + kc('Tables servies', int(k.tables), delta(k.tables, p.tables)) + '</div>';
+      kc('Dépense / couvert', money(pc, 3), delta(pc, ppc)) + kc('Articles / addition', ap.toLocaleString('fr-FR', { maximumFractionDigits: 1 }), delta(ap, pap)) + kc('Tables servies', int(k.tables), delta(k.tables, p.tables)) +
+      (n(cfg && cfg.ntab) ? kc('Rotation des tables', (n(k.tables) / (n(cfg.ntab) * ndays)).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' / jour', delta(n(k.tables), n(p.tables))) : '') +
+      (r.oneDay && n(cfg && cfg.objd) ? kc('Objectif du jour', Math.round(ca / n(cfg.objd) * 100) + ' %', '<span class="dl eq">reste ' + money(Math.max(0, n(cfg.objd) - ca), 0) + ' DT</span>') : '') + '</div>';
     // service midi / soir
     var mid = { ca: 0, nb: 0, cv: 0 }, soi = { ca: 0, nb: 0, cv: 0 };
     data.hours.forEach(function (x) { var o = n(x.h) < noon ? mid : soi; o.ca += n(x.ca); o.nb += n(x.nb); o.cv += n(x.couv); });
@@ -347,10 +366,285 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   function kc(t, v, d) { return '<div class="k"><small>' + t + '</small><b>' + v + '</b>' + d + '</div>'; }
   function sv(t, o, tot) { return '<div><small>' + t + '</small><b>' + money(o.ca, 0) + ' DT</b><p>' + int(o.nb) + ' additions · ' + int(o.cv) + ' couv. · ' + Math.round(tot ? o.ca / tot * 100 : 0) + ' %</p></div>'; }
 
+
+  /* =================== ONGLETS SUPPLÉMENTAIRES =================== */
+  var TABS = [['act', 'Activité'], ['trend', 'Tendances'], ['team', 'Équipe'], ['menu', 'Carte'], ['ctrl', 'Contrôle']];
+  var JOURS = ['', 'Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];   // DAYOFWEEK MySQL : 1 = dimanche
+  function trackWords() { return String((cfg && cfg.track) || 'Dessert, Café, Boisson').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3); }
+  function likeFam(w) { return "lower(coalesce(p.Famille, '')) like " + sq('%' + w.toLowerCase().replace(/[éèê]/g, '_').replace(/[%_]/g, function (m) { return m; }) + '%'); }
+  function scopeOnly(c) {   // filtre magasin + périmètre, sans dates ni nature
+    var w = ui.mag ? 'e.Magasin = ' + sq(ui.mag) : '1 = 1';
+    if (ui.scope !== 'all') w += " and (e.Observation like 'ID:TABLE%'" + (n(c.client) ? ' or e.Client = ' + n(c.client) : '') + ')';
+    return w;
+  }
+  function runJobs(c, jobs, base) {
+    var keys = Object.keys(jobs), out = base || {}; out.err = out.err || {};
+    return Promise.all(keys.map(function (k) {
+      var q = jobs[k], tries = Array.isArray(q) ? q : [q], i = 0;
+      function go() { return api(c, tries[i]).then(function (d) { out[k] = d; }, function (e) { if (++i < tries.length) return go(); out.err[k] = e.message; out[k] = null; }); }
+      return go();
+    })).then(function () { if (Object.keys(out.err).length === keys.length) throw new Error(out.err[keys[0]]); return out; });
+  }
+  // ----- Tendances : objectifs, jours de la semaine, carte de chaleur, 12 mois
+  function loadTrend(c) {
+    var t = iso(new Date()), w8 = iso(addD(new Date(), -55)), m0 = t.slice(0, 8) + '01', y1 = iso(new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1));
+    var S = scopeOnly(c), V = "e.Nature = 'VENTE' and ";
+    return runJobs(c, {
+      today: 'select sum(e.Total_TTC) as ca, count(*) as nb from entetes e where ' + V + 'e.Date = ' + sq(t) + ' and ' + S,
+      month: 'select sum(e.Total_TTC) as ca, count(*) as nb, count(distinct e.Date) as nbj from entetes e where ' + V + 'e.Date between ' + sq(m0) + ' and ' + sq(t) + ' and ' + S,
+      wd: 'select dayofweek(e.Date) as dw, count(distinct e.Date) as nbj, sum(e.Total_TTC) as ca, count(*) as nb from entetes e where ' + V + 'e.Date between ' + sq(w8) + ' and ' + sq(t) + ' and ' + S + ' group by dayofweek(e.Date)',
+      heat: 'select dayofweek(e.Date) as dw, hour(e.Heure) as h, count(*) as nb, sum(e.Total_TTC) as ca from entetes e where ' + V + 'e.Date between ' + sq(w8) + ' and ' + sq(t) + ' and ' + S + ' group by dayofweek(e.Date), hour(e.Heure)',
+      months: "select date_format(e.Date, '%Y-%m') as m, sum(e.Total_TTC) as ca, count(*) as nb, sum(" + COUV + ') as couv from entetes e where ' + V + 'e.Date between ' + sq(y1) + ' and ' + sq(t) + ' and ' + S + " group by date_format(e.Date, '%Y-%m') order by m"
+    }, { tab: 'trend' });
+  }
+  // ----- Équipe : indicateurs par serveur, ventes additionnelles, remises, offerts
+  function loadTeam(c) {
+    var r = range(), W = where(c, r.a, r.b), tw = trackWords();
+    var ks = tw.map(function (w, i) { return 'sum(' + likeFam(w) + ') as k' + i; }).join(', ');
+    var ts = tw.map(function (w, i) { return 'sum(x.k' + i + ' > 0) as t' + i; }).join(', ');
+    return runJobs(c, {
+      srv: 'select e.Vendeur as v, count(*) as nb, sum(e.Total_TTC) as ca, sum(' + COUV + ') as couv, sum(e.Total_Quantite) as qte from entetes e where ' + W + ' group by e.Vendeur order by ca desc',
+      up: tw.length ? 'select x.v, count(*) as nb' + (ts ? ', ' + ts : '') + ' from (select e.Entete, e.Vendeur as v' + (ks ? ', ' + ks : '') + ' from entetes e join lignes l on l.Entete = e.Entete left join produits p on p.Produit = l.Produit where ' + W + " and l.Produit not like '$%' group by e.Entete, e.Vendeur) x group by x.v" : 'select 1 as v from entetes limit 0',
+      rem: "select e.Vendeur as v, sum(case when l.Prix_Normal > 0 and l.Total > 0 and l.Prix_Normal * l.Quantite > l.Total + 0.001 then l.Prix_Normal * l.Quantite - l.Total else 0 end) as rem, " +
+        "sum(case when l.Prix_Normal > 0 and l.Total > 0 and l.Prix_Normal * l.Quantite > l.Total + 0.001 then 1 else 0 end) as nrem, " +
+        "sum(case when l.Total = 0 and l.Prix_Normal > 0 and l.Quantite > 0 then l.Prix_Normal * l.Quantite else 0 end) as off, sum(case when l.Total = 0 and l.Prix_Normal > 0 and l.Quantite > 0 then l.Quantite else 0 end) as noff " +
+        "from entetes e join lignes l on l.Entete = e.Entete where " + W + " and l.Produit not like '$%' group by e.Vendeur"
+    }, { tab: 'team', words: tw });
+  }
+  // ----- Carte : ABC, hausses / baisses, marge, invendus
+  function loadMenu(c) {
+    var r = range(), W = where(c, r.a, r.b), PW = where(c, r.pa, r.pb);
+    var ITEMS = "select l.Produit as p, max(l.Designation) as des, max(coalesce(p.Famille, '')) as f, sum(l.Quantite) as qte, sum(l.Total) as ca, sum(l.Total / (1 + coalesce(l.Taux_TVA, 0) / 100)) as ht from entetes e join lignes l on l.Entete = e.Entete left join produits p on p.Produit = l.Produit where ";
+    var MG = function (tbl, key) {
+      return 'select sum(l.Quantite * x.pa) as cout, sum(l.Total / (1 + coalesce(l.Taux_TVA, 0) / 100)) as ht, sum(case when x.pa > 0 then 1 else 0 end) as nbok, count(*) as nbl from entetes e join lignes l on l.Entete = e.Entete left join (select ' + key + ' as k, max(Prix_Achat) as pa from ' + tbl + ' group by ' + key + ") x on x.k = l.Produit where " + W + " and l.Produit not like '$%'";
+    };
+    return runJobs(c, {
+      items: ITEMS + W + " and l.Produit not like '$%' group by l.Produit order by ca desc limit 500",
+      prev: 'select l.Produit as p, sum(l.Quantite) as qte, sum(l.Total) as ca from entetes e join lignes l on l.Entete = e.Entete where ' + PW + " and l.Produit not like '$%' group by l.Produit",
+      marge: [MG('skus', 'Produit'), MG('produits', 'Produit')],
+      dead: "select p.Produit as p, p.Designation as des, p.Famille as f from produits p where coalesce(p.Actif, 1) <> 0 and p.Produit not like '$%' and p.Famille in (select distinct p2.Famille from entetes e join lignes l on l.Entete = e.Entete join produits p2 on p2.Produit = l.Produit where e.Nature = 'VENTE' and e.Date >= curdate() - interval 90 day and " + scopeOnly(c) + ") and p.Produit not in (select l.Produit from entetes e join lignes l on l.Entete = e.Entete where " + W + ") order by p.Famille, p.Designation limit 60"
+    }, { tab: 'menu' });
+  }
+  // ----- Contrôle : remises, offerts, avoirs, additions atypiques
+  function loadCtrl(c) {
+    var r = range(), W = where(c, r.a, r.b), A = "e.Nature = 'AVOIR' and e.Date between " + sq(r.a) + ' and ' + sq(r.b) + (ui.mag ? ' and e.Magasin = ' + sq(ui.mag) : '');
+    return runJobs(c, {
+      tot: 'select count(*) as nb, sum(e.Total_TTC) as ca from entetes e where ' + W,
+      sums: "select sum(case when l.Prix_Normal > 0 and l.Total > 0 and l.Prix_Normal * l.Quantite > l.Total + 0.001 then l.Prix_Normal * l.Quantite - l.Total else 0 end) as rem, count(distinct case when l.Prix_Normal > 0 and l.Total > 0 and l.Prix_Normal * l.Quantite > l.Total + 0.001 then e.Entete end) as nrem, sum(case when l.Total = 0 and l.Prix_Normal > 0 and l.Quantite > 0 then l.Prix_Normal * l.Quantite else 0 end) as off, sum(case when l.Total = 0 and l.Prix_Normal > 0 and l.Quantite > 0 then l.Quantite else 0 end) as noff from entetes e join lignes l on l.Entete = e.Entete where " + W + " and l.Produit not like '$%'",
+      offItems: "select max(l.Designation) as des, sum(l.Quantite) as qte, sum(l.Prix_Normal * l.Quantite) as val from entetes e join lignes l on l.Entete = e.Entete where " + W + " and l.Total = 0 and l.Prix_Normal > 0 and l.Quantite > 0 and l.Produit not like '$%' group by l.Produit order by val desc limit 10",
+      remList: "select e.Entete as id, e.Date as d, e.Heure as hr, e.Vendeur as v, e.Total_TTC as ca, e.Observation as o, sum(case when l.Prix_Normal > 0 and l.Prix_Normal * l.Quantite > l.Total + 0.001 then l.Prix_Normal * l.Quantite - l.Total else 0 end) as rem from entetes e join lignes l on l.Entete = e.Entete where " + W + " and l.Produit not like '$%' group by e.Entete, e.Date, e.Heure, e.Vendeur, e.Total_TTC, e.Observation having rem > 0.001 order by rem desc limit 10",
+      av: 'select count(*) as nb, sum(abs(e.Total_TTC)) as mt from entetes e where ' + A,
+      avList: 'select e.Entete as id, e.Date as d, e.Heure as hr, e.Vendeur as v, e.Utilisateur as u, abs(e.Total_TTC) as mt, e.EnteteLiee as src from entetes e where ' + A + ' order by e.Date desc, e.Heure desc limit 10',
+      big: 'select e.Entete as id, e.Date as d, e.Heure as hr, e.Vendeur as v, e.Total_TTC as ca, e.Observation as o from entetes e where ' + W + ' order by e.Total_TTC desc limit 5'
+    }, { tab: 'ctrl' });
+  }
+
+  /* ----- données de démonstration pour les onglets ----- */
+  function genTk(a, b, seed) {
+    var R = rnd(seed), out = [], d0 = new Date(a + 'T12:00'), d1 = new Date(b + 'T12:00');
+    var SV = ['INES', 'SALMA', 'SAMI', 'KARIM'], IT = [['COUS-AG', 'Couscous agneau', 28, 'Plats', 11], ['OJJA', 'Ojja merguez', 14, 'Plats', 5], ['ENTRE', 'Entrecôte grillée', 38, 'Plats', 17], ['PIZ-NEP', 'Pizza Neptune', 19, 'Pizzas', 6], ['BRIK', 'Brik à l\'œuf', 4.5, 'Entrées', 1.2], ['SAL-TUN', 'Salade tunisienne', 9.5, 'Entrées', 2.5], ['FOND', 'Fondant chocolat', 11, 'Desserts', 3], ['TIRA', 'Tiramisu', 12, 'Desserts', 3.5], ['SODA', 'Soda 33 cl', 3.5, 'Boissons', 1.1], ['EAU05', 'Eau minérale', 2, 'Boissons', .6], ['EXP', 'Express', 2.5, 'Cafés', .4], ['THE-M', 'Thé à la menthe', 3, 'Cafés', .3], ['JUS-OR', 'Jus d\'orange', 6.5, 'Boissons', 1.8]];
+    var HW = { 11: .3, 12: 1.2, 13: 1.5, 14: .8, 15: .3, 16: .2, 17: .3, 18: .5, 19: 1.1, 20: 1.6, 21: 1.3, 22: .6, 23: .2 }, DW = [1.35, .7, .8, .85, .95, 1.25, 1.5];
+    for (var d = d0; d <= d1; d = addD(d, 1)) {
+      var dd = iso(d), dw = d.getDay();
+      Object.keys(HW).forEach(function (h) {
+        var cnt = Math.round(HW[h] * DW[dw] * (2.5 + R() * 3));
+        for (var i = 0; i < cnt; i++) {
+          var v = SV[Math.floor(R() * (R() < .3 ? 4 : 3))], cv = 1 + Math.floor(R() * 5), lines = [], tot = 0, skill = { INES: .65, SALMA: .5, SAMI: .35, KARIM: .3 }[v];
+          for (var j = 0; j < cv + Math.floor(R() * 2); j++) { var it = IT[Math.floor(R() * 6)]; lines.push({ it: it, q: 1, tot: it[2] }); }
+          if (R() < skill) lines.push({ it: IT[6 + Math.floor(R() * 2)], q: 1 });
+          if (R() < skill + .2) lines.push({ it: IT[10 + Math.floor(R() * 2)], q: cv });
+          if (R() < .7) lines.push({ it: IT[8 + Math.floor(R() * 2)], q: cv });
+          lines.forEach(function (l) { l.tot = l.it[2] * l.q; l.norm = l.tot; if (R() < .025) l.tot = 0; else if (R() < .04) l.tot = Math.round(l.tot * .85 * 1000) / 1000; tot += l.tot; });
+          out.push({ id: 10000 + out.length, d: dd, dw: dw + 1, h: +h, m: Math.floor(R() * 60), v: v, cv: cv, t: 'TABLE ' + pad(1 + Math.floor(R() * 14)), ca: tot, lines: lines });
+        }
+      });
+    }
+    return out;
+  }
+  function demoTab(tab) {
+    var r = range(), seed = 77 + (ui.scope === 'all' ? 7 : 0), out = { tab: tab, err: {}, demo: true };
+    names = { INES: 'Inès', SALMA: 'Salma', SAMI: 'Sami', KARIM: 'Karim' };
+    function sum(l, f) { return l.reduce(function (s, x) { return s + f(x); }, 0); }
+    function by(l, k) { var m = {}; l.forEach(function (x) { var kk = k(x); (m[kk] = m[kk] || []).push(x); }); return m; }
+    if (tab === 'trend') {
+      var t = iso(new Date()), tk = genTk(iso(new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1)), t, seed);
+      var td = tk.filter(function (x) { return x.d === t; }), mo = tk.filter(function (x) { return x.d.slice(0, 7) === t.slice(0, 7); }), w8 = tk.filter(function (x) { return x.d >= iso(addD(new Date(), -55)); });
+      out.today = [{ ca: sum(td, function (x) { return x.ca; }) * .6, nb: td.length }];
+      out.month = [{ ca: sum(mo, function (x) { return x.ca; }), nb: mo.length, nbj: Object.keys(by(mo, function (x) { return x.d; })).length }];
+      var bw = by(w8, function (x) { return x.dw; }); out.wd = Object.keys(bw).map(function (k) { return { dw: +k, nbj: Object.keys(by(bw[k], function (x) { return x.d; })).length, ca: sum(bw[k], function (x) { return x.ca; }), nb: bw[k].length }; });
+      var bh = by(w8, function (x) { return x.dw + '|' + x.h; }); out.heat = Object.keys(bh).map(function (k) { return { dw: +k.split('|')[0], h: +k.split('|')[1], nb: bh[k].length, ca: sum(bh[k], function (x) { return x.ca; }) }; });
+      var bm = by(tk, function (x) { return x.d.slice(0, 7); }); out.months = Object.keys(bm).sort().map(function (k, i) { var f = .75 + i * .03; return { m: k, ca: sum(bm[k], function (x) { return x.ca; }) * f, nb: bm[k].length * f, couv: sum(bm[k], function (x) { return x.cv; }) * f }; });
+      return Promise.resolve(out);
+    }
+    var cur = genTk(r.a, r.b, seed + 3), prev = genTk(r.pa, r.pb, seed + 11), tw = trackWords();
+    if (tab === 'team') {
+      var bs = by(cur, function (x) { return x.v; }); out.words = tw;
+      out.srv = Object.keys(bs).map(function (v) { var l = bs[v]; return { v: v, nb: l.length, ca: sum(l, function (x) { return x.ca; }), couv: sum(l, function (x) { return x.cv; }), qte: sum(l, function (x) { return sum(x.lines, function (y) { return y.q; }); }) }; }).sort(function (a, b) { return b.ca - a.ca; });
+      out.up = Object.keys(bs).map(function (v) { var l = bs[v], o = { v: v, nb: l.length }; tw.forEach(function (w, i) { var re = new RegExp(w.slice(0, 4), 'i'); o['t' + i] = l.filter(function (x) { return x.lines.some(function (y) { return re.test(y.it[3]); }); }).length; }); return o; });
+      out.rem = Object.keys(bs).map(function (v) { var o = { v: v, rem: 0, nrem: 0, off: 0, noff: 0 }; bs[v].forEach(function (x) { x.lines.forEach(function (y) { if (y.tot === 0) { o.off += y.norm; o.noff += y.q; } else if (y.tot < y.norm) { o.rem += y.norm - y.tot; o.nrem++; } }); }); return o; });
+      return Promise.resolve(out);
+    }
+    function items(tk) { var m = {}; tk.forEach(function (x) { x.lines.forEach(function (y) { var o = m[y.it[0]] || (m[y.it[0]] = { p: y.it[0], des: y.it[1], f: y.it[3], qte: 0, ca: 0, ht: 0, pa: y.it[4] }); o.qte += y.q; o.ca += y.tot; o.ht += y.tot / 1.07; }); }); return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.ca - a.ca; }); }
+    if (tab === 'menu') {
+      out.items = items(cur); out.prev = items(prev).map(function (x) { return { p: x.p, qte: x.qte * (.7 + (x.p.length % 5) * .12), ca: x.ca }; });
+      out.marge = [{ cout: sum(out.items, function (x) { return x.qte * x.pa; }), ht: sum(out.items, function (x) { return x.ht; }), nbok: 10, nbl: 10 }];
+      out.dead = [{ p: 'SAL-CES', des: 'Salade César', f: 'Entrées' }, { p: 'GRAT', des: 'Gratin de fruits de mer', f: 'Plats' }, { p: 'CREME', des: 'Crème caramel', f: 'Desserts' }, { p: 'CAPU', des: 'Cappuccino', f: 'Cafés' }];
+      return Promise.resolve(out);
+    }
+    if (tab === 'ctrl') {
+      out.tot = [{ nb: cur.length, ca: sum(cur, function (x) { return x.ca; }) }];
+      var off = {}, rl = [];
+      cur.forEach(function (x) { var rem = 0; x.lines.forEach(function (y) { if (y.tot === 0) { var o = off[y.it[0]] || (off[y.it[0]] = { des: y.it[1], qte: 0, val: 0 }); o.qte += y.q; o.val += y.norm; } else if (y.tot < y.norm) rem += y.norm - y.tot; }); if (rem > 0) rl.push({ id: x.id, d: x.d, hr: pad(x.h) + ':' + pad(x.m) + ':00', v: x.v, ca: x.ca, o: 'ID:' + x.t + ' · ' + x.cv + ' couv.', rem: rem }); });
+      var srem = 0, sn = 0, soff = 0, snoff = 0; cur.forEach(function (x) { var hr = false; x.lines.forEach(function (y) { if (y.tot === 0) { soff += y.norm; snoff += y.q; } else if (y.tot < y.norm) { srem += y.norm - y.tot; hr = true; } }); if (hr) sn++; });
+      out.sums = [{ rem: srem, nrem: sn, off: soff, noff: snoff }];
+      out.offItems = Object.keys(off).map(function (k) { return off[k]; }).sort(function (a, b) { return b.val - a.val; }).slice(0, 10);
+      out.remList = rl.sort(function (a, b) { return b.rem - a.rem; }).slice(0, 10);
+      out.av = [{ nb: 3, mt: 64.5 }];
+      out.avList = [{ id: 20412, d: r.b, hr: '21:48:00', v: 'SAMI', u: 'CAISSE1', mt: 38, src: 20398 }, { id: 20377, d: r.b, hr: '14:05:00', v: 'KARIM', u: 'CAISSE1', mt: 14, src: 20360 }, { id: 20311, d: r.a, hr: '20:31:00', v: 'SAMI', u: 'CAISSE1', mt: 12.5, src: 20302 }];
+      out.big = cur.slice().sort(function (a, b) { return b.ca - a.ca; }).slice(0, 5).map(function (x) { return { id: x.id, d: x.d, hr: pad(x.h) + ':' + pad(x.m) + ':00', v: x.v, ca: x.ca, o: 'ID:' + x.t + ' · ' + x.cv + ' couv.' }; });
+      return Promise.resolve(out);
+    }
+  }
+
+  /* ----- rendus des onglets ----- */
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function tblName(o) { o = String(o || ''); return /^ID:TABLE/.test(o) ? o.slice(3).split(' ').slice(0, 2).join(' ').replace('TABLE', 'Table') : ''; }
+  function errNote(d, k, what) { return d.err && d.err[k] ? '<div class="msg er">' + what + ' : ' + esc(d.err[k]) + '</div>' : ''; }
+  function renderTrend(d) {
+    var h = '', t = d.today && d.today[0] || {}, m = d.month && d.month[0] || {}, now = new Date();
+    var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), day = now.getDate();
+    var od = n(cfg && cfg.objd), om = n(cfg && cfg.objm), proj = day ? n(m.ca) / day * dim : 0;
+    h += '<div class="card"><h3>🎯 Objectifs</h3><p class="sub">' + (od || om ? 'Fixés dans ⚙ Paramétrage' : 'Fixez vos objectifs dans ⚙ Paramétrage pour suivre leur avancement') + '</p><div class="obj">';
+    h += '<div><small>AUJOURD\'HUI</small><div class="big">' + money(t.ca, 0) + ' DT</div>' + (od ? '<div class="prog"><i style="width:' + Math.min(100, pct(n(t.ca), od)) + '%"></i></div><p>' + pct(n(t.ca), od) + ' % de l\'objectif de ' + money(od, 0) + ' DT · reste ' + money(Math.max(0, od - n(t.ca)), 0) + ' DT</p>' : '<p>' + int(t.nb) + ' additions</p>') + '</div>';
+    h += '<div><small>CE MOIS (' + day + ' / ' + dim + ' jours)</small><div class="big">' + money(m.ca, 0) + ' DT</div>' + (om ? '<div class="prog"><i style="width:' + Math.min(100, pct(n(m.ca), om)) + '%"></i><b style="left:' + Math.round(day / dim * 100) + '%"></b></div><p>' + pct(n(m.ca), om) + ' % de ' + money(om, 0) + ' DT · <b style="color:' + (proj >= om ? 'var(--ok)' : 'var(--er)') + '">projection fin de mois : ' + money(proj, 0) + ' DT (' + pct(proj, om) + ' %)</b></p>' : '<p>Projection fin de mois : <b>' + money(proj, 0) + ' DT</b> · ' + money(n(m.nbj) ? n(m.ca) / n(m.nbj) : 0, 0) + ' DT / jour ouvert</p>') + '</div>';
+    h += '</div></div>';
+    // jours de la semaine
+    var wd = (d.wd || []).map(function (x) { return { dw: n(x.dw), avg: n(x.nbj) ? n(x.ca) / n(x.nbj) : 0, nb: n(x.nbj) ? n(x.nb) / n(x.nbj) : 0 }; });
+    var order = [2, 3, 4, 5, 6, 7, 1], wm = {}; wd.forEach(function (x) { wm[x.dw] = x; });
+    var pts = order.map(function (k) { return { x: k, y: wm[k] ? wm[k].avg : 0 }; });
+    var best = pts.reduce(function (a, x) { return x.y > a.y ? x : a; }, pts[0]), worst = pts.filter(function (x) { return x.y > 0; }).reduce(function (a, x) { return x.y < a.y ? x : a; }, best);
+    h += errNote(d, 'wd', 'Jours de la semaine') + '<div class="card chart"><h3>CA moyen par jour de la semaine</h3><p class="sub">8 dernières semaines · meilleur jour : <b>' + JOURS[best.x] + '</b> (' + money(best.y, 0) + ' DT) · plus faible : <b>' + JOURS[worst.x] + '</b> (' + money(worst.y, 0) + ' DT)</p>' + barChart(pts, null, function (x) { return JOURS[x]; }) + '</div>';
+    // carte de chaleur
+    var hm = {}, hmin = 23, hmax = 0, mx = 0;
+    (d.heat || []).forEach(function (x) { var k = n(x.dw) + '|' + n(x.h); hm[k] = n(x.ca); hmin = Math.min(hmin, n(x.h)); hmax = Math.max(hmax, n(x.h)); mx = Math.max(mx, n(x.ca)); });
+    if (hmin > hmax) { hmin = 11; hmax = 23; }
+    var hc = hmax - hmin + 1, g = '<span></span>';
+    for (var hh = hmin; hh <= hmax; hh++) g += '<span>' + ((hh - hmin) % 2 ? '' : hh + 'h') + '</span>';
+    order.forEach(function (k) {
+      g += '<span class="l">' + JOURS[k] + '</span>';
+      for (var hh = hmin; hh <= hmax; hh++) { var v = hm[k + '|' + hh] || 0, a = mx ? v / mx : 0; g += '<i title="' + JOURS[k] + ' ' + hh + 'h : ' + money(v, 0) + ' DT" style="background:' + (v ? 'rgba(22,99,214,' + (0.12 + a * 0.88).toFixed(2) + ')' : '#f2f4f8') + '"></i>'; }
+    });
+    h += errNote(d, 'heat', 'Carte de chaleur') + '<div class="card"><h3>Carte de chaleur de l\'affluence</h3><p class="sub">CA par jour et par heure, 8 dernières semaines (plus c\'est foncé, plus il y a de monde) : utile pour planifier le personnel</p><div class="heat" style="--hc:' + hc + '">' + g + '</div></div>';
+    // 12 mois
+    var ms = (d.months || []).map(function (x) { return { x: String(x.m), y: n(x.ca), nb: n(x.nb), cv: n(x.couv) }; });
+    var MO = ['', 'janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+    var cm = iso(new Date()).slice(0, 7), full = ms.filter(function (x) { return x.x !== cm; }), last = full[full.length - 1], prv = full[full.length - 2];
+    h += errNote(d, 'months', '12 mois') + '<div class="card chart"><h3>Évolution sur 12 mois</h3><p class="sub">CA TTC par mois' + (last && prv ? ' · ' + MO[+last.x.slice(5)] + ' vs ' + MO[+prv.x.slice(5)] + ' : ' + delta(last.y, prv.y) : '') + (ms.length && ms[ms.length - 1].x === cm ? ' · mois en cours incomplet' : '') + '</p>' + barChart(ms, null, function (x) { return MO[+x.slice(5)]; }) + '</div>';
+    if (ms.length) {
+      h += '<div class="card"><h3>Détail mensuel</h3><div class="scrollx"><table class="tbl"><tr><th>Mois</th><th>CA TTC</th><th>Additions</th><th>Ticket moy.</th><th>Couverts</th></tr>' + ms.slice().reverse().map(function (x) {
+        return '<tr><td>' + MO[+x.x.slice(5)] + ' ' + x.x.slice(0, 4) + '</td><td>' + money(x.y, 0) + '</td><td>' + int(x.nb) + '</td><td>' + money(x.nb ? x.y / x.nb : 0, 3) + '</td><td>' + int(x.cv) + '</td></tr>';
+      }).join('') + '</table></div></div>';
+    }
+    return h;
+  }
+  function renderTeam(d) {
+    var h = '', srv = d.srv || [], up = {}, rem = {}, tw = d.words || [];
+    (d.up || []).forEach(function (x) { up[String(x.v)] = x; }); (d.rem || []).forEach(function (x) { rem[String(x.v)] = x; });
+    if (!srv.length) return errNote(d, 'srv', 'Serveurs') + '<div class="card"><div class="empty">Aucune vente sur la période.</div></div>';
+    var tot = srv.reduce(function (s, x) { return s + n(x.ca); }, 0);
+    var rows = srv.map(function (x) {
+      var nb = n(x.nb), u = up[String(x.v)] || {}, r = rem[String(x.v)] || {};
+      var o = { v: x.v, nb: nb, ca: n(x.ca), cv: n(x.couv), tm: nb ? n(x.ca) / nb : 0, pc: n(x.couv) ? n(x.ca) / n(x.couv) : 0, ap: nb ? n(x.qte) / nb : 0, part: pct(n(x.ca), tot), rem: n(r.rem), off: n(r.off), noff: n(r.noff) };
+      tw.forEach(function (w, i) { o['t' + i] = n(u.nb) ? n(u['t' + i]) / n(u.nb) * 100 : 0; });
+      return o;
+    });
+    function hi(key, low) { var v = rows.map(function (r) { return r[key]; }), mx = Math.max.apply(null, v), mn = Math.min.apply(null, v); return function (x) { return rows.length < 2 || mx === mn ? '' : x === (low ? mn : mx) ? ' class="best"' : x === (low ? mx : mn) ? ' class="low"' : ''; }; }
+    var hTm = hi('tm'), hPc = hi('pc'), hAp = hi('ap'), hT = tw.map(function (w, i) { return hi('t' + i); });
+    h += '<div class="card"><h3>Performance des serveurs</h3><p class="sub">En vert le meilleur, en rouge le plus faible de l\'équipe</p><div class="scrollx"><table class="tbl"><tr><th>Serveur</th><th>CA TTC</th><th>Part</th><th>Additions</th><th>Couverts</th><th>Ticket moy.</th><th>/ couvert</th><th>Art. / add.</th></tr>' +
+      rows.map(function (x) { return '<tr><td>' + esc(vname(x.v)) + '</td><td>' + money(x.ca, 0) + '</td><td>' + x.part + ' %</td><td>' + int(x.nb) + '</td><td>' + int(x.cv) + '</td><td' + hTm(x.tm) + '>' + money(x.tm, 3) + '</td><td' + hPc(x.pc) + '>' + money(x.pc, 3) + '</td><td' + hAp(x.ap) + '>' + x.ap.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + '</td></tr>'; }).join('') + '</table></div></div>';
+    if (tw.length) {
+      h += errNote(d, 'up', 'Ventes additionnelles') + '<div class="card"><h3>Ventes additionnelles</h3><p class="sub">Part des additions qui contiennent au moins un article de la famille · le meilleur levier pour augmenter le ticket moyen</p><div class="scrollx"><table class="tbl"><tr><th>Serveur</th>' + tw.map(function (w) { return '<th>' + esc(w) + '</th>'; }).join('') + '</tr>' +
+        rows.map(function (x) { return '<tr><td>' + esc(vname(x.v)) + '</td>' + tw.map(function (w, i) { return '<td' + hT[i](x['t' + i]) + '>' + Math.round(x['t' + i]) + ' %</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+      var gap = rows.length > 1 ? tw.map(function (w, i) { var b = rows.reduce(function (a, r) { return r['t' + i] > a['t' + i] ? r : a; }, rows[0]), l = rows.reduce(function (a, r) { return r['t' + i] < a['t' + i] ? r : a; }, rows[0]); return b['t' + i] - l['t' + i] >= 15 ? '<div class="alert">💡 ' + esc(w) + ' : ' + esc(vname(b.v)) + ' en propose dans ' + Math.round(b['t' + i]) + ' % des additions, ' + esc(vname(l.v)) + ' seulement ' + Math.round(l['t' + i]) + ' %.</div>' : ''; }).join('') : '';
+      h += (gap ? '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' + gap + '</div>' : '') + '</div>';
+    }
+    h += errNote(d, 'rem', 'Remises et offerts') + '<div class="card"><h3>Remises et articles offerts par serveur</h3><p class="sub">Montants accordés sur la période (calculés depuis le prix normal des lignes)</p>' +
+      rank(rows.slice().sort(function (a, b) { return (b.rem + b.off) - (a.rem + a.off); }), function (x) { return vname(x.v); }, function (x) { return x.rem + x.off; }, function (x) { return 'remises ' + money(x.rem, 3) + ' · offerts ' + money(x.off, 3) + ' (' + int(x.noff) + ' art.) · ' + (x.ca ? ((x.rem + x.off) / (x.ca + x.rem + x.off) * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : 0) + ' % du CA'; }) + '</div>';
+    return h;
+  }
+  function renderMenu(d) {
+    var h = '', it = (d.items || []).map(function (x) { return { p: x.p, des: x.des || x.p, f: x.f, qte: n(x.qte), ca: n(x.ca) }; }), tot = it.reduce(function (s, x) { return s + x.ca; }, 0);
+    if (!it.length) return errNote(d, 'items', 'Articles') + '<div class="card"><div class="empty">Aucune vente sur la période.</div></div>';
+    var acc = 0, A = [], B = [], C = [];
+    it.forEach(function (x) { acc += x.ca; (acc <= tot * 0.8 || !A.length ? A : acc <= tot * 0.95 ? B : C).push(x); });
+    h += '<div class="card"><h3>Analyse ABC de la carte</h3><p class="sub">' + it.length + ' articles vendus · A = 80 % du CA, B = 15 %, C = 5 %</p><div class="abc">' +
+      '<div style="background:var(--ok-soft);color:var(--ok)"><b>' + A.length + '</b><small>A · locomotives</small></div><div style="background:var(--ac-soft);color:var(--ac)"><b>' + B.length + '</b><small>B · complément</small></div><div style="background:var(--er-soft);color:var(--er)"><b>' + C.length + '</b><small>C · à revoir</small></div></div>' +
+      '<p class="sub" style="margin:0">' + pct(A.length, it.length) + ' % des articles font 80 % du chiffre d\'affaires.' + (C.length ? ' Articles C les plus faibles : ' + esc(C.slice(-5).reverse().map(function (x) { return x.des; }).join(', ')) + '.' : '') + '</p></div>';
+    // marge
+    var mg = d.marge && d.marge[0];
+    if (mg && n(mg.cout) > 0 && n(mg.ht) > 0) {
+      var mb = n(mg.ht) - n(mg.cout);
+      h += '<div class="card"><h3>Marge brute estimée</h3><p class="sub">CA HT moins coût d\'achat (prix d\'achat des fiches articles) · ' + pct(n(mg.nbok), n(mg.nbl)) + ' % des lignes ont un prix d\'achat</p><div class="split"><div><small>Marge brute</small><b>' + money(mb, 0) + ' DT</b></div><div><small>Taux de marge</small><b>' + (mb / n(mg.ht) * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %</b><p>coût matière ' + (n(mg.cout) / n(mg.ht) * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %</p></div></div></div>';
+    } else h += '<div class="card"><h3>Marge brute estimée</h3><div class="empty">Prix d\'achat non disponibles' + (d.err && d.err.marge ? ' (' + esc(d.err.marge) + ')' : '') + '. Renseignez le prix d\'achat sur les fiches articles OOPOS.</div></div>';
+    // hausses / baisses
+    var pm = {}; (d.prev || []).forEach(function (x) { pm[x.p] = n(x.qte); });
+    var mv = it.map(function (x) { return { des: x.des, q: x.qte, pq: pm[x.p] || 0, dq: x.qte - (pm[x.p] || 0) }; });
+    var upL = mv.filter(function (x) { return x.dq > 0; }).sort(function (a, b) { return b.dq - a.dq; }).slice(0, 5), dnL = mv.filter(function (x) { return x.dq < 0; }).sort(function (a, b) { return a.dq - b.dq; }).slice(0, 5);
+    var lost = (d.prev || []).filter(function (x) { return !it.some(function (y) { return y.p === x.p; }); }).length;
+    function li(x) { return '<div class="it"><span>' + esc(x.des) + '</span><b class="' + (x.dq > 0 ? 'up' : 'dn') + '">' + (x.dq > 0 ? '+' : '') + int(x.dq) + '</b></div>'; }
+    h += '<div class="card"><h3>Tendances des articles</h3><p class="sub">Quantités vendues ' + esc(data && data.r ? data.r.lab : range().lab) + '</p><div class="mv"><div><h4 class="up">▲ En hausse</h4>' + (upL.map(li).join('') || '<div class="empty">—</div>') + '</div><div><h4 class="dn">▼ En baisse</h4>' + (dnL.map(li).join('') || '<div class="empty">—</div>') + '</div></div>' + (lost ? '<p class="sub" style="margin:8px 0 0">' + lost + ' article(s) vendus la période précédente ne l\'ont pas été cette fois.</p>' : '') + '</div>';
+    // familles
+    var fm = {}; it.forEach(function (x) { var f = x.f || 'Divers'; fm[f] = (fm[f] || 0) + x.ca; });
+    var fl = Object.keys(fm).map(function (f) { return { f: f, ca: fm[f] }; }).sort(function (a, b) { return b.ca - a.ca; });
+    h += '<div class="card"><h3>Poids des familles</h3><p class="sub">Part du CA par famille</p>' + segments(fl.slice(0, 8), function (x) { return x.f; }, function (x) { return x.ca; }) + '</div>';
+    // invendus
+    var dead = d.dead || [];
+    h += errNote(d, 'dead', 'Invendus') + '<div class="card"><h3>Articles invendus</h3><p class="sub">Articles actifs des familles de la carte, sans aucune vente sur la période' + (dead.length >= 60 ? ' (60 premiers)' : '') + '</p>' +
+      (dead.length ? '<div class="mv" style="grid-template-columns:1fr">' + dead.map(function (x) { return '<div class="it"><span>' + esc(x.des || x.p) + '</span><b style="color:var(--mu);font-weight:600">' + esc(x.f || '') + '</b></div>'; }).join('') + '</div>' : '<div class="alert ok">✓ Tous les articles de la carte se sont vendus.</div>') + '</div>';
+    return h;
+  }
+  function renderCtrl(d) {
+    var h = '', tot = d.tot && d.tot[0] || {}, ca = n(tot.ca);
+    var sm = d.sums && d.sums[0] || {}, av = d.av && d.av[0] || {};
+    var offV = n(sm.off), offQ = n(sm.noff), remV = n(sm.rem), nrem = n(sm.nrem);
+    var alerts = [];
+    if (ca && (offV + remV) / ca > 0.05) alerts.push('Remises et offerts représentent ' + ((offV + remV) / ca * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' % du CA (au-delà de 5 %).');
+    if (n(av.nb) >= 3) alerts.push(int(av.nb) + ' avoirs / retours sur la période pour ' + money(av.mt, 3) + ' DT : vérifiez leur motif.');
+    h += '<div class="kpis">' + kc('Remises accordées', money(remV, 3), '<span class="dl eq">' + int(nrem) + ' addition(s) · ' + (ca ? (remV / ca * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : 0) + ' % du CA</span>') + kc('Articles offerts', money(offV, 3), '<span class="dl eq">' + int(offQ) + ' article(s) · ' + (ca ? (offV / ca * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : 0) + ' % du CA</span>') +
+      kc('Avoirs / retours', money(av.mt, 3), '<span class="dl ' + (n(av.nb) ? 'dn' : 'eq') + '">' + int(av.nb) + ' pièce(s)</span>') + '</div>';
+    h += alerts.length ? alerts.map(function (a) { return '<div class="alert">⚠️ ' + esc(a) + '</div>'; }).join('') : '<div class="alert ok">✓ Rien d\'anormal détecté sur la période.</div>';
+    h += errNote(d, 'offItems', 'Offerts') + '<div class="card"><h3>Articles offerts</h3><p class="sub">Lignes à 0 alors que l\'article a un prix · valeur au prix normal</p>' + rank((d.offItems || []).map(function (x) { return { des: x.des, qte: n(x.qte), val: n(x.val) }; }), function (x) { return x.des; }, function (x) { return x.val; }, function (x) { return int(x.qte) + ' offert(s)'; }) + '</div>';
+    function feed(list, amt, sub) { return list && list.length ? '<div class="feed">' + list.map(function (x) { return '<div><time>' + esc(String(x.hr || '').slice(0, 5)) + '<small>' + fdate(String(x.d).slice(0, 10)) + '</small></time><span><b>' + esc(tblName(x.o) || ('Pièce n° ' + x.id)) + '</b><small>' + sub(x) + '</small></span><b>' + amt(x) + '</b></div>'; }).join('') + '</div>' : '<div class="empty">Aucune.</div>'; }
+    h += errNote(d, 'remList', 'Remises') + '<div class="card"><h3>Plus grosses remises</h3><p class="sub">Additions avec le plus de remise accordée</p>' + feed(d.remList, function (x) { return '−' + money(x.rem, 3); }, function (x) { return esc(vname(x.v)) + ' · addition ' + money(x.ca, 3) + ' · pièce ' + x.id; }) + '</div>';
+    h += errNote(d, 'avList', 'Avoirs') + '<div class="card"><h3>Avoirs et retours</h3><p class="sub">Toutes les ventes du magasin (pas seulement la prise de commande)</p>' + feed(d.avList, function (x) { return money(x.mt, 3); }, function (x) { return esc(vname(x.v)) + (x.u ? ' · caisse ' + esc(x.u) : '') + (n(x.src) ? ' (sur la vente ' + x.src + ')' : ''); }) + '</div>';
+    h += errNote(d, 'big', 'Grosses additions') + '<div class="card"><h3>Plus grosses additions</h3><p class="sub">Les 5 tickets les plus élevés de la période</p>' + feed(d.big, function (x) { return money(x.ca, 3); }, function (x) { return esc(vname(x.v)) + ' · pièce ' + x.id; }) + '</div>';
+    return h;
+  }
+  function renderTabs() {
+    $('tabs').innerHTML = TABS.map(function (t) { return '<button class="tab' + (ui.tab === t[0] ? ' on' : '') + '" data-act="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    $('periods').parentNode.querySelector('#periods').style.display = ui.tab === 'trend' ? 'none' : '';
+    $('cust').classList.toggle('on', ui.tab !== 'trend' && ui.period === 'custom');
+  }
+  function loadTab(tab) {
+    var demoM = !cfg || !cfg.server;
+    if (tab === 'trend') return demoM ? demoTab('trend') : loadTrend(cfg);
+    if (tab === 'team') return demoM ? demoTab('team') : loadTeam(cfg);
+    if (tab === 'menu') return demoM ? demoTab('menu') : loadMenu(cfg);
+    if (tab === 'ctrl') return demoM ? demoTab('ctrl') : loadCtrl(cfg);
+    return demoM ? demo() : load(cfg);
+  }
+  function renderAny() {
+    if (!data || ui.tab === 'act' || data.tab !== ui.tab) { render(); return; }
+    var r = range(), per = ui.tab === 'trend' ? '8 semaines et 12 mois' : (r.oneDay ? fdate(r.a) : 'du ' + fdate(r.a) + ' au ' + fdate(r.b));
+    var head = '<div class="live off"><i></i>' + esc(per) + ' · mis à jour à ' + new Date(data.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + (ui.scope === 'all' ? ' · toutes les ventes' : ' · prise de commande') + '</div>';
+    var body = ui.tab === 'trend' ? renderTrend(data) : ui.tab === 'team' ? renderTeam(data) : ui.tab === 'menu' ? renderMenu(data) : renderCtrl(data);
+    $('main').innerHTML = head + body;
+  }
   function renderBar() {
     $('periods').innerHTML = PERIODS.map(function (p) { return '<button class="chip' + (ui.period === p[0] ? ' on' : '') + '" data-act="period" data-p="' + p[0] + '">' + p[1] + '</button>'; }).join('');
     $('cust').classList.toggle('on', ui.period === 'custom');
     $('f-scope').value = ui.scope;
+    renderTabs();
     var demoMode = !cfg || !cfg.server;
     $('demo-band').innerHTML = demoMode ? '<div class="demo">MODE DÉMONSTRATION — données fictives (⚙ pour se connecter à OOPOS)</div>' : '';
     $('h-sub').textContent = demoMode ? 'Démonstration' : (cfg.enseigne + ' · ' + (ui.mag || 'tous les magasins'));
@@ -358,8 +652,8 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   function refresh(silent) {
     if (loading) return; loading = true; $('b-ref').classList.add('spin');
     if (!silent) { data = null; render(); }
-    var p = (!cfg || !cfg.server) ? demo() : load(cfg);
-    p.then(function (d) { d.at = Date.now(); data = d; render(); }, function (e) {
+    var tab = ui.tab, p = loadTab(tab);
+    p.then(function (d) { d.at = Date.now(); if (tab === 'act') d.tab = 'act'; if (tab === ui.tab) { data = d; renderAny(); } }, function (e) {
       if (!silent || !data) $('main').innerHTML = '<div class="msg er">Lecture impossible : ' + esc(e.message) + '</div><button class="btn btn-p" data-act="settings">Vérifier le paramétrage</button>';
       else toast('Actualisation impossible : ' + e.message, 'er');
     }).then(function () { loading = false; $('b-ref').classList.remove('spin'); schedule(); });
@@ -367,7 +661,7 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   function schedule() {
     clearTimeout(timer);
     var s = cfg ? n(cfg.refresh) : 60; if (!s && cfg) return;
-    if (!range().live) return;
+    if (!range().live && ui.tab !== 'trend') return;
     timer = setTimeout(function () { if (!document.hidden && $('s-dash').classList.contains('on')) refresh(true); else schedule(); }, (s || 60) * 1000);
   }
   function loadMags() {
@@ -392,13 +686,13 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   function fillSet() {
     var c = cfg || {};
     $('c-server').value = c.server || ''; $('c-enseigne').value = c.enseigne || ''; $('c-key').value = c.key || ''; $('c-magasin').value = c.magasin || '';
-    $('c-client').value = c.client || ''; $('c-refresh').value = String(c.refresh == null ? 60 : c.refresh); $('c-pin').value = c.pin || '';
+    $('c-client').value = c.client || ''; $('c-refresh').value = String(c.refresh == null ? 60 : c.refresh); $('c-pin').value = c.pin || ''; $('c-objd').value = c.objd || ''; $('c-objm').value = c.objm || ''; $('c-ntab').value = c.ntab || ''; $('c-track').value = c.track || 'Dessert, Café, Boisson';
     $('c-noon').innerHTML = [14, 15, 16, 17, 18].map(function (h) { return '<option value="' + h + '">' + h + ' h</option>'; }).join(''); $('c-noon').value = String(c.noon || 16);
     $('b-back').style.display = cfg ? '' : 'none'; $('set-msg').innerHTML = '';
   }
   function readSet() {
     return { server: $('c-server').value.trim().replace(/\/+$/, '').replace(/\/api\/v2$/, ''), enseigne: $('c-enseigne').value.trim(), key: $('c-key').value.trim(), magasin: $('c-magasin').value.trim(),
-      client: parseInt($('c-client').value, 10) || 0, refresh: parseInt($('c-refresh').value, 10) || 0, noon: parseInt($('c-noon').value, 10) || 16, pin: $('c-pin').value.replace(/\D/g, '') };
+      client: parseInt($('c-client').value, 10) || 0, refresh: parseInt($('c-refresh').value, 10) || 0, noon: parseInt($('c-noon').value, 10) || 16, pin: $('c-pin').value.replace(/\D/g, ''), objd: parseFloat($('c-objd').value) || 0, objm: parseFloat($('c-objm').value) || 0, ntab: parseInt($('c-ntab').value, 10) || 0, track: $('c-track').value.trim() };
   }
 
   /* =================== CODE D'ACCÈS =================== */
@@ -414,6 +708,7 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
     switch (b.getAttribute('data-act')) {
       case 'period': ui.period = b.getAttribute('data-p'); LS.set('sp_ui', ui); renderBar(); if (ui.period !== 'custom' || (ui.from && ui.to)) refresh(); break;
       case 'view': ui.view = b.getAttribute('data-v'); LS.set('sp_ui', ui); render(); break;
+      case 'tab': ui.tab = b.getAttribute('data-t'); LS.set('sp_ui', ui); renderBar(); refresh(); break;
       case 'refresh': refresh(true); break;
       case 'settings': fillSet(); show('s-set'); break;
       case 'back': show('s-dash'); break;
