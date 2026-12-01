@@ -45,6 +45,14 @@ jobs:
           grep -q 'android.permission.CAMERA' $M || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />#' $M
           cat $M
 
+      - name: Ajouter l'impression réseau (plugin natif NetPrint)
+        run: |
+          D=android/app/src/main/java/tn/zai/oopos/smartorder
+          mkdir -p $D
+          cp native/android/NetPrintPlugin.java $D/
+          cp native/android/MainActivity.java $D/
+      - name: Ajouter le lecteur de code-barres par appareil photo (ZXing)
+        run: cp node_modules/@zxing/library/umd/index.min.js www/zxing.min.js
       - name: Copier l'application web dans le projet Android
         run: npx cap sync android
 
