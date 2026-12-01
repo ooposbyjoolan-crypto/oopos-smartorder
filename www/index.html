@@ -888,40 +888,46 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function colsOf(c, t) {
     return qry(c, 'SHOW COLUMNS FROM `' + t.replace(/`/g, '') + '`').then(function (d) { return d.map(function (x) { return String(x.Field || x.field || x[Object.keys(x)[0]]); }); });
   }
+  var EAN_COL = /^ean|ean$|ean\d+$|code_?barre|codebarre|barcode|gencod/i, EAN_SKIP = /^(lignes|entetes|reglements|mouvements|mvt|histo|log|journal|stocks?_mvt|inventaire)/i;
+  // Toutes les colonnes « code-barres » de la base (information_schema, sinon SHOW TABLES / SHOW COLUMNS)
+  function eanSources(c, log) {
+    return qry(c, "SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()").then(function (rows) {
+      var m = {}; rows.forEach(function (r) { var t = String(r.t || r.TABLE_NAME), col = String(r.c || r.COLUMN_NAME); (m[t] = m[t] || []).push(col); });
+      return m;
+    }, function () {
+      return qry(c, 'SHOW TABLES').then(function (rows) { return rows.map(function (r) { return String(r[Object.keys(r)[0]]); }); }, function () { return ['skus', 'produits']; })
+        .then(function (tabs) {
+          var cand = tabs.filter(function (t) { return /ean|barre|barcode|gencod|^skus$|^produits$/i.test(t); }), m = {};
+          return cand.reduce(function (pr, t) { return pr.then(function () { return colsOf(c, t).then(function (cols) { m[t] = cols; }, function () {}); }); }, Promise.resolve()).then(function () { return m; });
+        });
+    }).then(function (m) {
+      var srcs = [];
+      Object.keys(m).forEach(function (t) {
+        if (EAN_SKIP.test(t)) return;
+        var cols = m[t];
+        function f(re) { return cols.filter(function (x) { return re.test(x); })[0]; }
+        var cp = f(/^produit$/i), cs = f(/^sku$|^id_?sku$/i), cc = f(/^couleur$/i), ct = f(/^taille$/i);
+        cols.filter(function (x) { return EAN_COL.test(x) && !/date|modif|creat/i.test(x); }).forEach(function (ce) {
+          if (cp) srcs.push({ t: t, ce: ce, cp: cp, cc: cc, ct: ct });
+          else if (cs && t !== 'skus') srcs.push({ t: t, ce: ce, cs: cs });
+          else log.push(t + '.' + ce + ' : pas de lien vers l\'article');
+        });
+      });
+      if (!srcs.length) log.push('aucune colonne code-barres trouvée dans la base');
+      return srcs;
+    });
+  }
   function loadEans(c) {
-    var log = [], out = [], srcs = [];
-    return qry(c, 'SHOW TABLES').then(function (rows) { return rows.map(function (r) { return String(r[Object.keys(r)[0]]); }); }, function (e) { log.push('liste des tables illisible (' + e.message + ')'); return ['skus']; })
-      .then(function (tabs) {
-        var cand = tabs.filter(function (t) { return /ean|code_?barre|codebarre|barcode|gencod/i.test(t); });
-        if (tabs.indexOf('skus') >= 0 || !cand.length) cand.push('skus');
-        cand = cand.filter(function (t, i) { return cand.indexOf(t) === i; });
-        var skusCols = null;
-        function skus() { return skusCols ? Promise.resolve(skusCols) : colsOf(c, 'skus').then(function (x) { skusCols = x; return x; }, function () { skusCols = []; return []; }); }
-        return cand.reduce(function (pr, t) {
-          return pr.then(function () {
-            return colsOf(c, t).then(function (cols) {
-              function f(re) { return cols.filter(function (x) { return re.test(x); })[0]; }
-              var ce = f(/^ean\d*$|^ean_|code_?barre|codebarre|barcode|gencod/i) || (/ean/i.test(t) ? f(/^code$|^valeur$|^value$/i) : null);
-              var cp = f(/^produit$/i), cs = f(/^sku$|^id_?sku$/i), cc = f(/^couleur$/i), ct = f(/^taille$/i);
-              if (!ce) { log.push(t + ' : pas de colonne code-barres'); return; }
-              if (cp) srcs.push({ t: t, ce: ce, cp: cp });
-              else if (cs && t !== 'skus') srcs.push({ t: t, ce: ce, cs: cs });
-              if (cp) {
-                return qry(c, 'SELECT `' + cp + '` AS P, ' + (cc ? '`' + cc + '`' : "''") + ' AS C, ' + (ct ? '`' + ct + '`' : "''") + ' AS T, `' + ce + '` AS E FROM `' + t + '` WHERE `' + ce + "` <> '' LIMIT 100000")
-                  .then(function (d) { d.forEach(function (x) { out.push(x); }); log.push(t + '.' + ce + ' : ' + d.length + ' code(s)'); });
-              }
-              if (cs && t !== 'skus') {
-                return skus().then(function (sc) {
-                  if (sc.indexOf('Sku') < 0 && sc.indexOf('sku') < 0) { log.push(t + ' : lien Sku impossible'); return; }
-                  return qry(c, 'SELECT s.Produit AS P, s.Couleur AS C, s.Taille AS T, x.`' + ce + '` AS E FROM `' + t + '` x JOIN skus s ON s.Sku = x.`' + cs + '` WHERE x.`' + ce + "` <> '' LIMIT 100000")
-                    .then(function (d) { d.forEach(function (x) { out.push(x); }); log.push(t + '.' + ce + ' (par Sku) : ' + d.length + ' code(s)'); });
-                });
-              }
-              log.push(t + ' : pas de lien vers l\'article');
-            }, function (e) { log.push(t + ' : ' + e.message); });
-          });
-        }, Promise.resolve());
-      }).then(function () { return { list: out, log: log, srcs: srcs }; });
+    var log = [], out = [];
+    return eanSources(c, log).then(function (srcs) {
+      return srcs.reduce(function (pr, x) {
+        return pr.then(function () {
+          var q = x.cp ? 'SELECT `' + x.cp + '` AS P, ' + (x.cc ? '`' + x.cc + '`' : "''") + ' AS C, ' + (x.ct ? '`' + x.ct + '`' : "''") + ' AS T, `' + x.ce + '` AS E FROM `' + x.t + '` WHERE `' + x.ce + "` <> '' LIMIT 100000"
+            : 'SELECT s.Produit AS P, s.Couleur AS C, s.Taille AS T, x.`' + x.ce + '` AS E FROM `' + x.t + '` x JOIN skus s ON s.Sku = x.`' + x.cs + '` WHERE x.`' + x.ce + "` <> '' LIMIT 100000";
+          return qry(c, q).then(function (d) { d.forEach(function (r) { out.push(r); }); log.push(x.t + '.' + x.ce + ' : ' + d.length); }, function (e) { log.push(x.t + '.' + x.ce + ' : ' + e.message); });
+        });
+      }, Promise.resolve()).then(function () { return { list: out, log: log, srcs: srcs }; });
+    });
   }
   function attachEans(cc, list) {
     var by = {}, n = 0; cc.items.forEach(function (it) { by[it.code] = it; });
@@ -1259,7 +1265,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     function next() {
       if (i >= srcs.length) return Promise.resolve(null);
       var sx = srcs[i++];
-      var q = sx.cp ? 'SELECT `' + sx.cp + '` AS P FROM `' + sx.t + '` WHERE TRIM(`' + sx.ce + '`) IN ' + inL + ' LIMIT 1'
+      var q = sx.cp ? 'SELECT `' + sx.cp + '` AS P, ' + (sx.cc ? '`' + sx.cc + '`' : "''") + ' AS C, ' + (sx.ct ? '`' + sx.ct + '`' : "''") + ' AS T FROM `' + sx.t + '` WHERE TRIM(`' + sx.ce + '`) IN ' + inL + ' LIMIT 1'
         : 'SELECT s.Produit AS P, s.Couleur AS C, s.Taille AS T FROM `' + sx.t + '` x JOIN skus s ON s.Sku = x.`' + sx.cs + '` WHERE TRIM(x.`' + sx.ce + '`) IN ' + inL + ' LIMIT 1';
       return qry(cfg, q).then(function (d) { return d[0] || next(); }, function () { return next(); });
     }
@@ -1267,7 +1273,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     tries.then(function (hit) {
       if (!hit) {
         beep(false);
-        showDone('Code-barres inconnu', '<p style="font-size:17px"><b>' + esc(raw) + '</b></p><div class="msg er">Ce code-barres n\'existe dans aucun article de la base OOPOS' + (srcs.length ? ' (table ' + esc(srcs.map(function (x) { return x.t; }).join(', ')) + ')' : '') + '.</div><p>Ajoutez-le sur la fiche article dans OOPOS, puis synchronisez les articles.</p>');
+        showDone('Code-barres inconnu', '<p style="font-size:17px"><b>' + esc(raw) + '</b></p><div class="msg er">Ce code-barres n\'existe dans aucun article de la base OOPOS' + '.</div><p style="font-size:13px;color:var(--mu)">Recherché dans : ' + esc(srcs.length ? srcs.map(function (x) { return x.t + '.' + x.ce; }).join(', ') : 'skus.EAN') + '</p><p>Vérifiez dans le back-office OOPOS (recherche par code-barres) : si l\'article n\'y est pas, ajoutez ce code sur sa fiche puis synchronisez les articles.</p>');
         return;
       }
       var pc = String(hit.P || '').trim(), it = itemOf(pc);
