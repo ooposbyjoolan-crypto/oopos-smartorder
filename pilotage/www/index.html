@@ -30,6 +30,13 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 .abc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.abc div{border-radius:12px;padding:10px;text-align:center}.abc b{display:block;font-size:22px;font-weight:900}.abc small{font-weight:700;font-size:12px}
 .mv{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mv h4{margin:0 0 6px;font-size:13px}.mv div.it{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13.5px;font-weight:600}.mv div.it b{white-space:nowrap}
 .alert{display:flex;gap:10px;align-items:flex-start;background:var(--wa-soft);color:#8a4b00;border-radius:12px;padding:10px 12px;font-weight:600;font-size:13.5px}.alert.ok{background:var(--ok-soft);color:var(--ok)}
+.sl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sl-sum div{border-radius:14px;padding:10px;text-align:center}.sl-sum b{display:block;font-size:26px;font-weight:900;line-height:1.1}.sl-sum small{font-weight:800;font-size:12px}
+.sl-zone{font-weight:900;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:4px 2px -4px}
+.sl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.st{border-radius:14px;padding:10px 8px;text-align:center;border:1.5px solid var(--ln);background:var(--sf);min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.st b{font-size:16px;font-weight:900}.st small{font-size:11.5px;font-weight:700;color:var(--mu);line-height:1.25}.st em{font-style:normal;font-weight:900;font-size:13.5px}
+.st.wait{background:#fff4e0;border-color:#f2a541}.st.wait em{color:#b45f06}.st.late{background:#fde8e8;border-color:var(--er)}.st.late em{color:var(--er)}.st.paid{background:var(--ok-soft);border-color:#9fd8b8}.st.paid em{color:var(--ok)}
+.st .ic{width:40px;height:26px;color:#9aa3b5}.st.wait .ic{color:#e0901a}.st.late .ic{color:var(--er)}.st.paid .ic{color:var(--ok)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:14px;white-space:nowrap}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -116,6 +123,9 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
     <div class="row"><label class="fld"><span>Fin du service midi</span><select class="inp" id="c-noon"></select></label><label class="fld"><span>Code d'accès (facultatif)</span><input class="inp" id="c-pin" inputmode="numeric" maxlength="8" placeholder="ex. 2580"></label></div>
     <div class="row"><label class="fld"><span>Objectif CA du jour (DT)</span><input class="inp" id="c-objd" type="number" inputmode="decimal" placeholder="ex. 3000"></label><label class="fld"><span>Objectif CA du mois (DT)</span><input class="inp" id="c-objm" type="number" inputmode="decimal" placeholder="ex. 80000"></label></div>
     <div class="row"><label class="fld"><span>Nombre de tables</span><input class="inp" id="c-ntab" type="number" inputmode="numeric" placeholder="ex. 20"><em>Pour la rotation des tables.</em></label><label class="fld"><span>Ventes additionnelles suivies</span><input class="inp" id="c-track" placeholder="Dessert, Café, Boisson"><em>Mots contenus dans le nom des familles (3 maximum).</em></label></div>
+    <label class="fld"><span>Plan des tables (onglet Salle)</span><textarea class="inp" id="c-plan" rows="3" style="height:auto;padding:10px 12px" placeholder="Salle: 1-12&#10;Terrasse: T1-T6"></textarea><em>Même plan que dans SmartOrder : une zone par ligne.</em></label>
+    <div class="row"><button class="btn btn-g" data-act="diag">Diagnostic des paniers en caisse</button></div>
+    <div id="diag-msg"></div>
     <div class="row"><button class="btn btn-g" data-act="test">Tester la connexion</button><button class="btn btn-p" data-act="save">Enregistrer</button></div>
     <div id="set-msg"></div>
   </div>
@@ -368,7 +378,7 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 
 
   /* =================== ONGLETS SUPPLÉMENTAIRES =================== */
-  var TABS = [['act', 'Activité'], ['trend', 'Tendances'], ['team', 'Équipe'], ['menu', 'Carte'], ['ctrl', 'Contrôle']];
+  var TABS = [['salle', 'Salle'], ['act', 'Activité'], ['trend', 'Tendances'], ['team', 'Équipe'], ['menu', 'Carte'], ['ctrl', 'Contrôle']];
   var JOURS = ['', 'Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];   // DAYOFWEEK MySQL : 1 = dimanche
   function trackWords() { return String((cfg && cfg.track) || 'Dessert, Café, Boisson').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3); }
   function likeFam(w) { return "lower(coalesce(p.Famille, '')) like " + sq('%' + w.toLowerCase().replace(/[éèê]/g, '_').replace(/[%_]/g, function (m) { return m; }) + '%'); }
@@ -622,11 +632,144 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   }
   function renderTabs() {
     $('tabs').innerHTML = TABS.map(function (t) { return '<button class="tab' + (ui.tab === t[0] ? ' on' : '') + '" data-act="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
-    $('periods').parentNode.querySelector('#periods').style.display = ui.tab === 'trend' ? 'none' : '';
-    $('cust').classList.toggle('on', ui.tab !== 'trend' && ui.period === 'custom');
+    var noPer = ui.tab === 'trend' || ui.tab === 'salle';
+    $('periods').style.display = noPer ? 'none' : '';
+    $('cust').classList.toggle('on', !noPer && ui.period === 'custom');
+    $('f-scope').style.display = ui.tab === 'salle' ? 'none' : '';
+  }
+
+  /* =================== SALLE : état des tables en direct =================== */
+  // Ce que OOPOS connaît : les paniers en attente dans la caisse (addition envoyée) et les ventes encaissées.
+  // Les commandes encore sur le téléphone du serveur ne sont pas visibles.
+  function planTables() {
+    var txt = (cfg && cfg.plan) || (n(cfg && cfg.ntab) ? 'Salle: 1-' + n(cfg.ntab) : 'Salle: 1-12'), zones = [];
+    txt.split(/\n/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var m = line.match(/^([^:]+):(.*)$/), name = m ? m[1].trim() : 'Salle', spec = m ? m[2] : line, list = [];
+      spec.split(/[,;]/).forEach(function (part) {
+        part = part.trim(); if (!part) return;
+        var r = part.match(/^([A-Za-z]*)(\d+)\s*-\s*([A-Za-z]*)(\d+)$/);
+        if (r) { for (var i = +r[2]; i <= +r[4] && list.length < 300; i++) list.push(r[1] ? r[1].toUpperCase() + i : String(i)); }
+        else list.push(part.toUpperCase());
+      });
+      zones.push({ name: name, tables: list });
+    });
+    return zones;
+  }
+  function tLabel(t) { return 'TABLE ' + (/^\d+$/.test(t) ? pad(+t) : t); }
+  var TICON = '<svg class="ic" viewBox="0 0 64 44"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8v32M4 26h11v14"/><path d="M60 8v32M60 26H49v14"/><path d="M17 18h30"/><path d="M32 18v20M24 40h16"/></g></svg>';
+  // Recherche automatique de la table OOPOS qui contient les paniers « ID:TABLE … »
+  function findCarts(c, report) {
+    var log = [];
+    function L(x) { log.push(x); if (report) report(log); }
+    return api(c, 'show tables').then(function (rows) {
+      var names = rows.map(function (r) { return String(r[Object.keys(r)[0]]); });
+      L(names.length + ' tables dans la base.');
+      var cand = names.filter(function (x) { return /panier|attente|cart|suspend|hold|basket|encours|en_cours/i.test(x); });
+      L(cand.length ? 'Tables candidates : ' + cand.join(', ') : 'Aucune table au nom de panier.');
+      var i = 0;
+      function nextTable() {
+        if (i >= cand.length) return null;
+        var t = cand[i++];
+        return api(c, 'show columns from `' + t.replace(/`/g, '') + '`').then(function (cols) {
+          var txt = cols.filter(function (x) { return /char|text|json|blob/i.test(x.Type || x.type || ''); }).map(function (x) { return x.Field || x.field; });
+          var j = 0;
+          function nextCol() {
+            if (j >= txt.length) return nextTable();
+            var col = txt[j++];
+            return api(c, 'select count(*) as nb from `' + t + '` where `' + col + "` like '%ID:TABLE%'").then(function (d) {
+              var nb = n(d[0] && d[0].nb);
+              if (nb > 0) { L('✓ ' + nb + ' panier(s) trouvés dans ' + t + '.' + col); return { table: t, col: col, cols: cols.map(function (x) { return x.Field || x.field; }) }; }
+              return nextCol();
+            }, function () { return nextCol(); });
+          }
+          return nextCol();
+        }, function (e) { L(t + ' : ' + e.message); return nextTable(); });
+      }
+      return nextTable();
+    }).then(function (found) { if (!found) L('Aucun panier « ID:TABLE » trouvé.'); return { found: found, log: log }; });
+  }
+  function loadSalle(c) {
+    var out = { tab: 'salle', err: {} }, cartsP;
+    var cc = LS.get('sp_carts', null);
+    cartsP = (cc && cc.server === c.server && cc.enseigne === c.enseigne && (cc.found || Date.now() - cc.at < 3600000)) ? Promise.resolve(cc.found) :
+      findCarts(c).then(function (r) { LS.set('sp_carts', { server: c.server, enseigne: c.enseigne, found: r.found, at: Date.now() }); return r.found; }, function (e) { out.err.carts = e.message; return null; });
+    var paidP = api(c, "select e.Entete as id, e.Date as d, e.Heure as hr, e.Vendeur as v, e.Total_TTC as ca, e.Observation as o from entetes e where e.Nature = 'VENTE' and e.Date >= curdate() - interval 1 day and e.Observation like 'ID:TABLE%'" + (ui.mag ? ' and e.Magasin = ' + sq(ui.mag) : '') + ' order by e.Date, e.Heure')
+      .then(function (d) { return d; }, function (e) { out.err.paid = e.message; return []; });
+    return Promise.all([cartsP, paidP]).then(function (res) {
+      var f = res[0]; out.paid = res[1]; out.cartsFound = !!f;
+      if (!f) { out.carts = []; return out; }
+      var cols = f.cols || [], dc = cols.filter(function (x) { return /date|cree|creat|time|heure/i.test(x); });
+      var w = '`' + f.col + "` like '%ID:TABLE%'";
+      var dcol = cols.filter(function (x) { return /^date/i.test(x); })[0];
+      if (dcol) w += ' and `' + dcol + '` >= curdate() - interval 1 day';
+      return api(c, 'select * from `' + f.table + '` where ' + w + ' limit 300').then(function (rows) {
+        out.carts = rows.map(function (r) {
+          var txt = String(r[f.col] || ''), m = txt.match(/ID:(TABLE [^\s"·]+)(?:\s*·\s*(\d+) couv\.)?[^#"]*#?(\w{4,})?/);
+          if (!m) return null;
+          var tot = 0, vend = '', when = '';
+          Object.keys(r).forEach(function (k) {
+            if (!tot && /total.*ttc|^total$|montant/i.test(k) && n(r[k])) tot = n(r[k]);
+            if (!vend && /vendeur/i.test(k)) vend = String(r[k] || '');
+            if (!when && /date|cree|creat|heure|time/i.test(k) && r[k]) when = String(r[k]);
+          });
+          if (!tot) { var mt = txt.match(/"Total(?:_TTC)?"\s*:\s*([\d.]+)/); if (mt) tot = +mt[1]; }
+          if (!vend) { var mv = txt.match(/"Vendeur"\s*:\s*"([^"]+)"/); if (mv) vend = mv[1]; }
+          var hrc = cols.filter(function (x) { return /^heure/i.test(x); })[0];
+          if (hrc && r[hrc] && dcol && r[dcol]) when = String(r[dcol]).slice(0, 10) + ' ' + String(r[hrc]);
+          return { t: m[1], cv: m[2] ? +m[2] : 0, code: m[3] || '', tot: tot, v: vend, when: when };
+        }).filter(Boolean);
+        return out;
+      }, function (e) { out.err.carts = e.message; out.carts = []; return out; });
+    });
+  }
+  function demoSalle() {
+    var now = new Date(), hh = function (m) { var d = new Date(now - m * 60000); return iso(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00'; };
+    names = { INES: 'Inès', SALMA: 'Salma', SAMI: 'Sami', KARIM: 'Karim' };
+    return Promise.resolve({ tab: 'salle', err: {}, demo: true, cartsFound: true,
+      carts: [{ t: 'TABLE 03', cv: 4, code: 'K7Q2', tot: 128.5, v: 'INES', when: hh(6) }, { t: 'TABLE 07', cv: 2, code: 'P3M9', tot: 46, v: 'SAMI', when: hh(22) }, { t: 'TABLE T2', cv: 6, code: 'Z8R1', tot: 214, v: 'SALMA', when: hh(3) }],
+      paid: [{ id: 30101, d: iso(now), hr: hh(35).slice(11), v: 'INES', ca: 92.5, o: 'ID:TABLE 01 · 3 couv. #A1B2' }, { id: 30102, d: iso(now), hr: hh(12).slice(11), v: 'SALMA', ca: 61, o: 'ID:TABLE 05 · 2 couv. #C3D4' }, { id: 30103, d: iso(now), hr: hh(80).slice(11), v: 'SAMI', ca: 143, o: 'ID:TABLE 09 · 5 couv. #E5F6' }] });
+  }
+  function ago(when) {
+    if (!when) return '';
+    var d = new Date(String(when).replace(' ', 'T')); if (isNaN(d)) return '';
+    var m = Math.max(0, Math.round((Date.now() - d) / 60000));
+    return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60);
+  }
+  function renderSalle(d) {
+    var today = iso(new Date()), paidCodes = {}, lastPaid = {};
+    (d.paid || []).forEach(function (x) {
+      var o = String(x.o || ''), code = (o.match(/#(\w+)/) || [])[1], t = (o.match(/^ID:(TABLE \S+)/) || [])[1];
+      if (code) paidCodes[code] = 1;
+      if (t && String(x.d).slice(0, 10) === today) lastPaid[t] = x;
+    });
+    var pend = {};
+    (d.carts || []).forEach(function (c) { if (c.code && paidCodes[c.code]) return; (pend[c.t] = pend[c.t] || []).push(c); });
+    var zones = planTables(), nWait = 0, nLate = 0, nPaid = 0, amt = 0, known = {};
+    zones.forEach(function (z) { z.tables.forEach(function (t) { known[tLabel(t)] = 1; }); });
+    Object.keys(pend).forEach(function (t) { if (!known[t]) { if (!zones.extra) { zones.extra = { name: 'Hors plan', tables: [] }; zones.push(zones.extra); } zones.extra.tables.push(t.replace(/^TABLE /, '')); } });
+    var h = '';
+    if (!d.cartsFound) h += '<div class="alert">ℹ️ Les paniers en attente dans la caisse ne sont pas lisibles par l\'API' + (d.err.carts ? ' (' + esc(d.err.carts) + ')' : '') + '. Seules les tables encaissées s\'affichent. Lancez le <b>Diagnostic des paniers</b> dans ⚙ et envoyez la capture à votre intégrateur.</div>';
+    var grid = zones.map(function (z) {
+      return '<div class="sl-zone">' + esc(z.name) + '</div><div class="sl-grid">' + z.tables.map(function (t) {
+        var L = tLabel(t), p = pend[L], lp = lastPaid[L], name = 'Table ' + (/^\d+$/.test(t) ? pad(+t) : t);
+        if (p) {
+          var tot = p.reduce(function (s, x) { return s + x.tot; }, 0), w = p.map(function (x) { return x.when; }).sort()[0], mins = w ? (Date.now() - new Date(String(w).replace(' ', 'T'))) / 60000 : 0, late = mins >= 15;
+          nWait++; if (late) nLate++; amt += tot;
+          return '<div class="st ' + (late ? 'late' : 'wait') + '">' + TICON + '<b>' + esc(name) + '</b><em>' + (tot ? money(tot, 3) : 'Addition') + '</em><small>' + (late ? '⏱ ' : '') + 'en caisse' + (w ? ' depuis ' + ago(w) : '') + (p.length > 1 ? ' · ' + p.length + ' paniers' : '') + '<br>' + esc(vname(p[0].v)) + (p[0].cv ? ' · ' + p[0].cv + ' couv.' : '') + '</small></div>';
+        }
+        if (lp) { nPaid++; return '<div class="st paid">' + TICON + '<b>' + esc(name) + '</b><em>Encaissée</em><small>' + esc(String(lp.hr).slice(0, 5)) + ' · ' + money(lp.ca, 3) + '<br>' + esc(vname(lp.v)) + '</small></div>'; }
+        return '<div class="st">' + TICON + '<b>' + esc(name) + '</b><small>Libre ou en commande</small></div>';
+      }).join('') + '</div>';
+    }).join('');
+    h = '<div class="sl-sum"><div style="background:#fff4e0;color:#b45f06"><b>' + nWait + '</b><small>Addition en caisse</small></div><div style="background:var(--er-soft);color:var(--er)"><b>' + nLate + '</b><small>Attente &gt; 15 min</small></div><div style="background:var(--ok-soft);color:var(--ok)"><b>' + nPaid + '</b><small>Encaissées aujourd\'hui</small></div></div>' +
+      (nWait ? '<div class="card" style="padding:12px 14px"><b>' + money(amt, 3) + ' DT</b> <span style="color:var(--mu);font-weight:600">en attente d\'encaissement</span></div>' : '') + h + grid +
+      '<div class="alert" style="background:var(--bg);color:var(--mu)">ℹ️ « Libre ou en commande » : une table dont la commande est encore sur le téléphone du serveur (pas encore envoyée en caisse) n\'est pas visible par OOPOS.</div>';
+    return h;
   }
   function loadTab(tab) {
     var demoM = !cfg || !cfg.server;
+    if (tab === 'salle') return demoM ? demoSalle() : loadSalle(cfg);
     if (tab === 'trend') return demoM ? demoTab('trend') : loadTrend(cfg);
     if (tab === 'team') return demoM ? demoTab('team') : loadTeam(cfg);
     if (tab === 'menu') return demoM ? demoTab('menu') : loadMenu(cfg);
@@ -635,9 +778,9 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   }
   function renderAny() {
     if (!data || ui.tab === 'act' || data.tab !== ui.tab) { render(); return; }
-    var r = range(), per = ui.tab === 'trend' ? '8 semaines et 12 mois' : (r.oneDay ? fdate(r.a) : 'du ' + fdate(r.a) + ' au ' + fdate(r.b));
-    var head = '<div class="live off"><i></i>' + esc(per) + ' · mis à jour à ' + new Date(data.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + (ui.scope === 'all' ? ' · toutes les ventes' : ' · prise de commande') + '</div>';
-    var body = ui.tab === 'trend' ? renderTrend(data) : ui.tab === 'team' ? renderTeam(data) : ui.tab === 'menu' ? renderMenu(data) : renderCtrl(data);
+    var r = range(), per = ui.tab === 'salle' ? 'En direct' : ui.tab === 'trend' ? '8 semaines et 12 mois' : (r.oneDay ? fdate(r.a) : 'du ' + fdate(r.a) + ' au ' + fdate(r.b));
+    var head = '<div class="live off"><i></i>' + esc(per) + ' · mis à jour à ' + new Date(data.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + (ui.tab === 'salle' ? ' · actualisation toutes les 30 s' : ui.scope === 'all' ? ' · toutes les ventes' : ' · prise de commande') + '</div>';
+    var body = ui.tab === 'salle' ? renderSalle(data) : ui.tab === 'trend' ? renderTrend(data) : ui.tab === 'team' ? renderTeam(data) : ui.tab === 'menu' ? renderMenu(data) : renderCtrl(data);
     $('main').innerHTML = head + body;
   }
   function renderBar() {
@@ -661,8 +804,8 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   function schedule() {
     clearTimeout(timer);
     var s = cfg ? n(cfg.refresh) : 60; if (!s && cfg) return;
-    if (!range().live && ui.tab !== 'trend') return;
-    timer = setTimeout(function () { if (!document.hidden && $('s-dash').classList.contains('on')) refresh(true); else schedule(); }, (s || 60) * 1000);
+    if (!range().live && ui.tab !== 'trend' && ui.tab !== 'salle') return;
+    timer = setTimeout(function () { if (!document.hidden && $('s-dash').classList.contains('on')) refresh(true); else schedule(); }, (ui.tab === 'salle' ? 30 : (s || 60)) * 1000);
   }
   function loadMags() {
     var sel = $('f-mag');
@@ -686,13 +829,13 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
   function fillSet() {
     var c = cfg || {};
     $('c-server').value = c.server || ''; $('c-enseigne').value = c.enseigne || ''; $('c-key').value = c.key || ''; $('c-magasin').value = c.magasin || '';
-    $('c-client').value = c.client || ''; $('c-refresh').value = String(c.refresh == null ? 60 : c.refresh); $('c-pin').value = c.pin || ''; $('c-objd').value = c.objd || ''; $('c-objm').value = c.objm || ''; $('c-ntab').value = c.ntab || ''; $('c-track').value = c.track || 'Dessert, Café, Boisson';
+    $('c-client').value = c.client || ''; $('c-refresh').value = String(c.refresh == null ? 60 : c.refresh); $('c-pin').value = c.pin || ''; $('c-objd').value = c.objd || ''; $('c-objm').value = c.objm || ''; $('c-ntab').value = c.ntab || ''; $('c-track').value = c.track || 'Dessert, Café, Boisson'; $('c-plan').value = c.plan || ''; $('diag-msg').innerHTML = '';
     $('c-noon').innerHTML = [14, 15, 16, 17, 18].map(function (h) { return '<option value="' + h + '">' + h + ' h</option>'; }).join(''); $('c-noon').value = String(c.noon || 16);
     $('b-back').style.display = cfg ? '' : 'none'; $('set-msg').innerHTML = '';
   }
   function readSet() {
     return { server: $('c-server').value.trim().replace(/\/+$/, '').replace(/\/api\/v2$/, ''), enseigne: $('c-enseigne').value.trim(), key: $('c-key').value.trim(), magasin: $('c-magasin').value.trim(),
-      client: parseInt($('c-client').value, 10) || 0, refresh: parseInt($('c-refresh').value, 10) || 0, noon: parseInt($('c-noon').value, 10) || 16, pin: $('c-pin').value.replace(/\D/g, ''), objd: parseFloat($('c-objd').value) || 0, objm: parseFloat($('c-objm').value) || 0, ntab: parseInt($('c-ntab').value, 10) || 0, track: $('c-track').value.trim() };
+      client: parseInt($('c-client').value, 10) || 0, refresh: parseInt($('c-refresh').value, 10) || 0, noon: parseInt($('c-noon').value, 10) || 16, pin: $('c-pin').value.replace(/\D/g, ''), objd: parseFloat($('c-objd').value) || 0, objm: parseFloat($('c-objm').value) || 0, ntab: parseInt($('c-ntab').value, 10) || 0, track: $('c-track').value.trim(), plan: $('c-plan').value.trim() };
   }
 
   /* =================== CODE D'ACCÈS =================== */
@@ -712,6 +855,16 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
       case 'refresh': refresh(true); break;
       case 'settings': fillSet(); show('s-set'); break;
       case 'back': show('s-dash'); break;
+      case 'diag':
+        var cd = readSet(); if (!cd.server) { $('diag-msg').innerHTML = '<div class="msg in">Disponible une fois connecté à OOPOS.</div>'; break; }
+        LS.set('sp_carts', null);
+        var showLog = function (log) { $('diag-msg').innerHTML = '<div class="msg in" style="font-size:13px">' + log.map(esc).join('<br>') + '</div>'; };
+        showLog(['Recherche des paniers en attente dans la base OOPOS…']);
+        findCarts(cd, showLog).then(function (r) {
+          LS.set('sp_carts', { server: cd.server, enseigne: cd.enseigne, found: r.found, at: Date.now() });
+          $('diag-msg').innerHTML = '<div class="msg ' + (r.found ? 'ok' : 'er') + '" style="font-size:13px">' + r.log.map(esc).join('<br>') + (r.found ? '<br><b>L\'onglet Salle affichera les additions en attente.</b>' : '<br><b>Envoyez une capture de cet écran à votre intégrateur.</b>') + '</div>';
+        }, function (e) { $('diag-msg').innerHTML = '<div class="msg er">' + esc(e.message) + '</div>'; });
+        break;
       case 'test':
         var c = readSet(); if (!c.server) { $('set-msg').innerHTML = '<div class="msg in">Sans adresse de serveur, l\'application reste en démonstration.</div>'; break; }
         $('set-msg').innerHTML = '<div class="msg in">Connexion à OOPOS…</div>';
