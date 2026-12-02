@@ -333,6 +333,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       <div class="card">
         <h3>🛒 Vente comptoir</h3>
         <label class="fld"><span>Bouton « Comptoir » sur le plan de salle</span><select class="inp" id="c-counter"><option value="1">Oui : vente rapide sans table, avec lecteur de code-barres</option><option value="0">Non</option></select><em>Lecteur de code-barres (douchette USB / Bluetooth ou terminal avec scanner intégré), appareil photo, ou saisie du code.</em></label>
+        <label class="fld"><span>Codes-barres poids / prix (balance)</span>
+          <div class="row2"><input class="inp" id="c-wpre" placeholder="Préfixes POIDS : 21, 22, 23"><input class="inp" id="c-ppre" placeholder="Préfixes PRIX : 24, 25, 26"></div>
+          <em>Format 13 chiffres : <b>préfixe (2) + code article PLU (5) + valeur (5) + clé</b>. Ex. 21 00001 05000 1. Poids en grammes (05000 = 5,000 kg), prix en millimes (05000 = 5,000 DT). Seuls les articles dont le champ <b>Tags</b> contient « balance » sont concernés.</em></label>
       </div>
     </div>
 
@@ -516,6 +519,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 <div class="md" id="m-var"><div class="mh"><h3 id="m-var-t">Choisir</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="vlist" id="m-var-l"></div></div></div>
 <div class="md" id="m-pin" style="width:380px"><div class="mh"><h3 id="m-pin-t">Code responsable</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="pin" id="pin-dots"></div><div class="keys" id="pin-keys"></div></div></div>
 <div class="md" id="m-adm" style="width:400px"><div class="mh"><h3>🔒 Paramétrage protégé</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><p style="margin:0 0 10px;font-weight:600">Saisissez le mot de passe administrateur.</p><input class="inp" id="adm-in" type="password" autocomplete="current-password"><div id="adm-msg" style="margin-top:10px"></div><p style="margin:12px 0 0;color:var(--mu);font-size:12.5px">Mot de passe oublié : désinstallez puis réinstallez l'application (le paramétrage de cette tablette sera effacé).</p></div><div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-p" data-act="adm-ok">Ouvrir le paramétrage</button></div></div>
+<div class="md" id="m-w" style="width:400px"><div class="mh"><h3 id="m-w-t">Poids</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><p id="m-w-p" style="margin:0 0 10px;font-weight:700;color:var(--mu)"></p><div class="inl"><input class="inp" id="m-w-in" inputmode="decimal" placeholder="0,000" style="font-size:24px;font-weight:800;text-align:center;height:58px"><b style="font-size:18px">kg</b></div><p id="m-w-tot" style="margin:10px 0 0;font-size:18px;font-weight:800;text-align:center"></p></div><div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-p" data-act="w-ok">Ajouter</button></div></div>
 <div class="md" id="m-cam" style="width:520px"><div class="mh"><h3>📷 Scanner un code-barres</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="camf"><video class="camv" id="cam-v" playsinline muted></video><i></i></div><div id="cam-msg" style="margin-top:10px"></div></div></div>
 <div class="md" id="m-prq" style="width:560px"><div class="mh"><h3>🖨 Bons de préparation</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb" id="prq-l"></div><div class="mf"><button class="btn btn-g" data-act="close">Fermer</button><button class="btn btn-d" data-act="prq-retry">Réessayer tout</button></div></div>
 <div class="md" id="m-confirm" style="width:440px"><div class="mh"><h3 id="m-c-t">Confirmer</h3></div><div class="mb" id="m-c-b"></div><div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-r" data-act="confirm-yes" id="m-c-y">Confirmer</button></div></div>
@@ -680,6 +684,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('setup-close').style.display = cfg ? '' : 'none';
     ['conn-msg', 'client-msg', 'save-msg', 'prt-msg'].forEach(function (i) { $(i).innerHTML = ''; });
     $('c-counter').value = c.counter === false ? '0' : '1';
+    $('c-wpre').value = c.wpre != null ? c.wpre : '21, 22, 23'; $('c-ppre').value = c.ppre != null ? c.ppre : '24, 25, 26, 27, 28, 29';
     $('c-prt-on').value = c.prtOn === false ? '0' : '1'; $('c-prt-w').value = String(c.prtW || 48); $('c-prt-cp').value = c.prtCp || '850';
     $('c-prt-x').value = (c.prtCopies || 1) + (c.prtBeep ? 'b' : '');
     ui.prt = { printers: JSON.parse(JSON.stringify(c.printers || [])), route: JSON.parse(JSON.stringify(c.route || { fam: {}, art: {}, def: '' })) };
@@ -694,7 +699,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       pay: $('c-pay').value === '1', print: $('c-print').value, modes: $('c-modes').value, autoFree: $('c-autofree').value !== '0',
       tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value, onotes: $('c-onotes').value, lock: $('c-lock').value !== '0',
       pin: $('c-pin').value.trim(), adminh: (cfg && cfg.adminh) || '', msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0, src: $('c-src').value, autoAssign: $('c-auto').value !== '0',
-      counter: $('c-counter').value !== '0', prtOn: $('c-prt-on').value !== '0', prtW: parseInt($('c-prt-w').value, 10) || 48, prtCp: $('c-prt-cp').value,
+      counter: $('c-counter').value !== '0', wpre: $('c-wpre').value.trim(), ppre: $('c-ppre').value.trim(), prtOn: $('c-prt-on').value !== '0', prtW: parseInt($('c-prt-w').value, 10) || 48, prtCp: $('c-prt-cp').value,
       prtCopies: parseInt($('c-prt-x').value, 10) || 1, prtBeep: /b/.test($('c-prt-x').value),
       printers: ui.prt ? ui.prt.printers.filter(function (x) { return x.ip; }) : ((cfg && cfg.printers) || []), route: ui.prt ? ui.prt.route : ((cfg && cfg.route) || { fam: {}, art: {}, def: '' })
     };
@@ -801,10 +806,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       var price = Number(r.Prix_Vente) || 0, rem = Number(r.Remise_Vente) || 0;
       var it = byCode[code];
       if (!it) {
-        it = byCode[code] = { code: code, name: cleanName(r.Designation) || code, fam: fam, ray: ray, photo: r.Photo1 || '', variants: [] };
+        it = byCode[code] = { code: code, name: cleanName(r.Designation) || code, fam: fam, ray: ray, photo: r.Photo1 || '', variants: [], balance: /balance/i.test(norm(r.Tags || '')), unite: String(r.Unite || '') };
         items.push(it); if (fams.indexOf(fam) < 0) fams.push(fam); if (ray && rays.indexOf(ray) < 0) rays.push(ray);
       }
       if (!it.photo && r.Photo1) it.photo = r.Photo1;
+      if (!it.balance && /balance/i.test(norm(r.Tags || ''))) it.balance = true;
       it.variants.push({ couleur: String(r.Couleur || ''), taille: String(r.Taille || ''), price: price, remise: rem, ean: String(r.EAN || '').trim() });
     });
     items.forEach(function (it) { it.price = Math.min.apply(null, it.variants.map(function (v) { return r3(v.price * (1 - v.remise / 100)); })); });
@@ -841,7 +847,8 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   // Tous les articles actifs : tables produits + tarifsproduits (query.do, lecture seule)
   function allRows(c, web) {
     var tarif = '';
-    var pTry = qry(c, 'SELECT Produit, Designation, Rayon, Famille, SousFamille, Actif FROM produits')
+    var pTry = qry(c, 'SELECT Produit, Designation, Rayon, Famille, SousFamille, Actif, Tags, Unite FROM produits')
+      .then(null, function () { return qry(c, 'SELECT Produit, Designation, Rayon, Famille, SousFamille, Actif FROM produits'); })
       .then(null, function () { return qry(c, 'SELECT * FROM produits LIMIT 20000'); });
     var mTry = c.magasin ? qry(c, 'SELECT * FROM magasins WHERE Magasin = ' + sqlStr(c.magasin)).then(function (d) {
       var k = d.length && kOf(d[0], /^tarif/i); return k ? String(d[0][k] || '').trim() : '';
@@ -869,7 +876,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         var code = String(p.Produit || '').trim(); if (!code || code.charAt(0) === '$') return;
         if (kA && String(p[kA]) === '0') { inactive++; return; }
         var w = wm[code], photo = w && w[0] ? (w[0].Photo1 || '') : '';
-        var base = { Produit: code, Designation: p.Designation, Rayon: p.Rayon, Famille: p.Famille, SousFamille: p.SousFamille, Actif: 1, Photo1: photo };
+        var base = { Produit: code, Designation: p.Designation, Rayon: p.Rayon, Famille: p.Famille, SousFamille: p.SousFamille, Actif: 1, Tags: p.Tags != null ? p.Tags : (w && w[0] ? w[0].Tags : ''), Unite: p.Unite != null ? p.Unite : (w && w[0] ? w[0].Unite : ''), Photo1: photo };
         var vs = pm[code] ? Object.keys(pm[code]).map(function (k) { return pm[code][k]; }) : [];
         if (vs.length) vs.forEach(function (v) { rows.push(Object.assign({}, base, { Couleur: v.c, Taille: v.s, Prix_Vente: v.p, Remise_Vente: v.r, EAN: em[code + '|' + v.c + '|' + v.s] || webEan(w, v.c, v.s) })); });
         else if (w) w.forEach(function (x) { rows.push(Object.assign({}, x, { Rayon: p.Rayon || x.Rayon, Famille: p.Famille || x.Famille, SousFamille: p.SousFamille || x.SousFamille })); });
@@ -944,7 +951,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function eansOf(it) { var a = (it.eans || []).slice(); it.variants.forEach(function (v) { if (v.ean) a.push(v.ean); (v.eans || []).forEach(function (e) { a.push(e); }); }); return a; }
   function loadCatalog(c) {
     if (!c.server) {
-      var dc = buildCatalog(DEMO_CAT.map(function (d, i) { return { Rayon: /Boissons|Cafés/.test(d[0]) ? 'Bar' : 'Cuisine', Famille: d[0], Produit: d[1], Designation: d[2], Prix_Vente: d[3], Actif: 1, EAN: String(6190000000000 + i * 11) }; }));
+      var dc = buildCatalog(DEMO_CAT.map(function (d, i) { return { Rayon: /Boissons|Cafés/.test(d[0]) ? 'Bar' : 'Cuisine', Famille: d[0], Produit: d[1], Designation: d[2], Prix_Vente: d[3], Actif: 1, EAN: String(6190000000000 + i * 11) }; }).concat([{ Rayon: 'Cuisine', Famille: 'Pâtisserie', Produit: '00001', Designation: 'Baklawa au poids (kg)', Prix_Vente: 48, Actif: 1, Tags: 'Balance' }]));
       dc.rep = { src: 'demo', noPrice: [], inactive: 0 }; return Promise.resolve(dc);
     }
     var webP = webRows(c);
@@ -1142,7 +1149,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     out.push({ t: da }); out.push({ t: 'QTE  DESIGNATION', b: 1 }); out.push({ t: da });
     lines.forEach(function (l, i) {
       var vv = [l.couleur, l.taille].filter(function (x) { return x && !/^(uni|tu|u)$/i.test(x); }).join(' ');
-      var q = (l.qty + 'x'), pre = q.length < 5 ? (q + '     ').slice(0, 5) : q + ' ';
+      var q = l.w ? fmtKg(l.qty) + 'kg' : (l.qty + 'x'), pre = q.length < 5 ? (q + '     ').slice(0, 5) : q + ' ';
       var nm = (String(l.name) + (vv ? ' (' + vv + ')' : '')).toUpperCase();
       wrapTxt(nm, W - pre.length).forEach(function (x, k) { out.push({ t: (k ? new Array(pre.length + 1).join(' ') : pre) + x, b: 1 }); });
       noteParts(l.note).forEach(function (n) { wrapTxt(n, W - 10).forEach(function (x, k) { out.push({ t: (k ? '          ' : '       -> ') + x }); }); });
@@ -1242,6 +1249,17 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   }
   function onScan(code) {
     code = String(code || '').trim(); if (!code) return;
+    var wz = parseWeighed(code);
+    if (wz && (wz.it || wz.nbBal)) {
+      if (!wz.it) { beep(false); showDone('Article balance introuvable', '<p>Code <b>' + esc(code) + '</b></p><div class="msg er">Aucun article « balance » avec le code PLU <b>' + esc(wz.plu) + '</b>.</div><p>Le code article OOPOS doit être ' + esc(wz.plu) + ' (ou ' + esc(wz.plu.replace(/^0+/, '')) + ') et son champ Tags doit contenir « balance ». Puis synchronisez les articles.</p>'); return; }
+      var v0 = wz.it.variants[0], pu0 = r3(v0.price * (1 - (v0.remise || 0) / 100));
+      var kg = wz.kind === 'poids' ? wz.value : (pu0 > 0 ? Math.round(wz.value / pu0 * 1000) / 1000 : 0);
+      if (!(kg > 0)) { beep(false); toast('Code prix : l\'article ' + wz.it.name + ' n\'a pas de prix au kilo', 'er', 5000); return; }
+      beep(true); addWeighed(wz.it, v0, kg);
+      if (wz.kind === 'prix') { var ln = T(ui.table).draft[T(ui.table).draft.length - 1]; ln.price = r3(wz.value / kg / (1 - (v0.remise || 0) / 100)); saveAll(); renderCart(); }
+      toast('+ ' + fmtKg(kg) + ' kg ' + wz.it.name + (wz.kind === 'prix' ? ' (' + money(wz.value) + ')' : ''), 'in', 1800);
+      return;
+    }
     var f = findCode(code);
     if (!f && !isDemo() && cfg && cfg.server) { liveLookup(code); return; }
     if (!f) {
@@ -1491,15 +1509,15 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       h += '<div class="sec">À envoyer</div>' + t.draft.map(function (l) {
         var pu = r3(l.price * (1 - (l.remise || 0) / 100));
         var vv = [l.couleur, l.taille].filter(function (x) { return x && !/^(uni|tu|u)$/i.test(x); }).join(' ');
-        return '<div class="ln"><div><div class="n">' + esc(l.name) + (vv ? ' <span class="u">(' + esc(vv) + ')</span>' : '') + '</div><div class="u">' + money(pu) + ' / u.</div></div>' +
+        return '<div class="ln"><div><div class="n">' + esc(l.name) + (vv ? ' <span class="u">(' + esc(vv) + ')</span>' : '') + '</div><div class="u">' + money(pu) + (l.w ? ' / kg · ' + fmtKg(l.qty) + ' kg' : ' / u.') + '</div></div>' +
           '<div class="t">' + money(r3(pu * l.qty)) + '</div>' + (l.note ? '<div class="note">' + esc(l.note) + '</div>' : '') +
           (function () {
             var qs = notesForLine(l); if (!qs.length) return '';
             var on = noteParts(l.note).map(norm);
             return '<div class="qnl">' + qs.map(function (q) { return '<button class="' + (on.indexOf(norm(q)) >= 0 ? 'on' : '') + '" data-act="qnl" data-u="' + l.uid + '" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') +
-              '<button class="more" data-act="note" data-u="' + l.uid + '">✎ Autre…</button>' + (l.qty > 1 ? '<button class="more" data-act="split" data-u="' + l.uid + '">Séparer 1</button>' : '') + '</div>';
+              '<button class="more" data-act="note" data-u="' + l.uid + '">✎ Autre…</button>' + (l.qty > 1 && !l.w ? '<button class="more" data-act="split" data-u="' + l.uid + '">Séparer 1</button>' : '') + '</div>';
           })() +
-          '<div class="ac"><div class="qty"><button data-act="dec" data-u="' + l.uid + '">−</button><span>' + l.qty + '</span><button data-act="inc" data-u="' + l.uid + '">+</button></div>' +
+          '<div class="ac">' + (l.w ? '<div class="qty"><span style="min-width:96px">' + fmtKg(l.qty) + ' kg</span></div>' : '<div class="qty"><button data-act="dec" data-u="' + l.uid + '">−</button><span>' + l.qty + '</span><button data-act="inc" data-u="' + l.uid + '">+</button></div>') +
           '<button class="nbtn' + (l.note ? ' on' : '') + '" data-act="note" data-u="' + l.uid + '">✎ ' + (l.note ? 'Modifier' : 'Note') + '</button>' +
           '<button class="del" data-act="del" data-u="' + l.uid + '">🗑</button></div></div>';
       }).join('');
@@ -1648,7 +1666,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
   /* =================== CALQUES =================== */
   function openLayer(id) { $('bk').classList.add('on'); $(id).classList.add('on'); }
-  function closeLayers() { if (typeof camStop === 'function') camStop(); ['m-note', 'm-var', 'm-pin', 'm-adm', 'm-cam', 'm-prq', 'm-confirm', 'm-pay', 'm-done', 'm-hist', 'cart'].forEach(function (i) { $(i).classList.remove('on'); }); $('bk').classList.remove('on'); }
+  function closeLayers() { if (typeof camStop === 'function') camStop(); ['m-note', 'm-var', 'm-pin', 'm-adm', 'm-w', 'm-cam', 'm-prq', 'm-confirm', 'm-pay', 'm-done', 'm-hist', 'cart'].forEach(function (i) { $(i).classList.remove('on'); }); $('bk').classList.remove('on'); }
   function confirmBox(title, html, yes, fn) { $('m-c-t').textContent = title; $('m-c-b').innerHTML = html; $('m-c-y').textContent = yes; ui.confirm = fn; openLayer('m-confirm'); }
   function askPin(fn) {
     if (!cfg || !cfg.pin) { fn(); return; }
@@ -1690,10 +1708,38 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   }
   function mergeTwins(t, l) {
     var twin = t.draft.filter(function (x) { return x !== l && x.code === l.code && x.couleur === l.couleur && x.taille === l.taille && x.note === l.note; })[0];
-    if (twin) { twin.qty += l.qty; t.draft.splice(t.draft.indexOf(l), 1); }
+    if (twin && !twin.w && !l.w) { twin.qty += l.qty; t.draft.splice(t.draft.indexOf(l), 1); }
   }
 
+  /* ----- Articles au poids (balance) : codes-barres poids / prix ----- */
+  function preList(x) { return String(x || '').split(/[,;\s]+/).map(function (v) { return v.trim(); }).filter(function (v) { return /^\d{2}$/.test(v); }); }
+  function eanOk(c) { var s = 0; for (var i = 0; i < 12; i++) s += +c.charAt(i) * (i % 2 ? 3 : 1); return (10 - s % 10) % 10 === +c.charAt(12); }
+  function parseWeighed(code) {
+    code = String(code || '').trim(); if (!/^\d{13}$/.test(code)) return null;
+    var pre = code.slice(0, 2), wp = preList(cfg.wpre != null ? cfg.wpre : '21, 22, 23'), pp = preList(cfg.ppre != null ? cfg.ppre : '24, 25, 26, 27, 28, 29');
+    var kind = wp.indexOf(pre) >= 0 ? 'poids' : pp.indexOf(pre) >= 0 ? 'prix' : null; if (!kind) return null;
+    var plu = code.slice(2, 7), val = parseInt(code.slice(7, 12), 10), pz = plu.replace(/^0+/, '') || '0';
+    var bal = cat.items.filter(function (x) { return x.balance; });
+    var it = bal.filter(function (x) { var c = String(x.code).trim(); return c === plu || (c.replace(/^0+/, '') || '0') === pz; })[0];
+    return { ok: eanOk(code), kind: kind, plu: plu, value: val / 1000, it: it || null, nbBal: bal.length };
+  }
+  function fmtKg(q) { return Number(q).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }); }
+  function addWeighed(it, v, kg) {
+    v = v || it.variants[0]; kg = Math.round(kg * 1000) / 1000; if (!(kg > 0)) return;
+    var t = T(ui.table); if (!t.openedAt) t.openedAt = Date.now();
+    if (!t.owner && vendeur) t.owner = { code: vendeur.code, name: vendeur.name };
+    t.draft.push({ uid: uid(), code: it.code, name: it.name, couleur: v.couleur, taille: v.taille, price: v.price, remise: v.remise, qty: kg, w: 1, note: '' });
+    saveAll(); renderProducts(); renderCart();
+  }
+  function askWeight(it) {
+    ui.wItem = it.code; $('m-w-t').textContent = it.name; $('m-w-in').value = '';
+    var pu = r3(it.variants[0].price * (1 - (it.variants[0].remise || 0) / 100));
+    $('m-w-p').textContent = money(pu) + ' / kg — saisissez le poids'; $('m-w-tot').textContent = '';
+    openLayer('m-w'); setTimeout(function () { $('m-w-in').focus(); }, 80);
+  }
   function addProduct(code, variant) {
+    var pw = cat.items.filter(function (x) { return x.code === code; })[0];
+    if (pw && pw.balance && !variant) { askWeight(pw); return; }
     var p = cat.items.filter(function (x) { return x.code === code; })[0]; if (!p) return;
     if (!variant && p.variants.length > 1) {
       $('m-var-t').textContent = p.name;
@@ -1714,6 +1760,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function findLine(u) { return T(ui.table).draft.filter(function (l) { return l.uid === u; })[0]; }
   function lineAct(act, u) {
     var t = T(ui.table), l = findLine(u); if (!l) return;
+    if (l.w && (act === 'inc' || act === 'dec')) return;
     if (act === 'inc') l.qty++;
     else if (act === 'dec') { l.qty--; if (l.qty <= 0) t.draft.splice(t.draft.indexOf(l), 1); }
     else if (act === 'del') t.draft.splice(t.draft.indexOf(l), 1);
@@ -2073,6 +2120,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     }, function () { paidBusy = false; });
   }
   setInterval(checkPaid, 20000);
+  $('m-w-in').addEventListener('input', function () {
+    var wi = cat.items.filter(function (x) { return x.code === ui.wItem; })[0], wv = parseFloat(String(this.value).replace(',', '.'));
+    $('m-w-tot').textContent = wi && wv > 0 ? '= ' + money(r3(wv * r3(wi.variants[0].price * (1 - (wi.variants[0].remise || 0) / 100)))) : '';
+  });
+  $('m-w-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.querySelector('[data-act=w-ok]').click(); });
   $('adm-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') admTry(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkPaid(); processOutbox(); } });
 
@@ -2394,6 +2446,10 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         }
         break;
       case 'counter': openCounter(); break;
+      case 'w-ok':
+        var wv = parseFloat(String($('m-w-in').value).replace(',', '.')), wi = cat.items.filter(function (x) { return x.code === ui.wItem; })[0];
+        if (!(wv > 0) || !wi) { toast('Saisissez un poids, ex. 0,750', 'er'); break; }
+        closeLayers(); addWeighed(wi, null, wv); toast('+ ' + fmtKg(wv) + ' kg ' + wi.name, 'in', 1500); break;
       case 'scan-ok': onScan($('scan').value); $('scan').value = ''; break;
       case 'cam-open': camOpen(); break;
       case 'pane': setPane(b.getAttribute('data-p')); break;
