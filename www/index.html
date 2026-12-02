@@ -442,7 +442,20 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       </div>
     </div>
 
-    <!-- ===== 9. SAUVEGARDE ===== -->
+    <!-- ===== 9. SUIVI À DISTANCE ===== -->
+    <div class="pane" id="p-live" data-title="Suivi à distance" data-sub="Lien « Salle en direct » pour la caisse">
+      <div class="card">
+        <p class="hint" style="margin-top:0">Chaque téléphone publie l'état de ses tables en direct. Le lien ci-dessous ouvre l'écran <b>Salle en direct</b> : à mettre dans le <b>bouton raccourci de la caisse</b>. Le responsable y suit les tables et peut envoyer l'addition, réattribuer ou libérer une table.</p>
+        <label class="fld"><span>Suivi à distance</span><select class="inp" id="c-live"><option value="0">Désactivé</option><option value="1">Activé</option></select></label>
+        <label class="fld"><span>Adresse de la base Firebase (databaseURL)</span><input class="inp" id="c-livedb" placeholder="https://smartorder-oopos-default-rtdb.europe-west1.firebasedatabase.app" autocomplete="off"><em>À copier depuis la console Firebase → Realtime Database. La même pour tous vos restaurants.</em></label>
+        <label class="fld"><span>Clé secrète du restaurant</span><div class="inl"><input class="inp" id="c-livekey" readonly style="font-family:monospace;font-weight:800"><button class="btn btn-g" type="button" data-act="live-newkey">Nouvelle clé</button></div><em>Changez la clé si le lien a été communiqué à quelqu'un d'autre : l'ancien lien ne marchera plus. Tous les téléphones du restaurant doivent avoir la même clé (utilisez l'export du paramétrage).</em></label>
+        <label class="fld"><span>Lien à mettre dans le bouton de la caisse</span><textarea class="inp" id="c-livelink" rows="3" readonly style="height:auto;padding:10px 12px;font-size:13px"></textarea></label>
+        <div class="acts"><button class="btn btn-d" type="button" data-act="live-copy">Copier le lien</button><button class="btn btn-g" type="button" data-act="live-test">Tester la connexion</button></div>
+        <div id="live-msg"></div>
+      </div>
+    </div>
+
+    <!-- ===== 10. SAUVEGARDE ===== -->
     <div class="pane" id="p-backup" data-title="Sauvegarde" data-sub="Copier le paramétrage vers une autre tablette">
       <div class="card">
         <p class="hint" style="margin-top:0">Exportez le paramétrage (tables, serveurs, articles, photos, imprimantes) puis importez-le sur les autres téléphones. La clé API et le mot de passe administrateur ne sont pas exportés.</p>
@@ -554,7 +567,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   var photos = {};   // photos prises sur la tablette (IndexedDB) : code article -> image
   var ui = { phView: 'fam', phFam: null, zone: 0, table: null, ray: 'all', fam: 'all', q: '', noteUid: null, confirm: null, pin: '', pinOk: null, phRay: 'all', phQ: '', phFlt: 'all', phCode: null };
 
-  function saveAll() { LS.set('so_tables', tables); LS.set('so_outbox', outbox); }
+  function saveAll() { LS.set('so_tables', tables); LS.set('so_outbox', outbox); if (typeof livePush === 'function') livePush(); }
   function isDemo() { return !cfg || !cfg.server; }
 
   /* =================== OUTILS =================== */
@@ -686,6 +699,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     ['conn-msg', 'client-msg', 'save-msg', 'prt-msg'].forEach(function (i) { $(i).innerHTML = ''; });
     $('c-counter').value = c.counter === false ? '0' : '1';
     $('c-scant').value = c.scanTables === false ? '0' : '1';
+    $('c-live').value = c.live ? '1' : '0'; $('c-livedb').value = c.liveDb || ''; $('c-livekey').value = c.liveKey || newLiveKey(); $('live-msg').innerHTML = '';
     $('c-wpre').value = c.wpre != null ? c.wpre : '21, 22, 23'; $('c-ppre').value = c.ppre != null ? c.ppre : '24, 25, 26, 27, 28, 29';
     $('c-prt-on').value = c.prtOn === false ? '0' : '1'; $('c-prt-w').value = String(c.prtW || 48); $('c-prt-cp').value = c.prtCp || '850';
     $('c-prt-x').value = (c.prtCopies || 1) + (c.prtBeep ? 'b' : '');
@@ -701,7 +715,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       pay: $('c-pay').value === '1', print: $('c-print').value, modes: $('c-modes').value, autoFree: $('c-autofree').value !== '0',
       tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value, onotes: $('c-onotes').value, lock: $('c-lock').value !== '0',
       pin: $('c-pin').value.trim(), adminh: (cfg && cfg.adminh) || '', msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0, src: $('c-src').value, autoAssign: $('c-auto').value !== '0',
-      counter: $('c-counter').value !== '0', scanTables: $('c-scant').value !== '0', wpre: $('c-wpre').value.trim(), ppre: $('c-ppre').value.trim(), prtOn: $('c-prt-on').value !== '0', prtW: parseInt($('c-prt-w').value, 10) || 48, prtCp: $('c-prt-cp').value,
+      counter: $('c-counter').value !== '0', scanTables: $('c-scant').value !== '0', live: $('c-live').value === '1', liveDb: $('c-livedb').value.trim().replace(/\/+$/, ''), liveKey: $('c-livekey').value.trim(), wpre: $('c-wpre').value.trim(), ppre: $('c-ppre').value.trim(), prtOn: $('c-prt-on').value !== '0', prtW: parseInt($('c-prt-w').value, 10) || 48, prtCp: $('c-prt-cp').value,
       prtCopies: parseInt($('c-prt-x').value, 10) || 1, prtBeep: /b/.test($('c-prt-x').value),
       printers: ui.prt ? ui.prt.printers.filter(function (x) { return x.ip; }) : ((cfg && cfg.printers) || []), route: ui.prt ? ui.prt.route : ((cfg && cfg.route) || { fam: {}, art: {}, def: '' })
     };
@@ -1034,6 +1048,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     ['arts', '🍽️', 'Articles et photos', 'Synchronisation, choix, photos'],
     ['notes', '💬', 'Commentaires cuisine', 'Commentaires rapides'],
     ['print', '🖨️', 'Imprimantes', 'Bons de préparation cuisine / bar'],
+    ['live', '🌐', 'Suivi à distance', 'Lien « Salle en direct » pour la caisse'],
     ['backup', '💾', 'Sauvegarde', 'Copier vers une autre tablette']
   ];
   function paneBadge(id) {
@@ -1046,6 +1061,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       case 'team': var nv = parseVendeurs(v('c-vendeurs')).length; return nv ? [(cfg && cfg.adminh) || v('c-adm1') ? 'ok' : 'wa', nv + ' serveur(s)' + ((cfg && cfg.adminh) || v('c-adm1') ? ' · 🔒' : ' · sans mot de passe')] : ['wa', 'Aucun serveur'];
       case 'arts': return cat.items.length ? ['ok', cat.items.length + ' articles'] : ['wa', 'À synchroniser'];
       case 'notes': return ['', (v('c-notes').split(/\n/).filter(function (x) { return x.trim(); }).length) + ' ligne(s)'];
+      case 'live': return $('c-live').value === '1' && $('c-livedb').value.trim() ? ['ok', '✓ Activé'] : ['', 'Désactivé'];
       case 'print': var np = ui.prt ? ui.prt.printers.filter(function (x) { return x.ip; }).length : 0; return np ? ['ok', np + ' imprimante(s)'] : ['', 'Aucune'];
       default: return ['', ''];
     }
@@ -1065,6 +1081,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('set-back').style.display = home ? 'none' : ''; $('set-logo').style.display = home ? '' : 'none';
     if (home) renderTiles();
     if (id === 'print') renderPrinters();
+    if (id === 'live') liveLinkShow();
     var w = document.querySelector('#s-setup .wrap'); if (w) w.scrollTop = 0;
   }
 
@@ -1405,6 +1422,115 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     toast('Vente comptoir envoyée en caisse (panier « COMPTOIR #' + code + ' »)', 'in', 4000);
     show('s-plan'); renderPlan(); processOutbox();
   }
+
+
+  /* =================== SUIVI À DISTANCE : Firebase Realtime Database (API REST, sans SDK) ===================
+     /r/<ENSEIGNE>_<clé>/info              plan des tables, serveurs (sans codes), enseigne
+     /r/<ENSEIGNE>_<clé>/dev/<téléphone>   état des tables de chaque téléphone
+     /r/<ENSEIGNE>_<clé>/cmd/<id>          ordres du responsable (addition, libérer, réattribuer)
+     /r/<ENSEIGNE>_<clé>/res/<id>          réponses des téléphones
+     /r/<ENSEIGNE>_<clé>/xfer/<table>      table transférée vers un autre serveur                                       */
+  var LIVE_PAGE = 'https://ooposbyjoolan-crypto.github.io/oopos-smartorder/salle/';
+  var liveDev = LS.get('so_dev', null);
+  if (!liveDev) { liveDev = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); LS.set('so_dev', liveDev); }
+  function newLiveKey() { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', k = ''; for (var i = 0; i < 10; i++) k += a.charAt(Math.floor(Math.random() * a.length)); return k; }
+  function liveOn(c) { c = c || cfg; return !!(c && c.live && c.liveDb && c.liveKey && c.enseigne); }
+  function liveBase(c) { var h = String((c || cfg).liveDb || '').trim().replace(/\/+$/, ''); if (h && !/^https?:\/\//.test(h)) h = 'https://' + h; return h; }
+  function liveRoom(c) { c = c || cfg; return String(c.enseigne || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '_') + '_' + c.liveKey; }
+  function liveUrl(path, c) { return liveBase(c) + '/r/' + encodeURIComponent(liveRoom(c)) + (path ? '/' + path : '') + '.json'; }
+  function fbKey(x) { return String(x).replace(/[.$#\[\]\/]/g, '_'); }
+  function liveReq(method, path, body, c) {
+    var req = fetch(liveUrl(path, c), { method: method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store' })
+      .then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error('HTTP ' + r.status + (t ? ' ' + t.slice(0, 120) : '')); return t ? JSON.parse(t) : null; }); });
+    return Promise.race([req, new Promise(function (res, rej) { setTimeout(function () { rej(new Error('délai dépassé')); }, 15000); })]);
+  }
+  function liveLink(c) {
+    c = c || cfg || {};
+    var db = liveBase(c).replace(/^https:\/\//, '');
+    return LIVE_PAGE + '?db=' + encodeURIComponent(db) + '&e=' + encodeURIComponent(String(c.enseigne || '').toUpperCase()) + '&k=' + encodeURIComponent(c.liveKey || '');
+  }
+  function liveLinkShow() {
+    var c = { liveDb: $('c-livedb').value.trim(), liveKey: $('c-livekey').value.trim(), enseigne: $('c-enseigne').value.trim() };
+    $('c-livelink').value = c.liveDb && c.enseigne ? liveLink(c) : 'Renseignez l\'adresse Firebase (et l\'enseigne dans Connexion OOPOS).';
+  }
+  function liveSnap() {
+    var out = {};
+    Object.keys(tables).forEach(function (label) {
+      if (label === CPT) return;
+      var t = tables[label]; if (!t) return;
+      var pend = t.sent.filter(function (x) { return !x.paid; }), lines = [];
+      pend.forEach(function (x) { x.lines.forEach(function (l) { lines.push({ n: l.name, q: l.qty, w: l.w ? 1 : 0, p: r3(l.price * (1 - (l.remise || 0) / 100)), note: l.note || '', s: x.local ? 'v' : 'c' }); }); });
+      t.draft.forEach(function (l) { lines.push({ n: l.name, q: l.qty, w: l.w ? 1 : 0, p: r3(l.price * (1 - (l.remise || 0) / 100)), note: l.note || '', s: 's' }); });
+      if (!lines.length) return;
+      var bill = pend.some(function (x) { return !x.local; });
+      out[fbKey(label)] = { label: label, name: tableLabel(label), owner: t.owner ? t.owner.name : '', ownerCode: t.owner ? t.owner.code : '', covers: t.covers || 0,
+        openedAt: t.openedAt || 0, billAt: bill ? Math.max.apply(null, pend.filter(function (x) { return !x.local; }).map(function (x) { return x.at || 0; })) : 0,
+        note: t.note || '', state: bill ? 'addition' : 'occupee', total: linesTotal(lines.map(function (l) { return { qty: l.q, price: l.p }; })), lines: lines, at: Date.now() };
+    });
+    return out;
+  }
+  var liveT = null, liveLast = '', liveBeat = 0, liveErr = '', livePolling = false;
+  function livePush(force) {
+    if (!liveOn()) return;
+    clearTimeout(liveT);
+    liveT = setTimeout(function () {
+      var snap = liveSnap(), sig = JSON.stringify(snap) + (vendeur ? vendeur.code : '');
+      if (!force && sig === liveLast && Date.now() - liveBeat < 45000) return;
+      liveReq('PUT', 'dev/' + liveDev, { at: { '.sv': 'timestamp' }, vendeur: vendeur ? { code: vendeur.code, name: vendeur.name } : null, tables: snap })
+        .then(function () { liveLast = sig; liveBeat = Date.now(); liveErr = ''; }, function (e) { liveErr = e.message; });
+    }, force ? 0 : 700);
+  }
+  function liveInfo() {
+    if (!liveOn()) return;
+    liveReq('PUT', 'info', { plan: cfg.tables || '', enseigne: cfg.enseigne, magasin: cfg.magasin || '', vendeurs: parseVendeurs(cfg.vendeurs).map(function (v) { return { code: v.code, name: v.name }; }), at: { '.sv': 'timestamp' } }).then(null, function () {});
+  }
+  function liveDone(id, ok, msg) {
+    liveReq('PUT', 'res/' + id, { ok: ok, msg: msg || '', dev: liveDev, by: vendeur ? vendeur.name : '', at: { '.sv': 'timestamp' } }).then(null, function () {});
+    liveReq('DELETE', 'cmd/' + id).then(null, function () {});
+  }
+  function liveCmd(id, c) {
+    if (!c || !c.t) { liveReq('DELETE', 'cmd/' + id).then(null, function () {}); return; }
+    if (c.at && Date.now() - c.at > 600000) { liveReq('DELETE', 'cmd/' + id).then(null, function () {}); return; }
+    var label = c.t, t = tables[label];
+    var has = t && (t.draft.length || t.sent.some(function (x) { return !x.paid; }));
+    if (!has) return;   // ce n'est pas ce téléphone qui a la table
+    if (c.a === 'free') {
+      delete tables[label]; saveAll(); if (ui.table === label && $('s-order').classList.contains('on')) show('s-plan');
+      renderPlan(); toast(tableLabel(label) + ' libérée par le responsable', 'in', 5000); liveDone(id, true, 'Table libérée'); return;
+    }
+    if (c.a === 'bill') { var m = billTable(true, label, true); liveDone(id, !m, m || 'Addition envoyée à la caisse'); return; }
+    if (c.a === 'reassign' && c.to && c.to.code) {
+      if (vendeur && vendeur.code === c.to.code) { t.owner = { code: c.to.code, name: c.to.name }; saveAll(); renderPlan(); liveDone(id, true, 'Table attribuée à ' + c.to.name); return; }
+      var copy = JSON.parse(JSON.stringify(t)); copy.owner = { code: c.to.code, name: c.to.name };
+      liveReq('PUT', 'xfer/' + fbKey(label), { label: label, to: c.to, table: copy, from: liveDev, at: { '.sv': 'timestamp' } }).then(function () {
+        delete tables[label]; saveAll(); if (ui.table === label && $('s-order').classList.contains('on')) show('s-plan');
+        renderPlan(); toast(tableLabel(label) + ' transférée à ' + c.to.name + ' par le responsable', 'in', 5000);
+        liveDone(id, true, 'Table transférée à ' + c.to.name + ' (elle apparaîtra sur son téléphone)');
+      }, function (e) { liveDone(id, false, 'Transfert impossible : ' + e.message); });
+      return;
+    }
+    liveDone(id, false, 'Ordre inconnu');
+  }
+  function liveXfer(k, x) {
+    if (!x || !x.to || !x.table || !vendeur || x.to.code !== vendeur.code) return;
+    var label = x.label, inc = x.table, t = tables[label];
+    if (t) { t.draft = t.draft.concat(inc.draft || []); t.sent = t.sent.concat(inc.sent || []); t.owner = inc.owner; }
+    else tables[label] = { draft: inc.draft || [], sent: inc.sent || [], covers: inc.covers || 2, note: inc.note || '', openedAt: inc.openedAt || Date.now(), owner: inc.owner };
+    saveAll(); renderPlan(); liveReq('DELETE', 'xfer/' + k).then(null, function () {});
+    beep(true); toast('🔔 ' + tableLabel(label) + ' vous a été attribuée par le responsable', 'in', 6000);
+  }
+  function livePoll() {
+    if (!liveOn()) { livePolling = false; return; }
+    livePolling = true;
+    var next = function () { setTimeout(livePoll, document.hidden ? 15000 : 3000); };
+    Promise.all([liveReq('GET', 'cmd'), vendeur ? liveReq('GET', 'xfer') : Promise.resolve(null)]).then(function (r) {
+      var cmds = r[0] || {}, xf = r[1] || {};
+      Object.keys(cmds).forEach(function (id) { liveCmd(id, cmds[id]); });
+      Object.keys(xf).forEach(function (k) { liveXfer(k, xf[k]); });
+      if (Date.now() - liveBeat > 45000) livePush(true);
+    }, function (e) { liveErr = e.message; }).then(next);
+  }
+  function liveStart() { if (liveOn()) { liveInfo(); livePush(true); if (!livePolling) livePoll(); } }
 
   /* =================== TABLES =================== */
   function T(label) {
@@ -1838,13 +1964,13 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   }
 
   // Addition : toutes les commandes validées de la table (et le brouillon) partent dans UN SEUL panier en caisse
-  function billTable(force) {
-    var label = ui.table, t = T(label);
+  function billTable(force, lbl, remote) {
+    var label = lbl || ui.table, t = T(label);
     var loc = t.sent.filter(function (s) { return s.local && !s.paid; });
     if (!loc.length && !t.draft.length) return;
     var already = t.sent.some(function (s) { return !s.local && !s.paid; });
     if (already && !force) {
-      confirmBox('Un panier de cette table est déjà dans la caisse', '<p>OOPOS ne peut pas compléter un panier existant : un 2e panier « ' + tableLabel(label) + ' » sera créé. La caisse devra encaisser les deux.</p>', 'Créer un 2e panier', function () { billTable(true); });
+      confirmBox('Un panier de cette table est déjà dans la caisse', '<p>OOPOS ne peut pas compléter un panier existant : un 2e panier « ' + tableLabel(label) + ' » sera créé. La caisse devra encaisser les deux.</p>', 'Créer un 2e panier', function () { billTable(true, label); });
       return;
     }
     var lines = [], notes = [];
@@ -1854,7 +1980,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     if (t.note) notes.push(t.note);
     lines = mergeBill(lines);
     var total = linesTotal(lines);
-    if (total <= 0) { toast('Montant nul : rien à envoyer', 'er'); return; }
+    if (total <= 0) { if (!remote) toast('Montant nul : rien à envoyer', 'er'); return 'Montant nul'; }
     var code = code4(), note = notes.join(' / ');
     var item = { code: code, label: label, ticket: buildTicket(label, t, code, lines, note), status: 'pending', createdAt: Date.now(), date: today(), tries: 0, total: total,
       msgText: tableLabel(label) + ' (' + (vendeur ? vendeur.name : '') + ') : addition envoyée en caisse — ' + money(total) };
@@ -1863,8 +1989,10 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     t.sent.push({ code: code, bill: true, at: Date.now(), total: total, lines: lines });
     t.draft = []; t.note = '';
     saveAll();
-    toast(tableLabel(label) + ' : addition envoyée à la caisse…', 'in');
-    show('s-plan'); renderPlan(); processOutbox();
+    toast(tableLabel(label) + ' : addition envoyée à la caisse' + (remote ? ' (demande du responsable)' : '') + '…', 'in', remote ? 5000 : 0);
+    if (!remote || ui.table === label) show('s-plan');
+    renderPlan(); processOutbox();
+    return '';
   }
   function mergeBill(ls) {   // mêmes article + déclinaison + commentaire → une seule ligne
     var out = [], idx = {};
@@ -2366,7 +2494,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
           if (a1 !== a2) { setMsg('save-msg', 'er', 'Les deux mots de passe administrateur ne sont pas identiques.'); break; }
           c3.adminh = admHash(a1);
         } else if ($('c-adm-del').checked) c3.adminh = '';
-        cfg = c3; LS.set('so_cfg', cfg);
+        cfg = c3; LS.set('so_cfg', cfg); setTimeout(liveStart, 300);
         if (changed) { cat = { items: [], fams: [], at: 0 }; LS.set('so_cat', cat); }
         refreshCatalog(true).then(null, function () {});
         start(); toast('Paramétrage enregistré', 'in');
@@ -2386,14 +2514,14 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         var pv = parseVendeurs(cfg.vendeurs).filter(function (v) { return v.code === b.getAttribute('data-code'); })[0];
         if (!pv) break;
         var doLogin = function () {
-          vendeur = { code: pv.code, name: pv.name }; LS.set('so_vendeur', vendeur);
+          vendeur = { code: pv.code, name: pv.name }; LS.set('so_vendeur', vendeur); livePush(true);
           show('s-plan'); renderPlan();
           refreshCatalog(true).then(function () { renderPlan(); }, function () { toast(cat.items.length ? 'Synchro impossible : articles de la dernière synchro utilisés' : 'Articles non chargés : réseau ou paramétrage', 'er', 5000); });
         };
         if (pv.pin) { askCode('Code de ' + pv.name, pv.pin, doLogin); break; }
         doLogin();
         break;
-      case 'logout': vendeur = null; LS.set('so_vendeur', null); show('s-login'); renderLogin(); break;
+      case 'logout': vendeur = null; LS.set('so_vendeur', null); livePush(true); show('s-login'); renderLogin(); break;
       case 'refresh-cat': toast('Synchronisation des articles…', 'in'); refreshCatalog(false).then(function () { if ($('s-plan').classList.contains('on')) renderPlan(); }, function () {}); break;
       // plan
       case 'zone': ui.zone = +b.getAttribute('data-i'); renderPlan(); break;
@@ -2448,6 +2576,19 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         }
         break;
       case 'counter': openCounter(); break;
+      case 'live-newkey': $('c-livekey').value = newLiveKey(); liveLinkShow(); setMsg('live-msg', 'in', 'Nouvelle clé générée : enregistrez, puis mettez le nouveau lien dans le bouton de la caisse et la même clé sur les autres téléphones (export du paramétrage).'); break;
+      case 'live-copy':
+        liveLinkShow(); var lk = $('c-livelink').value;
+        (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(lk) : Promise.reject()).then(function () { toast('Lien copié', 'in'); }, function () { $('c-livelink').select(); try { document.execCommand('copy'); toast('Lien copié', 'in'); } catch (e) { toast('Sélectionnez et copiez le lien', 'er'); } });
+        break;
+      case 'live-test':
+        var lc = Object.assign({}, readSetup(), { live: true });
+        if (!lc.liveDb || !lc.enseigne) { setMsg('live-msg', 'er', 'Renseignez l\'adresse Firebase et l\'enseigne.'); break; }
+        setMsg('live-msg', 'in', 'Connexion à Firebase…');
+        liveReq('PUT', 'ping', { at: { '.sv': 'timestamp' }, dev: liveDev }, lc).then(function () { return liveReq('GET', 'ping', undefined, lc); }).then(function (d) {
+          setMsg('live-msg', 'ok', '✓ Base Firebase joignable (écriture et lecture OK). Enregistrez, puis collez le lien dans le bouton de la caisse.');
+        }, function (e) { setMsg('live-msg', 'er', 'Firebase injoignable : ' + esc(e.message) + (/401|403|Permission/i.test(e.message) ? '<br>Vérifiez les <b>règles</b> de la base (voir le guide).' : '<br>Vérifiez l\'adresse databaseURL.')); });
+        break;
       case 'w-ok':
         var wv = parseFloat(String($('m-w-in').value).replace(',', '.')), wi = cat.items.filter(function (x) { return x.code === ui.wItem; })[0];
         if (!(wv > 0) || !wi) { toast('Saisissez un poids, ex. 0,750', 'er'); break; }
@@ -2549,6 +2690,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     show('s-plan'); renderPlan();
   }
   start();
+  setTimeout(liveStart, 1200);
   setTimeout(runPrq, 1500);
   dbOpen().then(dbAll).then(function (all) { photos = all || {}; rerender(); if ($('s-photos').classList.contains('on')) renderPhotos(); });
   autoSync();

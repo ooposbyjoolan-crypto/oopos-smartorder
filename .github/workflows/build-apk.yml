@@ -5,7 +5,7 @@ name: Construire l'APK
 on:
   push:
     branches: [main, master]
-    paths-ignore: ['pilotage/**', '.github/workflows/build-pilotage.yml']
+    paths-ignore: ['pilotage/**', 'docs/**', '.github/workflows/build-pilotage.yml']
   workflow_dispatch: {}
 
 permissions:

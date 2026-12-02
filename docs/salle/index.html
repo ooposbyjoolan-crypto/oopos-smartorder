@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Salle en direct · SmartOrder by OOPOS</title>
+<style>
+:root{--ac:#1663d6;--ac-soft:#e8f0fd;--ink:#1d2433;--mu:#6b7385;--ln:#e6e8ee;--bg:#f4f5f8;--sf:#fff;--hd:#1d2433;--ok:#1f9d55;--ok-soft:#e8f6ee;--er:#e5484d;--er-soft:#fdecec;--wa:#d97706;--wa-soft:#fff4e0;--vi:#7c3aed;--vi-soft:#f1eafe}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--hd);color:#fff}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--ac);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tt{flex:1;min-width:0}.tt b{display:block;font-size:17px}.tt small{color:#aab2c5;font-size:12.5px}
+.live{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;background:rgba(255,255,255,.08);padding:7px 12px;border-radius:999px;white-space:nowrap}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(31,157,85,.6);animation:pl 2s infinite}.live.off i{background:var(--er);animation:none}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(31,157,85,0)}100%{box-shadow:0 0 0 0 rgba(31,157,85,0)}}
+.clock{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.main{padding:16px 18px 40px;max-width:1500px;margin:0 auto}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}@media(max-width:860px){.sum{grid-template-columns:repeat(2,1fr)}}
+.sum div{background:var(--sf);border-radius:14px;padding:12px 14px;border:1px solid var(--ln)}.sum small{display:block;color:var(--mu);font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.sum b{display:block;font-size:26px;font-weight:900;margin-top:2px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:14px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.zone{font-weight:900;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin:16px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.tb{background:var(--sf);border:2px solid var(--ln);border-radius:16px;padding:12px;text-align:left;min-height:132px;display:flex;flex-direction:column;gap:3px;position:relative;transition:transform .08s}
+.tb:active{transform:scale(.98)}.tb .n{font-size:19px;font-weight:900}.tb .st{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.tb .w{font-weight:700;font-size:14px}.tb .m{color:var(--mu);font-size:12.5px;font-weight:600}.tb .t{margin-top:auto;font-size:18px;font-weight:900}
+.tb.free{color:#9aa3b5}.tb.free .st{color:#9aa3b5}
+.tb.occ{border-color:#9cc0f3;background:#f5f9ff}.tb.occ .st{color:var(--ac)}
+.tb.add{border-color:#f2b968;background:var(--wa-soft)}.tb.add .st{color:#b45f06}
+.tb.late{border-color:var(--er);background:var(--er-soft)}.tb.late .st{color:var(--er)}
+.tb.long .n::after{content:" ⏱";font-size:14px}
+.tb .badge{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--vi-soft);color:var(--vi)}
+.tb .off{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#eef0f4;color:var(--mu)}
+.empty{padding:30px;text-align:center;color:var(--mu);font-weight:600}
+.msg{border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:12px}.msg.er{background:var(--er-soft);color:var(--er)}.msg.in{background:var(--ac-soft);color:var(--ac)}
+/* panneau détail */
+.ov{position:fixed;inset:0;background:rgba(15,20,32,.45);display:none;z-index:20}.ov.on{display:block}
+.pn{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--sf);z-index:21;transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.15)}.pn.on{transform:none}
+.pn .ph{padding:16px 18px;border-bottom:1px solid var(--ln);display:flex;gap:12px;align-items:flex-start}.pn .ph h2{margin:0;font-size:22px}.pn .ph p{margin:2px 0 0;color:var(--mu);font-weight:600}
+.x{width:40px;height:40px;border-radius:10px;background:var(--bg);font-size:18px;margin-left:auto;flex:0 0 auto}
+.pb{flex:1;overflow-y:auto;padding:14px 18px}
+.sec{font-size:12px;font-weight:900;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;display:flex;align-items:center;gap:8px}.sec i{width:9px;height:9px;border-radius:3px}
+.ln{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}.ln .q{min-width:54px;font-weight:900}.ln .d{flex:1}.ln .d small{display:block;color:var(--mu);font-weight:600}.ln .a{font-weight:800;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:900;padding:12px 0 4px}
+.note{background:var(--wa-soft);color:#8a4b00;border-radius:10px;padding:8px 12px;font-weight:600;margin-top:10px}
+.pf{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);display:grid;gap:8px}
+.btn{height:50px;border-radius:12px;font-weight:800;font-size:15px;padding:0 14px}.bp{background:var(--ac);color:#fff}.bd{background:var(--ink);color:#fff}.bg{background:var(--bg)}.br{background:var(--er-soft);color:var(--er)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+select.inp{height:50px;border:1.5px solid var(--ln);border-radius:12px;padding:0 12px;font:inherit;font-weight:700;flex:1;background:var(--sf)}
+.res{border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px}.res.ok{background:var(--ok-soft);color:var(--ok)}.res.er{background:var(--er-soft);color:var(--er)}.res.in{background:var(--ac-soft);color:var(--ac)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:40;max-width:92vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}.toast.er{background:var(--er)}.toast.ok{background:var(--ok)}
+.help{max-width:640px;margin:40px auto;background:var(--sf);border-radius:16px;padding:24px;border:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#fff"/><path d="M8 10l1.2 1.2L11.5 9M8 14.2l1.2 1.2 2.3-2.2"/><path d="M13.5 10.2H16M13.5 14.5H16"/></svg></div>
+  <div class="tt"><b>Salle en direct</b><small id="sub">SmartOrder by OOPOS</small></div>
+  <div class="live off" id="live"><i></i><span>Connexion…</span></div>
+  <div class="clock" id="clock"></div>
+</div>
+<div class="main" id="main"></div>
+<div class="ov" id="ov"></div>
+<div class="pn" id="pn"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(v) { return (Number(v) || 0).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' DT'; }
+  function kg(v) { return (Number(v) || 0).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' kg'; }
+  function pad(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
+  function fbKey(x) { return String(x).replace(/[.$#\[\]\/]/g, '_'); }
+  var tt; function toast(m, c) { var e = $('toast'); e.textContent = m; e.className = 'toast on ' + (c || ''); clearTimeout(tt); tt = setTimeout(function () { e.className = 'toast'; }, 4000); }
+
+  var P = new URLSearchParams(location.search), DB = (P.get('db') || '').trim(), E = (P.get('e') || '').trim().toUpperCase(), K = (P.get('k') || '').trim();
+  if (!DB || !E || !K) {
+    $('main').innerHTML = '<div class="help"><h2>Salle en direct</h2><p>Ce lien est incomplet. Copiez le lien complet depuis l\'application SmartOrder : ⚙ Paramétrage → <b>Suivi à distance</b> → « Copier le lien », puis collez-le dans le bouton raccourci de la caisse.</p></div>';
+    $('live').querySelector('span').textContent = 'Lien incomplet';
+    return;
+  }
+  var BASE = (/^https?:\/\//.test(DB) ? DB : 'https://' + DB).replace(/\/+$/, '');
+  var ROOM = E.replace(/[^A-Z0-9_-]/g, '_') + '_' + K;
+  function url(path) { return BASE + '/r/' + encodeURIComponent(ROOM) + (path ? '/' + path : '') + '.json'; }
+  $('sub').textContent = E + ' · SmartOrder by OOPOS';
+
+  // ----- miroir local de la base (flux Firebase « put » / « patch »)
+  var room = {}, connected = false, lastEvt = 0, skew = 0;
+  function setAt(path, data, merge) {
+    var parts = path.split('/').filter(Boolean);
+    if (!parts.length) { if (merge) { Object.keys(data || {}).forEach(function (k) { setAt('/' + k, data[k]); }); } else room = data || {}; return; }
+    var o = room; for (var i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
+    var last = parts[parts.length - 1];
+    if (merge) { if (o[last] == null || typeof o[last] !== 'object') o[last] = {}; Object.keys(data || {}).forEach(function (k) { if (data[k] === null) delete o[last][k]; else o[last][k] = data[k]; }); }
+    else if (data === null) delete o[last]; else o[last] = data;
+  }
+  var es = null, pollT = null, failures = 0;
+  function connect() {
+    if (es) try { es.close(); } catch (e) {}
+    if (!window.EventSource || failures > 3) { poll(); return; }
+    es = new EventSource(url(''));
+    es.addEventListener('put', function (e) { var d = JSON.parse(e.data); setAt(d.path, d.data, false); onData(); });
+    es.addEventListener('patch', function (e) { var d = JSON.parse(e.data); setAt(d.path, d.data, true); onData(); });
+    es.addEventListener('keep-alive', function () { lastEvt = Date.now(); setLive(true); });
+    es.addEventListener('cancel', function () { setLive(false, 'Accès refusé (règles Firebase)'); });
+    es.onerror = function () { failures++; if (Date.now() - lastEvt > 15000) setLive(false, 'Reconnexion…'); if (failures > 3) { es.close(); poll(); } };
+  }
+  function poll() {
+    clearTimeout(pollT);
+    fetch(url(''), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { room = d || {}; onData(); }, function (e) { setLive(false, e.message); })
+      .then(function () { pollT = setTimeout(poll, 8000); });
+  }
+  function setLive(ok, txt) { connected = ok; $('live').className = 'live' + (ok ? '' : ' off'); $('live').querySelector('span').textContent = ok ? 'En direct' : (txt || 'Hors ligne'); }
+  function onData() { lastEvt = Date.now(); failures = 0; setLive(true); render(); if (cur) renderPanel(); checkRes(); }
+
+  // ----- plan des tables (même logique que SmartOrder)
+  function parseTables(txt) {
+    var zones = [];
+    String(txt || '').split(/\n/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var m = line.split(':'); var zone = m.length > 1 ? m[0].trim() : 'Salle'; var rest = m.length > 1 ? m.slice(1).join(':') : m[0], list = [];
+      rest.split(',').forEach(function (part) {
+        part = part.trim(); if (!part) return;
+        var r = /^([A-Za-z]*)\s*(\d+)\s*-\s*([A-Za-z]*)\s*(\d+)$/.exec(part);
+        if (r) { var a = +r[2], b = +r[4]; if (b - a > 200) b = a + 200; for (var i = a; i <= b; i++) list.push(r[1].toUpperCase() + i); }
+        else list.push(part.toUpperCase());
+      });
+      if (list.length) zones.push({ name: zone, tables: list });
+    });
+    return zones;
+  }
+  function tName(t) { return 'Table ' + (/^\d+$/.test(t) ? pad(t) : t); }
+  function ago(ms) { if (!ms) return ''; var m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60); }
+
+  // tables publiées par tous les téléphones (la plus récente gagne)
+  function allTables() {
+    var out = {}, devs = room.dev || {};
+    Object.keys(devs).forEach(function (d) {
+      var dv = devs[d] || {}, off = dv.at && Date.now() - dv.at > 180000;
+      Object.keys(dv.tables || {}).forEach(function (k) {
+        var t = dv.tables[k]; if (!t) return;
+        if (!out[t.label] || (t.at || 0) > (out[t.label].at || 0)) out[t.label] = Object.assign({}, t, { dev: d, devOff: off, devAt: dv.at });
+      });
+    });
+    return out;
+  }
+  var filter = 'all', cur = null, pend = {};
+  function render() {
+    var info = room.info || {}, zones = parseTables(info.plan), T = allTables(), known = {};
+    zones.forEach(function (z) { z.tables.forEach(function (t) { known[t] = 1; }); });
+    var extra = Object.keys(T).filter(function (l) { return !known[l]; });
+    if (extra.length) zones.push({ name: 'Autres', tables: extra });
+    if (!zones.length && !extra.length) { $('main').innerHTML = '<div class="empty">En attente des téléphones SmartOrder… Ouvrez SmartOrder sur un téléphone avec le suivi à distance activé.</div>'; return; }
+    var nOcc = 0, nAdd = 0, nLate = 0, nFree = 0, amt = 0, nb = 0, cov = 0;
+    zones.forEach(function (z) { z.tables.forEach(function (l) { var t = T[l]; nb++; if (!t) { nFree++; return; } amt += t.total || 0; cov += t.covers || 0; if (t.state === 'addition') { nAdd++; if (t.billAt && Date.now() - t.billAt > 900000) nLate++; } else nOcc++; }); });
+    var h = '<div class="sum"><div><small>Occupées</small><b style="color:var(--ac)">' + nOcc + '</b></div><div><small>Addition en caisse</small><b style="color:#b45f06">' + nAdd + '</b></div><div><small>Attente &gt; 15 min</small><b style="color:var(--er)">' + nLate + '</b></div><div><small>Libres</small><b style="color:var(--mu)">' + nFree + ' / ' + nb + '</b></div><div><small>En cours · ' + cov + ' couv.</small><b>' + money(amt) + '</b></div></div>';
+    var fs = [['all', 'Toutes'], ['busy', 'Occupées'], ['add', 'Addition'], ['free', 'Libres']];
+    var sv = {}; Object.keys(T).forEach(function (l) { if (T[l].owner) sv[T[l].owner] = 1; });
+    h += '<div class="filt">' + fs.map(function (f) { return '<button class="chip' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') +
+      Object.keys(sv).sort().map(function (n) { return '<button class="chip' + (filter === 'w:' + n ? ' on' : '') + '" data-f="w:' + esc(n) + '">👤 ' + esc(n) + '</button>'; }).join('') + '</div>';
+    zones.forEach(function (z) {
+      var cards = z.tables.filter(function (l) {
+        var t = T[l];
+        if (filter === 'busy') return t && t.state !== 'addition';
+        if (filter === 'add') return t && t.state === 'addition';
+        if (filter === 'free') return !t;
+        if (filter.indexOf('w:') === 0) return t && t.owner === filter.slice(2);
+        return true;
+      }).map(function (l) {
+        var t = T[l];
+        if (!t) return '<button class="tb free" data-t="' + esc(l) + '"><span class="n">' + esc(tName(l)) + '</span><span class="st">Libre</span></button>';
+        var add = t.state === 'addition', late = add && t.billAt && Date.now() - t.billAt > 900000, long = !add && t.openedAt && Date.now() - t.openedAt > 5400000;
+        var saisie = (t.lines || []).some(function (x) { return x.s === 's'; });
+        return '<button class="tb ' + (late ? 'late' : add ? 'add' : 'occ') + (long ? ' long' : '') + '" data-t="' + esc(l) + '">' +
+          (t.devOff ? '<span class="off" title="Téléphone sans connexion">hors ligne</span>' : saisie ? '<span class="badge">saisie</span>' : '') +
+          '<span class="n">' + esc(tName(l)) + '</span><span class="st">' + (add ? (late ? 'Addition · ' + ago(t.billAt) : 'Addition en caisse') : 'Occupée · ' + ago(t.openedAt)) + '</span>' +
+          '<span class="w">👤 ' + esc(t.owner || '—') + '</span><span class="m">' + (t.covers || 0) + ' couv. · ' + (t.lines || []).length + ' ligne(s)</span><span class="t">' + money(t.total) + '</span></button>';
+      });
+      if (cards.length) h += '<div class="zone">' + esc(z.name) + '</div><div class="grid">' + cards.join('') + '</div>';
+    });
+    $('main').innerHTML = h;
+  }
+  // ----- détail et actions
+  function renderPanel() {
+    var T = allTables(), t = T[cur], info = room.info || {};
+    if (!t) {
+      $('pn').innerHTML = '<div class="ph"><div><h2>' + esc(tName(cur)) + '</h2><p>Table libre</p></div><button class="x" data-x="1">✕</button></div><div class="pb"><div class="empty">Aucune commande en cours sur cette table.</div>' + resHtml() + '</div>';
+      return;
+    }
+    var groups = [['c', 'Addition envoyée à la caisse', '#f2a541'], ['v', 'Commandé (validé)', '#1663d6'], ['s', 'En cours de saisie sur le téléphone', '#7c3aed']];
+    var h = '<div class="ph"><div><h2>' + esc(tName(cur)) + '</h2><p>👤 ' + esc(t.owner || '—') + ' · ' + (t.covers || 0) + ' couverts · ouverte depuis ' + ago(t.openedAt) + '</p></div><button class="x" data-x="1">✕</button></div><div class="pb">';
+    if (t.devOff) h += '<div class="res er">⚠️ Le téléphone de ' + esc(t.owner || 'ce serveur') + ' ne répond plus depuis ' + ago(t.devAt) + ' : les actions seront appliquées à son retour en ligne.</div>';
+    groups.forEach(function (g) {
+      var ls = (t.lines || []).filter(function (l) { return l.s === g[0]; }); if (!ls.length) return;
+      h += '<div class="sec"><i style="background:' + g[2] + '"></i>' + g[1] + '</div>' + ls.map(function (l) {
+        return '<div class="ln"><span class="q">' + (l.w ? kg(l.q) : l.q + ' ×') + '</span><span class="d">' + esc(l.n) + (l.note ? '<small>→ ' + esc(l.note) + '</small>' : '') + '</span><span class="a">' + money(l.q * l.p) + '</span></div>';
+      }).join('');
+    });
+    if (t.note) h += '<div class="note">Note : ' + esc(t.note) + '</div>';
+    h += '<div class="tot"><span>Total</span><span>' + money(t.total) + '</span></div>' + resHtml() + '</div>';
+    var vs = (info.vendeurs || []).filter(function (v) { return v.code !== t.ownerCode; });
+    var canBill = (t.lines || []).some(function (l) { return l.s !== 'c'; });
+    h += '<div class="pf">' +
+      (canBill ? '<button class="btn bp" data-a="bill">🧾 Envoyer l\'addition à la caisse</button>' : '<div class="res in">Addition déjà dans la caisse' + (t.billAt ? ' depuis ' + ago(t.billAt) : '') + ' : à encaisser.</div>') +
+      (vs.length ? '<div class="row"><select class="inp" id="to">' + vs.map(function (v) { return '<option value="' + esc(v.code) + '">' + esc(v.name) + '</option>'; }).join('') + '</select><button class="btn bd" data-a="reassign">👤 Réattribuer</button></div>' : '') +
+      '<button class="btn br" data-a="free">🔓 Libérer la table</button></div>';
+    $('pn').innerHTML = h;
+  }
+  function resHtml() {
+    var ids = Object.keys(pend).filter(function (id) { return pend[id].t === cur; });
+    return ids.map(function (id) { var p = pend[id]; return '<div class="res ' + (p.done ? (p.ok ? 'ok' : 'er') : 'in') + '" style="margin-top:10px">' + esc(p.label) + ' : ' + esc(p.done ? p.msg : 'envoyé au téléphone du serveur…') + '</div>'; }).join('');
+  }
+  function openPanel(l) { cur = l; renderPanel(); $('pn').classList.add('on'); $('ov').classList.add('on'); }
+  function closePanel() { cur = null; $('pn').classList.remove('on'); $('ov').classList.remove('on'); }
+  function send(a) {
+    var T = allTables(), t = T[cur]; if (!t) return;
+    var body = { a: a, t: cur, at: Date.now() }, label = { bill: 'Addition', free: 'Libération', reassign: 'Réattribution' }[a];
+    if (a === 'reassign') { var sel = $('to'), v = (room.info.vendeurs || []).filter(function (x) { return x.code === sel.value; })[0]; if (!v) return; body.to = { code: v.code, name: v.name }; label = 'Réattribution à ' + v.name; }
+    if (a === 'free' && !confirm('Libérer ' + tName(cur) + ' ?\n\nLes articles non envoyés en caisse seront supprimés du téléphone du serveur.')) return;
+    if (a === 'bill' && !confirm('Envoyer l\'addition de ' + tName(cur) + ' à la caisse (' + money(t.total) + ') ?')) return;
+    fetch(url('cmd'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { pend[d.name] = { t: cur, label: label, at: Date.now() }; toast(label + ' : envoyé au téléphone de ' + (t.owner || 'du serveur')); renderPanel(); }, function (e) { toast('Envoi impossible : ' + e.message, 'er'); });
+  }
+  function checkRes() {
+    var res = room.res || {}, changed = false;
+    Object.keys(pend).forEach(function (id) {
+      var p = pend[id];
+      if (!p.done && res[id]) { p.done = true; p.ok = !!res[id].ok; p.msg = res[id].msg || (p.ok ? 'fait' : 'échec'); toast(p.label + ' : ' + p.msg, p.ok ? 'ok' : 'er'); changed = true; }
+      if (!p.done && Date.now() - p.at > 45000 && !p.slow) { p.slow = true; p.msg = 'pas encore de réponse (téléphone hors ligne ou application fermée ?)'; changed = true; }
+      if (p.done && Date.now() - p.at > 120000) delete pend[id];
+    });
+    if (changed && cur) renderPanel();
+  }
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest('[data-f]'); if (f) { filter = f.getAttribute('data-f'); render(); return; }
+    var tb = e.target.closest('.tb'); if (tb) { openPanel(tb.getAttribute('data-t')); return; }
+    if (e.target.closest('[data-x]') || e.target === $('ov')) { closePanel(); return; }
+    var a = e.target.closest('[data-a]'); if (a) send(a.getAttribute('data-a'));
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  function tick() { var d = new Date(); $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  setInterval(function () { tick(); if (Object.keys(room).length) { render(); if (cur) renderPanel(); } checkRes(); if (connected && Date.now() - lastEvt > 75000) { setLive(false, 'Reconnexion…'); connect(); } }, 20000);
+  tick(); setLive(false, 'Connexion…'); connect();
+})();
+</script>
+</body>
+</html>
