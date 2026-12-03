@@ -43,6 +43,7 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's/<application /<application android:usesCleartextTraffic="true" /' $M
           grep -q 'android.permission.CAMERA' $M || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />#' $M
+          grep -q 'BLUETOOTH_CONNECT' $M || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />#' $M
           cat $M
 
       - name: Ajouter l'impression réseau (plugin natif NetPrint)

@@ -345,6 +345,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       <div class="card">
         <label class="fld"><span>Encaisser depuis le téléphone</span><select class="inp" id="c-pay"><option value="0">Non (encaissement à la caisse centrale)</option><option value="1">Oui (vraie vente OOPOS)</option></select></label>
         <label class="fld"><span>Ticket de caisse après encaissement</span><select class="inp" id="c-print"><option value="ask">Proposer l'impression</option><option value="auto">Imprimer automatiquement</option><option value="no">Ne pas imprimer</option></select></label>
+        <label class="fld"><span>Imprimante du ticket client</span><select class="inp" id="c-rcpt"></select><em>Une imprimante de la tablette (Bluetooth / intégrée, réseau ou Android) imprime le ticket <b>tout de suite, même sans connexion</b>. Le ticket OOPOS (PDF) n'est disponible qu'une fois la vente arrivée dans OOPOS. Les imprimantes se déclarent dans la rubrique Imprimantes.</em></label>
+        <div class="row2"><label class="fld"><span>En-tête du ticket</span><textarea class="inp" id="c-rh" rows="3" placeholder="NOM DU RESTAURANT&#10;Adresse&#10;Tél. / MF"></textarea></label>
+        <label class="fld"><span>Pied du ticket</span><textarea class="inp" id="c-rf" rows="3" placeholder="Merci de votre visite !"></textarea></label></div>
         <label class="fld"><span>Modes de règlement (un par ligne : CODE ; Libellé)</span><textarea class="inp" id="c-modes" rows="4" placeholder="300 ; Espèces&#10;100 ; Carte bancaire"></textarea><em>Le CODE doit être celui du mode de règlement dans OOPOS.</em></label>
         <div class="acts"><button class="btn btn-d" type="button" data-act="import-modes">Importer les modes de règlement OOPOS</button></div>
         <div id="modes-msg"></div>
@@ -413,10 +416,10 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     </div>
 
     <!-- ===== 8. IMPRIMANTES ===== -->
-    <div class="pane" id="p-print" data-title="Imprimantes de préparation" data-sub="Bons cuisine / bar sur imprimantes réseau">
+    <div class="pane" id="p-print" data-title="Imprimantes de préparation" data-sub="Bons cuisine / bar et ticket client">
       <div class="card">
         <h3>1. Les imprimantes</h3>
-        <p class="hint" style="margin-top:0">Imprimantes ticket <b>réseau</b> (Ethernet ou Wi-Fi, port 9100, ESC/POS : Epson, Xprinter, Star…). Donnez-leur une adresse IP fixe.</p>
+        <p class="hint" style="margin-top:0">Trois types : <b>réseau</b> (Ethernet / Wi-Fi, port 9100 : Epson, Xprinter, Star… avec IP fixe), <b>Bluetooth ou imprimante intégrée</b> de la tablette (terminaux Sunmi « InnerPrinter », imprimantes portables appairées), ou <b>imprimante Android</b> installée sur la tablette (fenêtre d'impression du système).</p>
         <div id="prt-list"></div>
         <div class="acts"><button class="btn btn-d" type="button" data-act="prt-add">+ Ajouter une imprimante</button></div>
         <div id="prt-msg"></div>
@@ -699,6 +702,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     ['conn-msg', 'client-msg', 'save-msg', 'prt-msg'].forEach(function (i) { $(i).innerHTML = ''; });
     $('c-counter').value = c.counter === false ? '0' : '1';
     $('c-scant').value = c.scanTables === false ? '0' : '1';
+    ui.rcpt = c.rcpt || 'oopos'; $('c-rh').value = c.rh != null ? c.rh : (c.enseigne || ''); $('c-rf').value = c.rf != null ? c.rf : 'Merci de votre visite !';
     $('c-live').value = c.live ? '1' : '0'; $('c-livedb').value = c.liveDb || ''; $('c-livekey').value = c.liveKey || newLiveKey(); $('live-msg').innerHTML = '';
     $('c-wpre').value = c.wpre != null ? c.wpre : '21, 22, 23'; $('c-ppre').value = c.ppre != null ? c.ppre : '24, 25, 26, 27, 28, 29';
     $('c-prt-on').value = c.prtOn === false ? '0' : '1'; $('c-prt-w').value = String(c.prtW || 48); $('c-prt-cp').value = c.prtCp || '850';
@@ -715,9 +719,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       pay: $('c-pay').value === '1', print: $('c-print').value, modes: $('c-modes').value, autoFree: $('c-autofree').value !== '0',
       tables: $('c-tables').value, vendeurs: $('c-vendeurs').value, notes: $('c-notes').value, onotes: $('c-onotes').value, lock: $('c-lock').value !== '0',
       pin: $('c-pin').value.trim(), adminh: (cfg && cfg.adminh) || '', msg: $('c-msg').value === '1', sync: parseInt($('c-sync').value, 10) || 0, src: $('c-src').value, autoAssign: $('c-auto').value !== '0',
-      counter: $('c-counter').value !== '0', scanTables: $('c-scant').value !== '0', live: $('c-live').value === '1', liveDb: $('c-livedb').value.trim().replace(/\/+$/, ''), liveKey: $('c-livekey').value.trim(), wpre: $('c-wpre').value.trim(), ppre: $('c-ppre').value.trim(), prtOn: $('c-prt-on').value !== '0', prtW: parseInt($('c-prt-w').value, 10) || 48, prtCp: $('c-prt-cp').value,
+      counter: $('c-counter').value !== '0', scanTables: $('c-scant').value !== '0', rcpt: $('c-rcpt').value || 'oopos', rh: $('c-rh').value, rf: $('c-rf').value, live: $('c-live').value === '1', liveDb: $('c-livedb').value.trim().replace(/\/+$/, ''), liveKey: $('c-livekey').value.trim(), wpre: $('c-wpre').value.trim(), ppre: $('c-ppre').value.trim(), prtOn: $('c-prt-on').value !== '0', prtW: parseInt($('c-prt-w').value, 10) || 48, prtCp: $('c-prt-cp').value,
       prtCopies: parseInt($('c-prt-x').value, 10) || 1, prtBeep: /b/.test($('c-prt-x').value),
-      printers: ui.prt ? ui.prt.printers.filter(function (x) { return x.ip; }) : ((cfg && cfg.printers) || []), route: ui.prt ? ui.prt.route : ((cfg && cfg.route) || { fam: {}, art: {}, def: '' })
+      printers: ui.prt ? ui.prt.printers.filter(prtReady) : ((cfg && cfg.printers) || []), route: ui.prt ? ui.prt.route : ((cfg && cfg.route) || { fam: {}, art: {}, def: '' })
     };
   }
   /* SHA-256 (le mot de passe n'est jamais stocké en clair) */
@@ -1062,7 +1066,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       case 'arts': return cat.items.length ? ['ok', cat.items.length + ' articles'] : ['wa', 'À synchroniser'];
       case 'notes': return ['', (v('c-notes').split(/\n/).filter(function (x) { return x.trim(); }).length) + ' ligne(s)'];
       case 'live': return $('c-live').value === '1' && $('c-livedb').value.trim() ? ['ok', '✓ Activé'] : ['', 'Désactivé'];
-      case 'print': var np = ui.prt ? ui.prt.printers.filter(function (x) { return x.ip; }).length : 0; return np ? ['ok', np + ' imprimante(s)'] : ['', 'Aucune'];
+      case 'print': var np = ui.prt ? ui.prt.printers.filter(prtReady).length : 0; return np ? ['ok', np + ' imprimante(s)'] : ['', 'Aucune'];
       default: return ['', ''];
     }
   }
@@ -1080,7 +1084,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('set-sub').textContent = home ? 'Touchez une rubrique · réservé au responsable' : el.getAttribute('data-sub');
     $('set-back').style.display = home ? 'none' : ''; $('set-logo').style.display = home ? '' : 'none';
     if (home) renderTiles();
-    if (id === 'print') renderPrinters();
+    if (id === 'print' || id === 'pay') renderPrinters();
     if (id === 'live') liveLinkShow();
     var w = document.querySelector('#s-setup .wrap'); if (w) w.scrollTop = 0;
   }
@@ -1089,20 +1093,34 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   var NetPrint = (function () { var C = window.Capacitor; if (!C) return null; try { if (C.registerPlugin) return C.registerPlugin('NetPrint'); } catch (e) {} return (C.Plugins && C.Plugins.NetPrint) || null; })();
   function nativeApp() { var C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
   function pid() { return 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function prtReady(x) { var ty = x.type || 'net'; return ty === 'sys' || (ty === 'bt' ? !!x.bt : !!x.ip); }
   function prtOpts(sel, val, withNone) {
-    var ps = (ui.prt ? ui.prt.printers : (cfg.printers || [])).filter(function (x) { return x.ip || x.name; });
+    var ps = (ui.prt ? ui.prt.printers : (cfg.printers || [])).filter(function (x) { return prtReady(x) || x.name; });
     return (withNone ? '<option value="">— Ne pas imprimer —</option>' : '') + ps.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === val ? ' selected' : '') + '>' + esc(x.name || x.ip) + '</option>'; }).join('');
   }
   function renderPrinters() {
     if (!ui.prt || !$('prt-list')) return;
     var P = ui.prt;
     $('prt-list').innerHTML = P.printers.length ? P.printers.map(function (x, i) {
-      return '<div class="prtr"><label class="fld"><span>Nom</span><input class="inp" data-pf="name" data-i="' + i + '" value="' + esc(x.name || '') + '" placeholder="Cuisine, Bar, Pizza…"></label>' +
-        '<label class="fld"><span>Adresse IP</span><input class="inp" data-pf="ip" data-i="' + i + '" value="' + esc(x.ip || '') + '" placeholder="192.168.1.50" inputmode="decimal"></label>' +
-        '<label class="fld"><span>Port</span><input class="inp" data-pf="port" data-i="' + i + '" value="' + esc(x.port || 9100) + '" inputmode="numeric"></label>' +
-        '<div class="pa"><button class="btn btn-d" type="button" data-act="prt-test" data-i="' + i + '">🖨 Imprimer un test</button><button class="btn btn-g" type="button" data-act="prt-del" data-i="' + i + '">Supprimer</button></div></div>';
+      var ty = x.type || 'net';
+      var h = '<div class="prtr"><label class="fld"><span>Nom</span><input class="inp" data-pf="name" data-i="' + i + '" value="' + esc(x.name || '') + '" placeholder="Cuisine, Bar, Caisse…"></label>' +
+        '<label class="fld" style="grid-column:span 2"><span>Type</span><select class="inp" data-pt="' + i + '"><option value="net"' + (ty === 'net' ? ' selected' : '') + '>Réseau (Wi-Fi / Ethernet, IP)</option><option value="bt"' + (ty === 'bt' ? ' selected' : '') + '>Bluetooth / imprimante intégrée de la tablette</option><option value="sys"' + (ty === 'sys' ? ' selected' : '') + '>Imprimante Android (installée sur la tablette)</option></select></label>';
+      if (ty === 'net') h += '<label class="fld" style="grid-column:1/3"><span>Adresse IP</span><input class="inp" data-pf="ip" data-i="' + i + '" value="' + esc(x.ip || '') + '" placeholder="192.168.1.50" inputmode="decimal"></label>' +
+        '<label class="fld"><span>Port</span><input class="inp" data-pf="port" data-i="' + i + '" value="' + esc(x.port || 9100) + '" inputmode="numeric"></label>';
+      if (ty === 'bt') h += '<div class="fld" style="grid-column:1/-1;margin:0"><span>Imprimante Bluetooth</span><div class="inl"><input class="inp" readonly value="' + esc(x.bt ? (x.btName || '') + ' · ' + x.bt : 'Aucune choisie') + '"><button class="btn btn-d" type="button" data-act="bt-scan" data-i="' + i + '">Rechercher</button></div><div id="bt-l-' + i + '"></div></div>';
+      if (ty === 'sys') h += '<p class="hint" style="grid-column:1/-1;margin:0">Utilise les imprimantes installées sur la tablette (service d\'impression Android : RawBT, Sunmi, HP, Epson iPrint…). Android affiche la fenêtre d\'impression à chaque ticket : pour une impression directe sans clic, préférez Réseau ou Bluetooth.</p>';
+      return h + '<div class="pa"><button class="btn btn-d" type="button" data-act="prt-test" data-i="' + i + '">🖨 Imprimer un test</button><button class="btn btn-g" type="button" data-act="prt-del" data-i="' + i + '">Supprimer</button></div></div>';
     }).join('') : '<div class="empty" style="padding:14px">Aucune imprimante. Touchez « + Ajouter une imprimante ».</div>';
+    renderRcptSel();
     renderPrtRoute();
+  }
+  function renderRcptSel() {
+    var sel = $('c-rcpt'); if (!sel || !ui.prt) return;
+    var cur = sel.value || ui.rcpt || 'oopos';
+    sel.innerHTML = '<option value="oopos">Ticket OOPOS (PDF, en ligne uniquement)</option>' + ui.prt.printers.filter(prtReady).map(function (x) {
+      var ty = x.type || 'net'; return '<option value="' + esc(x.id) + '">' + esc(x.name || x.ip || x.btName) + ' — ' + (ty === 'bt' ? 'Bluetooth / intégrée' : ty === 'sys' ? 'Android' : 'réseau') + '</option>';
+    }).join('');
+    sel.value = cur; if (sel.value !== cur) sel.value = 'oopos';
   }
   function renderPrtRoute() {
     if (!ui.prt || !$('prt-fams')) return;
@@ -1127,6 +1145,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   });
   document.addEventListener('change', function (e) {
     var el = e.target; if (!ui.prt || !el.getAttribute) return;
+    if (el.getAttribute('data-pt') != null) { var px = ui.prt.printers[+el.getAttribute('data-pt')]; if (px) { px.type = el.value; renderPrinters(); } return; }
     var f = el.getAttribute('data-pfam');
     if (f != null) { ui.prt.route.fam = ui.prt.route.fam || {}; ui.prt.route.fam[f] = el.value; }
     if (el.getAttribute('data-pdef')) { ui.prt.route.def = el.value; renderPrtRoute(); }
@@ -1178,12 +1197,13 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     out.push({ t: eq }); out.push({ t: '*** ' + info.kind + ' ***', b: 1 }); out.push({ t: eq });
     return out;
   }
-  function prepBytes(pr, info, lines) {
+  function prepBytes(pr, info, lines) { return rowsBytes(prepText(pr, info, lines)); }
+  function rowsBytes(rows) {
     var cp = cfg.prtCp || '850', B = [];
     function cmd() { for (var i = 0; i < arguments.length; i++) B.push(arguments[i]); }
     cmd(27, 64); if (cp === '850') cmd(27, 116, 2);
     cmd(27, 97, 0);
-    prepText(pr, info, lines).forEach(function (r) { if (r.b) cmd(27, 69, 1); B.push.apply(B, encTxt(r.t, cp)); B.push(10); if (r.b) cmd(27, 69, 0); });
+    rows.forEach(function (r) { if (r.b) cmd(27, 69, 1); B.push.apply(B, encTxt(r.t, cp)); B.push(10); if (r.b) cmd(27, 69, 0); });
     cmd(27, 100, 4, 29, 86, 66, 0);
     if (cfg.prtBeep) cmd(27, 66, 3, 2);
     var one = B.slice(), copies = Math.max(1, cfg.prtCopies || 1);
@@ -1212,16 +1232,26 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       date: pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) + '/' + now.getFullYear() + '  ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()), kind: kind || 'NOUVELLE COMMANDE', note: note || '' };
     Object.keys(groups).forEach(function (id) {
       var pr = cfg.printers.filter(function (x) { return x.id === id; })[0]; if (!pr || !pr.ip) return;
-      prq.push({ id: pid(), pr: id, name: pr.name || pr.ip, title: tableLabel(label) + (kind ? ' · ' + kind : ''), data: b64(prepBytes(pr, info, groups[id])), at: Date.now(), status: 'pending', tries: 0, n: groups[id].reduce(function (s, l) { return s + l.qty; }, 0) });
+      prq.push({ id: pid(), pr: id, name: pr.name || pr.ip, title: tableLabel(label) + (kind ? ' · ' + kind : ''), rows: prepText(pr, info, groups[id]), at: Date.now(), status: 'pending', tries: 0, n: groups[id].reduce(function (s, l) { return s + l.qty; }, 0) });
       n++;
     });
     if (n) { savePrq(); runPrq(); }
     return n;
   }
   var prqBusy = false, prqTimer = null;
-  function sendRaw(pr, data) {
-    if (!nativeApp() || !NetPrint) return Promise.reject(new Error('impression réseau disponible seulement dans l\'application Android'));
-    return NetPrint.send({ host: pr.ip, port: pr.port || 9100, data: data, timeout: 5000 });
+  function rowsHtml(rows, title) {
+    var mm = (cfg.prtW || 48) === 32 ? 58 : 80;
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title || 'Ticket') + '</title><style>@page{size:' + mm + 'mm auto;margin:2mm}body{margin:0}pre{font:' + (mm === 58 ? 10 : 11.5) + 'px/1.25 monospace;white-space:pre-wrap;margin:0}</style></head><body><pre>' +
+      rows.map(function (r) { return r.b ? '<b>' + esc(r.t) + '</b>' : esc(r.t); }).join('\n') + '</pre></body></html>';
+  }
+  // Envoi d'une impression : lignes de texte (rows) ou octets déjà encodés (data, anciennes versions)
+  function sendRaw(pr, data, rows, title) {
+    if (!nativeApp() || !NetPrint) return Promise.reject(new Error('impression disponible seulement dans l\'application Android'));
+    var ty = pr.type || 'net';
+    if (ty === 'sys') return NetPrint.printHtml({ html: rows ? rowsHtml(rows, title) : '<pre>Ticket</pre>', name: title || 'Ticket' });
+    var b = data || b64(rowsBytes(rows || []));
+    if (ty === 'bt') return NetPrint.btSend({ address: pr.bt, data: b });
+    return NetPrint.send({ host: pr.ip, port: pr.port || 9100, data: b, timeout: 5000 });
   }
   function runPrq() {
     if (prqBusy) return; clearTimeout(prqTimer);
@@ -1231,7 +1261,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     if (!pr) { job.status = 'error'; job.err = 'imprimante supprimée'; job.tries = 99; savePrq(); return runPrq(); }
     if (isDemo() && !nativeApp()) { job.status = 'done'; savePrq(); toast('🖨 Bon « ' + job.name + ' » (démonstration : non imprimé)', 'in'); return runPrq(); }
     prqBusy = true; job.tries++; job.last = Date.now();
-    sendRaw(pr, job.data).then(function () { job.status = 'done'; job.err = ''; }, function (e) {
+    sendRaw(pr, job.data, job.rows, job.title).then(function () { job.status = 'done'; job.err = ''; }, function (e) {
       var first = job.status !== 'error'; job.status = 'error'; job.err = String(e && e.message || e);
       if (first) toast('🖨 ' + job.name + ' injoignable : bon de ' + job.title + ' non imprimé (nouvel essai automatique)', 'er', 6000);
     }).then(function () { prqBusy = false; prq = prq.filter(function (j) { return j.status !== 'done' || Date.now() - j.at < 3600000; }); savePrq(); runPrq(); if ($('m-prq').classList.contains('on')) renderPrq(); });
@@ -1545,7 +1575,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function tableState(label) {
     var t = tables[label]; if (!t) return 'free';
     var ob = obFor(label);
-    if (ob.some(function (o) { return o.kind !== 'vente' && (o.status === 'error' || o.status === 'check'); })) return 'err';
+    if (ob.some(function (o) { return o.kind !== 'vente' && o.status === 'error'; })) return 'err';
     if (ob.some(function (o) { return o.kind !== 'vente' && (o.status === 'pending' || o.status === 'uncertain'); })) return 'wait';
     if (t.draft.length) return 'draft';
     if (t.sent.some(function (s) { return !s.paid; })) return 'sent';
@@ -1783,11 +1813,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     renderDemo();
     var pend = outbox.filter(function (o) { return o.status === 'pending' || o.status === 'uncertain'; }).length;
     var errs = outbox.filter(function (o) { return o.status === 'error' || o.status === 'check'; }).length;
-    var off = navigator.onLine === false;
+    var off = navigator.onLine === false || (typeof net !== 'undefined' && net.ok === false);
     ['net1', 'net2', 'net3'].forEach(function (id) {
       var el = $(id); if (!el) return;
       el.className = 'net' + (off ? ' off' : pend ? ' wait' : '');
-      el.lastChild.textContent = isDemo() ? 'Démo' : off ? 'Hors ligne' + (pend ? ' · ' + pend : '') : pend ? pend + ' en attente' : errs ? errs + ' erreur(s)' : 'En ligne';
+      el.lastChild.textContent = isDemo() ? 'Démo' : off ? 'Hors ligne' + (pend ? ' · ' + pend + ' sur la tablette' : '') : pend ? pend + ' en cours d\'envoi' : errs ? errs + ' erreur(s)' : 'En ligne';
     });
   }
   function rerender() { if ($('s-plan').classList.contains('on')) renderPlan(); if ($('s-order').classList.contains('on')) { renderProducts(); renderCart(); } renderNet(); }
@@ -2062,7 +2092,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       Observation: 'ID:' + tableLabel(label) + ' · vente tablette #' + code, Lignes: lignes, Reglements: regs };
     if (label === CPT) ticket.Lignes[0] = L('$-', '', '', 'VENTE COMPTOIR - ' + (vendeur ? vendeur.name : ''), 0, 0, 0);
     var item = { kind: 'vente', code: code, label: label, ticket: ticket, status: 'pending', createdAt: Date.now(), date: today(), tries: 0, total: st.total,
-      rendu: st.rest < 0 ? r3(-st.rest) : 0, modes: ui.pay.lines.map(function (l) { return l.label + ' ' + money(Number(l.amount) || 0); }).join(' + '),
+      rendu: st.rest < 0 ? r3(-st.rest) : 0, covers: label === CPT ? 0 : t.covers, vendeur: vendeur ? vendeur.name : '', modes: ui.pay.lines.map(function (l) { return l.label + ' ' + money(Number(l.amount) || 0); }).join(' + '),
       saved: { table: JSON.parse(JSON.stringify(t)) } };
     outbox.push(item);
     if (label === CPT) printPrep(CPT, ls.slice(), t.note);
@@ -2070,12 +2100,31 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     saveAll();
     ui.waitSale = code;
     closeLayers(); show('s-plan'); renderPlan();
-    showDone('Encaissement ' + tableLabel(label), '<p style="font-size:16px">Envoi de la vente à OOPOS…</p>' + (item.rendu ? '<div class="msg in">Rendu monnaie : <b>' + money(item.rendu) + '</b></div>' : ''), '');
-    processOutbox();
+    // la vente est validée tout de suite : elle est conservée sur la tablette et part à OOPOS dès que possible
+    var lp = rcptPrinter();
+    showDone('Vente enregistrée ✓', '<p style="font-size:16px"><b>' + esc(tableLabel(label)) + '</b> · ' + money(item.total) + '</p><p>' + esc(item.modes) + '</p>' +
+      (item.rendu ? '<div class="msg in">Rendu monnaie : <b>' + money(item.rendu) + '</b></div>' : '') + '<div id="sale-st" class="msg in">⏳ Envoi à OOPOS…</div>',
+      (lp && cfg.print !== 'no' ? '<button class="btn btn-d" data-act="rcpt" data-k="' + code + '">🖨 Imprimer le ticket</button>' : '') + '<button class="btn btn-p" data-act="close">Terminer</button>');
+    var pq = processOutbox().then(function () { saleStatus(item); });
+    if (lp && cfg.print === 'auto') {   // on attend au plus 4 s la réponse d'OOPOS pour imprimer le n° de pièce ; hors connexion, impression immédiate
+      var printed = false, go = function () { if (!printed) { printed = true; printReceipt(item, true); } };
+      pq.then(go); setTimeout(go, isDemo() ? 1200 : (net.ok === false ? 0 : 4000));
+    }
+  }
+  function saleStatus(o) {
+    var el = $('sale-st'); if (!el || ui.waitSale !== o.code) return;
+    if (o.status === 'sent') { el.className = 'msg ok'; el.innerHTML = '✓ Enregistrée dans OOPOS' + (o.entete && o.entete !== '?' ? ' · pièce n° <b>' + esc(o.entete) + '</b>' : '') + (o.demo ? ' (démonstration)' : ''); }
+    else if (o.status === 'pending' || o.status === 'uncertain') { el.className = 'msg in'; el.innerHTML = '📴 Pas de connexion avec la caisse centrale : la vente est <b>gardée sur la tablette</b> et sera envoyée <b>automatiquement</b> dès le retour de la connexion.'; }
   }
   function showDone(title, body, foot) { $('done-t').textContent = title; $('done-b').innerHTML = body; $('done-f').innerHTML = foot || '<button class="btn btn-g" data-act="close">Fermer</button>'; openLayer('m-done'); }
   function saleDone(o) {
     if (ui.waitSale !== o.code) return;
+    if (o.status === 'sent' && $('sale-st') && $('m-done').classList.contains('on')) {   // la fenêtre « Vente enregistrée » est encore ouverte : on la met à jour
+      saleStatus(o); ui.waitSale = null;
+      if (!rcptPrinter() && o.entete && o.entete !== '?' && !o.demo && cfg.print !== 'no') { $('done-f').innerHTML = '<button class="btn btn-d" data-act="print" data-e="' + esc(o.entete) + '">🖨 Imprimer le ticket</button><button class="btn btn-p" data-act="close">Terminer</button>'; if (cfg.print === 'auto') printTicket(o.entete); }
+      return;
+    }
+    if (o.status === 'sent') { ui.waitSale = null; return; }
     ui.waitSale = null;
     if (o.status === 'sent') {
       var canPrint = !o.demo && o.entete && o.entete !== '?' && cfg.print !== 'no';
@@ -2091,11 +2140,51 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function renderHist() {
     var v = outbox.filter(function (o) { return o.kind === 'vente'; }).slice().reverse();
     $('hist-l').innerHTML = v.length ? v.map(function (o) {
-      var st = o.status === 'sent' ? '✓ Pièce n° ' + esc(o.entete) : o.status === 'error' ? '✕ ' + esc(o.error || 'Erreur') : '⏳ En attente d\'envoi';
+      var st = o.status === 'sent' ? '✓ Pièce n° ' + esc(o.entete) : o.status === 'error' ? '✕ ' + esc(o.error || 'Erreur') : '📴 Gardée sur la tablette · envoi automatique au retour de la connexion';
       return '<div class="hrow"><div class="i"><b>' + esc(tableLabel(o.label)) + ' · ' + money(o.total) + '</b><small>' + new Date(o.createdAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(o.modes || '') + '</small><small style="display:block;color:' + (o.status === 'error' ? 'var(--er)' : 'var(--mu)') + '">' + st + '</small></div>' +
-        (o.status === 'sent' && !o.demo && o.entete && o.entete !== '?' ? '<button class="btn btn-d" data-act="print" data-e="' + esc(o.entete) + '">🖨 Ticket</button>' : '') +
+        (rcptPrinter() ? '<button class="btn btn-d" data-act="rcpt" data-k="' + o.code + '">🖨 Ticket</button>' : o.status === 'sent' && !o.demo && o.entete && o.entete !== '?' ? '<button class="btn btn-d" data-act="print" data-e="' + esc(o.entete) + '">🖨 Ticket</button>' : '') +
         (o.status === 'error' ? '<button class="btn btn-d" data-act="retry-sale" data-k="' + o.code + '">Réessayer</button><button class="btn btn-g" data-act="sale-restore" data-k="' + o.code + '">Reprendre</button>' : '') + '</div>';
     }).join('') : '<div class="empty">Aucune vente encaissée sur cette tablette.</div>';
+  }
+
+
+  /* ----- Ticket client imprimé par la tablette (fonctionne hors connexion) ----- */
+  function rcptPrinter() { var id = cfg && cfg.rcpt; if (!id || id === 'oopos') return null; return (cfg.printers || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function receiptRows(o) {
+    var W = cfg.prtW || 48, eq = new Array(W + 1).join('='), da = new Array(W + 1).join('-'), out = [];
+    function center(t) { t = String(t); var p = Math.max(0, Math.floor((W - t.length) / 2)); return new Array(p + 1).join(' ') + t; }
+    function lr(a, b) { a = String(a); b = String(b); var sp = W - a.length - b.length; return sp >= 1 ? a + new Array(sp + 1).join(' ') + b : a + ' ' + b; }
+    function m(v) { return (Number(v) || 0).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }); }
+    var d = new Date(o.createdAt), tk = o.ticket || {};
+    String(cfg.rh || cfg.enseigne || '').split(/\n/).filter(function (x) { return x.trim(); }).forEach(function (x, i) { out.push({ t: center(x.trim()), b: i === 0 }); });
+    out.push({ t: eq });
+    out.push({ t: lr(tableLabel(o.label), (o.covers ? o.covers + ' couv.' : '')) });
+    out.push({ t: lr('Serveur : ' + (o.vendeur || ''), pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes())) });
+    out.push({ t: 'Ticket : #' + o.code + (o.entete && o.entete !== '?' ? '   Pièce OOPOS n° ' + o.entete : '') });
+    out.push({ t: da });
+    (tk.Lignes || []).forEach(function (l) {
+      if (String(l.Produit).charAt(0) === '$') return;
+      var pu = r3(l.Prix_Vente * (1 - (l.Remise_Vente || 0) / 100)), tot = r3(pu * l.Quantite), w = Math.round(l.Quantite) !== l.Quantite;
+      var q = w ? fmtKg(l.Quantite) + ' kg' : l.Quantite + ' x', name = String(l.Designation || l.Produit);
+      var left = q + ' ' + name, right = m(tot);
+      if (left.length + right.length + 1 > W) { wrapTxt(left, W).forEach(function (x) { out.push({ t: x }); }); out.push({ t: lr('', right) }); }
+      else out.push({ t: lr(left, right) });
+      if (l.Quantite !== 1 || l.Remise_Vente) out.push({ t: '    ' + m(pu) + (w ? ' /kg' : ' /u') + (l.Remise_Vente ? '  (remise ' + l.Remise_Vente + ' %)' : '') });
+    });
+    out.push({ t: da });
+    out.push({ t: lr('TOTAL TTC', m(o.total) + ' DT'), b: 1 });
+    (tk.Reglements || []).forEach(function (r) { var md = parseModes(cfg.modes).filter(function (x) { return String(x.code) === String(r.ModeReg); })[0]; out.push({ t: lr(md ? md.label : r.ModeReg, m(r.Montant)) }); });
+    if (o.rendu) out.push({ t: lr('Rendu monnaie', m(o.rendu)), b: 1 });
+    out.push({ t: eq });
+    String(cfg.rf || '').split(/\n/).filter(function (x) { return x.trim(); }).forEach(function (x) { out.push({ t: center(x.trim()) }); });
+    if (o.status !== 'sent') out.push({ t: center('(vente en cours de synchronisation)') });
+    return out;
+  }
+  function printReceipt(o, silent) {
+    var pr = rcptPrinter();
+    if (!pr) { if (o.entete && o.entete !== '?') printTicket(o.entete); else if (!silent) toast('Ticket OOPOS disponible dès que la vente est arrivée dans OOPOS', 'in', 4000); return; }
+    prq.push({ id: pid(), pr: pr.id, name: pr.name || 'Caisse', title: 'Ticket ' + tableLabel(o.label) + ' #' + o.code, rows: receiptRows(o), at: Date.now(), status: 'pending', tries: 0, n: 1, rcpt: 1 });
+    savePrq(); runPrq();
   }
 
   /* ----- Impression du ticket OOPOS (ticket-pdf.do → PDF → partage / impression Android) ----- */
@@ -2263,10 +2352,47 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
      uncertain : envoi sans réponse (coupure) → on vérifie dans OOPOS (export-tickets.do) avant tout renvoi
      sent      : reçu par OOPOS (n° d'entête)
      error     : refusé par OOPOS (message affiché, correction manuelle) */
-  var busy = false;
+  var busy = false, net = { ok: null, at: 0 };
+  // La caisse centrale répond-elle ? (petit appel sans effet ; on n'envoie rien tant qu'elle ne répond pas)
+  function reach() {
+    if (isDemo()) return Promise.resolve(true);
+    if (navigator.onLine === false) { net.ok = false; return Promise.resolve(false); }
+    if (net.ok && Date.now() - net.at < 8000) return Promise.resolve(true);
+    return call(cfg, 'GET', 'export-tickets.do', 'Date=2000-01-01', null, null, 8000).then(function (r) { net.ok = !!r.ok; net.at = Date.now(); return net.ok; });
+  }
+  // Où OOPOS range les paniers en attente (recherche automatique, une fois)
+  var cartSrc = LS.get('so_cartsrc', null);
+  function findCartSrc() {
+    if (cartSrc && cartSrc.server === cfg.server && cartSrc.enseigne === cfg.enseigne && (cartSrc.t || Date.now() - cartSrc.at < 6 * 3600000)) return Promise.resolve(cartSrc.t ? cartSrc : null);
+    return qry(cfg, "SELECT TABLE_NAME AS t, COLUMN_NAME AS c, DATA_TYPE AS d FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()").then(function (rows) {
+      var cand = rows.filter(function (r) { return /panier|attente|cart|suspend|hold|basket|encours|en_cours|pending/i.test(r.t || '') && /char|text|json|blob/i.test(r.d || ''); });
+      return cand.reduce(function (p, r) {
+        return p.then(function (found) {
+          if (found) return found;
+          return qry(cfg, 'SELECT COUNT(*) AS nb FROM `' + r.t + '` WHERE `' + r.c + "` LIKE '%ID:TABLE%'").then(function (d) { return n(d[0] && d[0].nb) > 0 ? { t: r.t, c: r.c } : null; }, function () { return null; });
+        });
+      }, Promise.resolve(null));
+    }).then(function (src) {
+      cartSrc = { server: cfg.server, enseigne: cfg.enseigne, at: Date.now(), t: src ? src.t : '', c: src ? src.c : '' }; LS.set('so_cartsrc', cartSrc);
+      return src;
+    }, function () { return null; });
+  }
+  function n(v) { return Number(v) || 0; }
+  // Panier (addition) : est-il arrivé dans OOPOS ? (déjà encaissé → pièce ; sinon dans la table des paniers en attente)
+  function cartVerify(o) {
+    var like = sqlStr('%#' + o.code + '%');
+    return qry(cfg, "SELECT COUNT(*) AS nb FROM entetes WHERE Date >= CURDATE() - INTERVAL 2 DAY AND Observation LIKE " + like).then(function (d) { return n(d[0] && d[0].nb) > 0 ? 'found' : null; }, function () { return null; })
+      .then(function (r) {
+        if (r) return r;
+        return findCartSrc().then(function (src) {
+          if (!src) return 'nocart';
+          return qry(cfg, 'SELECT COUNT(*) AS nb FROM `' + src.t + '` WHERE `' + src.c + '` LIKE ' + like).then(function (d) { return n(d[0] && d[0].nb) > 0 ? 'found' : 'notfound'; }, function () { return 'unknown'; });
+        });
+      });
+  }
   function verify(o) {
     if (isDemo()) return Promise.resolve('notfound');
-    if (!pieceMode() && o.kind !== 'vente') return Promise.resolve('manual');   // les paniers en attente ne sont pas consultables par l'API
+    if (!pieceMode() && o.kind !== 'vente') return cartVerify(o);
     var dates = [o.date]; if (today() !== o.date) dates.push(today());
     var found = false, unknown = false;
     return dates.reduce(function (p, d) {
@@ -2294,7 +2420,16 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function processOutbox() {
     if (busy) return Promise.resolve();
     busy = true;
+    outbox.forEach(function (o) { if (o.status === 'check') o.status = 'uncertain'; });   // anciennes versions : plus de confirmation manuelle
     var queue = outbox.filter(function (o) { return o.status === 'pending' || o.status === 'uncertain'; });
+    if (!queue.length) { busy = false; renderNet(); return Promise.resolve(); }
+    return reach().then(function (ok) {
+      renderNet();
+      if (!ok) { busy = false; return; }   // caisse injoignable : tout reste sur la tablette, nouvel essai automatique
+      return runQueue(queue);
+    });
+  }
+  function runQueue(queue) {
     return queue.reduce(function (p, o) {
       return p.then(function (stop) {
         if (stop) return true;
@@ -2302,16 +2437,20 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
           ? verify(o).then(function (v) {
               if (v === 'found') { o.status = 'sent'; o.verifyError = ''; if (o.kind === 'vente') { o.entete = o.entete || '?'; saleDone(o); } return 'done'; }
               if (v === 'unknown') return 'stop';
-              if (v === 'manual') { o.status = 'check'; return 'done'; }
+              if (v === 'nocart') {   // la base ne permet pas de voir les paniers : on renvoie après un délai de sécurité, en prévenant la caisse
+                if (Date.now() - (o.lastTry || 0) < 90000) return 'skip';
+                o.dupRisk = true; o.status = 'pending'; return 'send';
+              }
               o.status = 'pending'; return 'send';
             })
           : Promise.resolve('send');
         return step.then(function (what) {
           if (what === 'stop') return true;
+          if (what === 'skip') return false;
           if (what === 'done') { saveAll(); rerender(); return false; }
-          o.tries++;
+          o.tries++; o.lastTry = Date.now();
           return postTicket(o).then(function (r) {
-            if (!r.ok) { o.status = 'uncertain'; saveAll(); rerender(); return true; }   // pas de réponse : on vérifiera
+            if (!r.ok) { o.status = 'uncertain'; net.ok = false; saveAll(); rerender(); if (o.kind === 'vente') saleStatus(o); return true; }   // coupure pendant l'envoi : on vérifiera avant tout renvoi
             var j = r.json, d = j && j.data && j.data[0];
             if (o.kind === 'vente') {
               if (j && j.result === 'ok' && d && d.Entete) { o.status = 'sent'; o.entete = d.Entete; o.error = ''; o.demo = isDemo(); }
@@ -2325,7 +2464,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
             }
             if (!pieceMode() && d && /total des paiements/i.test(d.Erreur || '')) {
               o.status = 'sent'; o.entete = 'panier'; o.error = ''; o.demo = false;
-              toast(tableLabel(o.label) + ' déposée dans les paniers de la caisse ' + o.ticket.Caisse + ' ✓', '', 4000);
+              toast(tableLabel(o.label) + ' déposée dans les paniers de la caisse ' + o.ticket.Caisse + ' ✓' + (o.tries > 1 ? ' (envoi automatique après coupure)' : ''), '', 4000);
+              if (o.dupRisk) {
+                var fm = 'magasin-expediteur=' + enc(cfg.magasin) + '&magasin-destinataire=' + enc(cfg.magasin) + '&utilisateur-expediteur=' + enc('PRISE DE COMMANDE') + '&message=' + enc('Coupure réseau pendant l\'envoi de ' + tableLabel(o.label) + ' : si deux paniers « ' + tableLabel(o.label) + ' #' + o.code + ' » existent, supprimez-en un.');
+                call(cfg, 'POST', 'envoyer-message.do', '', fm, 'application/x-www-form-urlencoded;charset=UTF-8');
+              }
             } else if (j && j.result === 'ok' && d && d.Entete && !pieceMode() && !isDemo()) {
               o.status = 'error'; o.entete = d.Entete;
               o.error = 'OOPOS a validé une vente (pièce n° ' + d.Entete + ') au lieu de la laisser en panier : vérifiez dans la caisse.';
@@ -2352,8 +2495,14 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       saveAll(); busy = false; renderNet();
     }, function () { busy = false; });
   }
-  setInterval(function () { processOutbox(); if ($('s-plan').classList.contains('on')) renderPlan(); }, 15000);
-  window.addEventListener('online', function () { renderNet(); processOutbox(); });
+  // essais automatiques toutes les 10 s (rien n'est appelé s'il n'y a rien à envoyer)
+  (function loop() {
+    var waiting = outbox.some(function (o) { return o.status === 'pending' || o.status === 'uncertain'; });
+    if (waiting) processOutbox();
+    if ($('s-plan').classList.contains('on')) renderPlan();
+    setTimeout(loop, 10000);
+  })();
+  window.addEventListener('online', function () { net.ok = null; renderNet(); processOutbox(); });
   window.addEventListener('offline', renderNet);
 
   /* =================== ÉVÉNEMENTS =================== */
@@ -2377,6 +2526,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         });
         break;
       case 'print': printTicket(b.getAttribute('data-e')); break;
+      case 'rcpt': var ro = outbox.filter(function (x) { return x.code === b.getAttribute('data-k'); })[0]; if (ro) { printReceipt(ro); toast('🖨 Ticket envoyé à l\'imprimante', 'in', 2000); } break;
       case 'print-n': var pn = $('hist-n').value.trim(); if (pn) printTicket(pn); else toast('Saisissez un n° de pièce (ex. 43)', 'er'); break;
       case 'hist': renderHist(); openLayer('m-hist'); break;
       case 'retry-sale': var rs = outbox.filter(function (x) { return x.code === b.getAttribute('data-k'); })[0]; if (rs) { rs.status = 'pending'; rs.error = ''; ui.waitSale = rs.code; saveAll(); showDone('Encaissement ' + tableLabel(rs.label), '<p>Nouvel envoi…</p>', ''); processOutbox(); } break;
@@ -2603,14 +2753,33 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         if (dp) { ui.prt.printers.splice(di, 1); Object.keys(ui.prt.route.fam || {}).forEach(function (f) { if (ui.prt.route.fam[f] === dp.id) ui.prt.route.fam[f] = ''; }); Object.keys(ui.prt.route.art || {}).forEach(function (a) { if (ui.prt.route.art[a] === dp.id) delete ui.prt.route.art[a]; }); if (ui.prt.route.def === dp.id) ui.prt.route.def = ''; }
         renderPrinters(); break;
       case 'prt-test':
-        var tp = ui.prt.printers[+b.getAttribute('data-i')];
-        if (!tp || !/^\d{1,3}(\.\d{1,3}){3}$/.test(tp.ip || '')) { setMsg('prt-msg', 'er', 'Saisissez une adresse IP valide (ex. 192.168.1.50).'); break; }
+        var tp = ui.prt.printers[+b.getAttribute('data-i')], tty = tp && (tp.type || 'net');
+        if (!tp) break;
+        if (tty === 'net' && !/^\d{1,3}(\.\d{1,3}){3}$/.test(tp.ip || '')) { setMsg('prt-msg', 'er', 'Saisissez une adresse IP valide (ex. 192.168.1.50).'); break; }
+        if (tty === 'bt' && !tp.bt) { setMsg('prt-msg', 'er', 'Choisissez d\'abord l\'imprimante Bluetooth (bouton « Rechercher »).'); break; }
         var sv = cfg; cfg = Object.assign({}, cfg || {}, readSetup());
-        var tb = b64(prepBytes(tp, { type: 'TEST D\'IMPRESSION', server: vendeur ? vendeur.name : 'Technicien', ticket: '00000', date: new Date().toLocaleString('fr-FR'), kind: 'TEST OK', note: '' }, [{ qty: 1, name: 'Article de test éèàç', note: 'Commentaire 1, Commentaire 2' }]));
+        var trows = prepText(tp, { type: 'TEST D\'IMPRESSION', server: vendeur ? vendeur.name : 'Technicien', ticket: '00000', date: new Date().toLocaleString('fr-FR'), kind: 'TEST OK', note: '' }, [{ qty: 1, name: 'Article de test éèàç', note: 'Commentaire 1, Commentaire 2' }]);
+        var tb = tty === 'sys' ? null : b64(rowsBytes(trows));
         cfg = sv;
-        setMsg('prt-msg', 'in', 'Envoi du test à ' + esc(tp.name || tp.ip) + ' (' + esc(tp.ip) + ':' + (tp.port || 9100) + ')…');
-        sendRaw(tp, tb).then(function () { setMsg('prt-msg', 'ok', '✓ Test envoyé à ' + esc(tp.name || tp.ip) + '. Vérifiez le ticket sur l\'imprimante.'); },
-          function (er) { setMsg('prt-msg', 'er', 'Imprimante injoignable : ' + esc(er.message || er) + '<br>Vérifiez l\'adresse IP, que l\'imprimante est allumée et sur le même réseau Wi-Fi que le téléphone.'); });
+        var tgt = tty === 'net' ? tp.ip + ':' + (tp.port || 9100) : tty === 'bt' ? (tp.btName || tp.bt) : 'imprimante Android';
+        setMsg('prt-msg', 'in', 'Envoi du test à ' + esc(tp.name || tgt) + ' (' + esc(tgt) + ')…');
+        sendRaw(tp, tb, trows, 'Test SmartOrder').then(function () { setMsg('prt-msg', 'ok', '✓ Test envoyé à ' + esc(tp.name || tgt) + '. Vérifiez le ticket sur l\'imprimante.'); },
+          function (er) { setMsg('prt-msg', 'er', 'Impression impossible : ' + esc(er.message || er) + '<br>' + (tty === 'net' ? 'Vérifiez l\'adresse IP, que l\'imprimante est allumée et sur le même réseau Wi-Fi que la tablette.' : tty === 'bt' ? 'Vérifiez que l\'imprimante est allumée, appairée à la tablette (réglages Bluetooth Android) et à proximité.' : 'Vérifiez qu\'un service d\'impression est installé sur la tablette.')); });
+        break;
+      case 'bt-scan':
+        var bi = +b.getAttribute('data-i'), bl = $('bt-l-' + bi);
+        if (!nativeApp() || !NetPrint) { bl.innerHTML = '<div class="msg in" style="margin-top:8px">Disponible dans l\'application Android.</div>'; break; }
+        bl.innerHTML = '<div class="msg in" style="margin-top:8px">Recherche des imprimantes appairées…</div>';
+        NetPrint.btList().then(function (r) {
+          var ds = (r && r.devices) || [];
+          bl.innerHTML = ds.length ? '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">' + ds.map(function (d) {
+            return '<button class="btn btn-g" type="button" style="text-align:left;height:auto;padding:10px 12px" data-act="bt-pick" data-i="' + bi + '" data-a="' + esc(d.address) + '" data-n="' + esc(d.name) + '"><b>' + esc(d.name) + '</b><br><small style="color:var(--mu)">' + esc(d.address) + (/inner|sunmi|printer|pos|rpp|mtp|xp-|pt-/i.test(d.name) ? ' · imprimante probable' : '') + '</small></button>';
+          }).join('') + '</div>' : '<div class="msg er" style="margin-top:8px">Aucun appareil Bluetooth appairé. Appairez d\'abord l\'imprimante dans les réglages Bluetooth d\'Android (code souvent 0000 ou 1234).</div>';
+        }, function (e) { bl.innerHTML = '<div class="msg er" style="margin-top:8px">' + esc(e.message || e) + '</div>'; });
+        break;
+      case 'bt-pick':
+        var bp = ui.prt.printers[+b.getAttribute('data-i')];
+        if (bp) { bp.bt = b.getAttribute('data-a'); bp.btName = b.getAttribute('data-n'); if (!bp.name) bp.name = /inner/i.test(bp.btName) ? 'Caisse' : bp.btName; renderPrinters(); }
         break;
       case 'prt-art-add':
         var aq = norm($('prt-art-q').value.trim()), ai = cat.items.filter(function (x) { return norm(x.name) === aq || norm(x.code) === aq; })[0];
