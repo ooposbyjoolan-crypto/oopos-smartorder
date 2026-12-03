@@ -74,6 +74,14 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 .vpick{border:1.5px solid var(--ln);border-radius:14px;padding:12px;margin:8px 0 14px;background:var(--sf)}.vpick label.vr{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--ln);font-weight:700}.vpick label.vr:last-of-type{border-bottom:0}.vpick input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}.vpick label.vr small{color:var(--mu);font-weight:600;margin-left:auto;text-align:right}.vpick .acts{margin-top:10px}
 .adminbox{border:1.5px solid #1d2433;border-radius:14px;padding:14px;margin:6px 0 14px;background:#f6f7fa}.adminbox>b{font-size:15px}.adminbox p{margin:4px 0 8px;font-weight:700;font-size:13.5px}.adminbox p.on{color:var(--ok)}.adminbox p.off{color:var(--wa)}.adminbox em{display:block;font-style:normal;color:var(--mu);font-size:12.5px;margin-top:4px}.adminbox .ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600;font-size:14px}
 #m-adm input{width:100%;height:52px;font-size:18px;text-align:center;letter-spacing:2px}
+.split{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-weight:700;font-size:14px}.split button{height:36px;min-width:42px;padding:0 10px;border-radius:10px;background:var(--bg);font-weight:800}.split button.on{background:var(--ac);color:#fff}.split .pp{flex-basis:100%;color:var(--ac)}
+.sl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}.sl .d{flex:1;min-width:0}.sl .d small{display:block;color:var(--mu);font-weight:600}.sl .st{display:flex;align-items:center;gap:6px}.sl .st button{width:38px;height:38px;border-radius:10px;background:var(--bg);font-size:18px;font-weight:800}.sl .st b{min-width:44px;text-align:center;font-size:16px}.sl.lock{opacity:.5}
+.dst{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}.dst button{border:2px solid var(--ln);border-radius:12px;padding:10px 6px;background:var(--sf);font-weight:800;text-align:center}.dst button small{display:block;font-weight:600;font-size:11px;color:var(--mu)}.dst button.busy{background:#f5f9ff;border-color:#9cc0f3}.dst button.on{border-color:var(--ac);background:var(--ac);color:#fff}.dst button.on small{color:#e8f0fd}
+.seltabs{display:flex;gap:6px;margin-bottom:10px}.seltabs button{flex:1;height:42px;border-radius:10px;background:var(--bg);font-weight:800}.seltabs button.on{background:var(--ink);color:#fff}
+.cr{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--ln);border-radius:12px;margin-bottom:6px;width:100%;text-align:left;background:var(--sf)}.cr b{display:block}.cr small{color:var(--mu);font-weight:600}.cr.on{border-color:var(--ac);background:var(--ac-soft)}
+.clichip{display:flex;align-items:center;gap:8px;background:var(--ac-soft);color:var(--ac);border-radius:10px;padding:8px 10px;font-weight:800;margin-bottom:8px}.clichip span{flex:1}
+@media(max-width:560px){#s-order .hd .lbl{display:none}#s-order .hd #net3 span{display:none}}
+#b-cli.on{background:var(--ac)}
 .msg.ok{background:var(--ok-soft);color:var(--ok)}.msg.er{background:var(--er-soft);color:var(--er)}.msg.in{background:var(--bl-soft);color:var(--bl)}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 /* connexion vendeur */
@@ -504,11 +512,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 <!-- ============ PRISE DE COMMANDE ============ -->
 <section class="scr" id="s-order">
   <div class="demo demo-band" hidden>MODE DÉMONSTRATION — SmartOrder n'envoie rien à OOPOS (⚙ → Serveur)</div>
-  <div class="hd"><button class="hbtn" data-act="back-plan">← Plan</button><div class="tt"><b id="o-title">Table</b><small id="o-sub"></small></div><span class="net" id="net3"><i></i><span>En ligne</span></span></div>
+  <div class="hd"><button class="hbtn" data-act="back-plan">← Plan</button><div class="tt"><b id="o-title">Table</b><small id="o-sub"></small></div><button class="hbtn" data-act="cli-open" id="b-cli" title="Compte client">👤<span class="lbl"> Client</span></button><button class="hbtn" data-act="tr-open" id="b-tr" title="Transférer vers une autre table">⇄<span class="lbl"> Transférer</span></button><span class="net" id="net3"><i></i><span>En ligne</span></span></div>
   <div class="main">
     <div class="catl">
       <div class="tool">
-        <div class="scanbar" id="scanbar"><input class="inp" id="scan" placeholder="Scanner ou saisir un code-barres" autocomplete="off" inputmode="text" enterkeyhint="go"><button class="btn btn-d" data-act="scan-ok" title="Valider">↵</button><button class="btn btn-d" data-act="cam-open" title="Scanner avec l'appareil photo">📷</button></div>
+        <div class="scanbar" id="scanbar"><input class="inp" id="scan" placeholder="Scanner ou saisir un code-barres" autocomplete="off" inputmode="text" enterkeyhint="go"><button class="btn btn-d" data-act="scan-ok" title="Valider">↵</button></div>
         <label class="search"><span>🔍</span><input type="search" id="q" placeholder="Rechercher un article…" autocomplete="off"></label>
         <div class="rays" id="rays"></div>
         <div class="fams" id="fams"></div>
@@ -523,7 +531,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         <textarea class="inp" id="onote" rows="1" style="min-height:44px" placeholder="Note pour la cuisine (allergies, ordre de service…)"></textarea>
         <div class="tot small" id="tot-sent"></div>
         <div class="tot"><span>À envoyer</span><strong id="tot">0,000 DT</strong></div>
-        <button class="btn btn-d" data-act="bill" id="b-bill" style="width:100%;margin-bottom:8px">🧾 Addition → caisse</button><button class="btn btn-d" data-act="pay-open" id="b-pay" style="width:100%">💳 Encaisser la table</button>
+        <button class="btn btn-d" data-act="bill" id="b-bill" style="width:100%;margin-bottom:8px">🧾 Addition → caisse</button><button class="btn btn-d" data-act="pay-open" id="b-pay" style="width:100%">💳 Encaisser la table</button><button class="btn btn-g" data-act="pay-part" id="b-paypart" style="width:100%;margin-top:8px">✂️ Encaisser une partie (par articles)</button>
         <div class="fa"><button class="btn btn-g" data-act="free" id="b-free">Libérer</button><button class="btn btn-p" data-act="send" id="b-send">Envoyer à la caisse</button></div>
       </div>
     </aside>
@@ -537,11 +545,21 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 <div class="md" id="m-pin" style="width:380px"><div class="mh"><h3 id="m-pin-t">Code responsable</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="pin" id="pin-dots"></div><div class="keys" id="pin-keys"></div></div></div>
 <div class="md" id="m-adm" style="width:400px"><div class="mh"><h3>🔒 Paramétrage protégé</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><p style="margin:0 0 10px;font-weight:600">Saisissez le mot de passe administrateur.</p><input class="inp" id="adm-in" type="password" autocomplete="current-password"><div id="adm-msg" style="margin-top:10px"></div><p style="margin:12px 0 0;color:var(--mu);font-size:12.5px">Mot de passe oublié : désinstallez puis réinstallez l'application (le paramétrage de cette tablette sera effacé).</p></div><div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-p" data-act="adm-ok">Ouvrir le paramétrage</button></div></div>
 <div class="md" id="m-w" style="width:400px"><div class="mh"><h3 id="m-w-t">Poids</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><p id="m-w-p" style="margin:0 0 10px;font-weight:700;color:var(--mu)"></p><div class="inl"><input class="inp" id="m-w-in" inputmode="decimal" placeholder="0,000" style="font-size:24px;font-weight:800;text-align:center;height:58px"><b style="font-size:18px">kg</b></div><p id="m-w-tot" style="margin:10px 0 0;font-size:18px;font-weight:800;text-align:center"></p></div><div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-p" data-act="w-ok">Ajouter</button></div></div>
+<div class="md" id="m-sel" style="width:620px"><div class="mh"><h3 id="sel-t">Transférer</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb" id="sel-b"></div><div class="mf" id="sel-f"></div></div>
+<div class="md" id="m-cli" style="width:560px"><div class="mh"><h3>👤 Compte client</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb">
+  <input class="inp" id="cli-q" placeholder="Nom, téléphone, n° de carte ou n° client…" autocomplete="off" style="width:100%">
+  <div id="cli-cur" style="margin-top:10px"></div><div id="cli-l" style="margin-top:6px"></div>
+  <details id="cli-new" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">+ Créer un nouveau client</summary>
+    <div class="row2" style="margin-top:8px"><input class="inp" id="cn-nom" placeholder="Nom"><input class="inp" id="cn-pre" placeholder="Prénom"></div>
+    <div class="row2" style="margin-top:8px"><input class="inp" id="cn-mob" placeholder="Mobile" inputmode="tel"><input class="inp" id="cn-mail" placeholder="E-mail (facultatif)" inputmode="email"></div>
+    <button class="btn btn-p" data-act="cli-create" style="width:100%;margin-top:8px">Créer et affecter à la vente</button><div id="cn-msg"></div></details>
+</div><div class="mf"><button class="btn btn-g" data-act="cli-none">Sans compte client</button><button class="btn btn-p" data-act="close">Fermer</button></div></div>
 <div class="md" id="m-cam" style="width:520px"><div class="mh"><h3>📷 Scanner un code-barres</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb"><div class="camf"><video class="camv" id="cam-v" playsinline muted></video><i></i></div><div id="cam-msg" style="margin-top:10px"></div></div></div>
 <div class="md" id="m-prq" style="width:560px"><div class="mh"><h3>🖨 Bons de préparation</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div><div class="mb" id="prq-l"></div><div class="mf"><button class="btn btn-g" data-act="close">Fermer</button><button class="btn btn-d" data-act="prq-retry">Réessayer tout</button></div></div>
 <div class="md" id="m-confirm" style="width:440px"><div class="mh"><h3 id="m-c-t">Confirmer</h3></div><div class="mb" id="m-c-b"></div><div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-r" data-act="confirm-yes" id="m-c-y">Confirmer</button></div></div>
 <div class="md" id="m-pay" style="width:640px"><div class="mh"><h3 id="pay-t">Encaisser</h3><button class="hbtn" style="background:var(--bg);color:var(--ink)" data-act="close">✕</button></div>
   <div class="mb"><div class="paytot"><span>Total à payer</span><strong id="pay-total"></strong></div><div id="pay-warn"></div>
+  <div class="split" id="pay-split"></div>
   <div class="sec" style="padding:0 0 6px">Touchez un mode de règlement</div><div class="pmodes" id="pay-modes"></div>
   <div id="pay-lines"></div><div class="paytot rest" id="pay-rest-b"><span id="pay-rest-l">Reste à payer</span><strong id="pay-rest"></strong></div></div>
   <div class="mf"><button class="btn btn-g" data-act="close">Annuler</button><button class="btn btn-p" data-act="pay-go" id="pay-go">Valider l'encaissement</button></div></div>
@@ -1339,8 +1357,14 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var tries = srcs.length ? next() : qry(cfg, "SELECT Produit AS P, Couleur AS C, Taille AS T FROM skus WHERE TRIM(EAN) IN " + inL + " LIMIT 1").then(function (d) { return d[0] || null; }, function () { return null; });
     tries.then(function (hit) {
       if (!hit) {
+        return qry(cfg, 'SELECT Client, Nom, Prenom, Societe, Mobile, Carte_Fidelite FROM clients WHERE Carte_Fidelite IN ' + inL + ' LIMIT 1').then(function (d) { return d[0] || null; }, function () { return null; }).then(function (cr) {
+          if (cr) { beep(true); setClient(cliRow(cr)); toast('👤 Carte fidélité : ' + cliName(cr) + ' affecté(e) à la vente', 'in', 3500); return; }
+          noHit();
+        });
+      }
+      function noHit() {
         beep(false);
-        showDone('Code-barres inconnu', '<p style="font-size:17px"><b>' + esc(raw) + '</b></p><div class="msg er">Ce code-barres n\'existe dans aucun article de la base OOPOS' + '.</div><p style="font-size:13px;color:var(--mu)">Recherché dans : ' + esc(srcs.length ? srcs.map(function (x) { return x.t + '.' + x.ce; }).join(', ') : 'skus.EAN') + '</p><p>Vérifiez dans le back-office OOPOS (recherche par code-barres) : si l\'article n\'y est pas, ajoutez ce code sur sa fiche puis synchronisez les articles.</p>');
+        return showDone('Code-barres inconnu', '<p style="font-size:17px"><b>' + esc(raw) + '</b></p><div class="msg er">Ce code-barres n\'existe dans aucun article de la base OOPOS' + '.</div><p style="font-size:13px;color:var(--mu)">Recherché dans : ' + esc(srcs.length ? srcs.map(function (x) { return x.t + '.' + x.ce; }).join(', ') : 'skus.EAN') + '</p><p>Vérifiez dans le back-office OOPOS (recherche par code-barres) : si l\'article n\'y est pas, ajoutez ce code sur sa fiche puis synchronisez les articles.</p>');
         return;
       }
       var pc = String(hit.P || '').trim(), it = itemOf(pc);
@@ -1495,7 +1519,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       var bill = pend.some(function (x) { return !x.local; });
       out[fbKey(label)] = { label: label, name: tableLabel(label), owner: t.owner ? t.owner.name : '', ownerCode: t.owner ? t.owner.code : '', covers: t.covers || 0,
         openedAt: t.openedAt || 0, billAt: bill ? Math.max.apply(null, pend.filter(function (x) { return !x.local; }).map(function (x) { return x.at || 0; })) : 0,
-        note: t.note || '', state: bill ? 'addition' : 'occupee', total: linesTotal(lines.map(function (l) { return { qty: l.q, price: l.p }; })), lines: lines, at: Date.now() };
+        note: t.note || '', client: t.client ? t.client.name : '', state: bill ? 'addition' : 'occupee', total: linesTotal(lines.map(function (l) { return { qty: l.q, price: l.p }; })), lines: lines, at: Date.now() };
     });
     return out;
   }
@@ -1561,6 +1585,166 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     }, function (e) { liveErr = e.message; }).then(next);
   }
   function liveStart() { if (liveOn()) { liveInfo(); livePush(true); if (!livePolling) livePoll(); } }
+
+
+  /* =================== TRANSFERT DE TABLE / SÉLECTION D'ARTICLES =================== */
+  // lignes d'une table : brouillon (d), validées sur la tablette (s, local), déjà en caisse (c : non transférables)
+  function selLines(t, forPay) {
+    var out = [];
+    t.sent.forEach(function (x, si) { if (x.paid) return; x.lines.forEach(function (l, li) { out.push({ k: 's' + si + '_' + li, l: l, max: l.qty, w: !!l.w, lock: !x.local && !forPay, where: x.local ? 'Validé' : 'En caisse' }); }); });
+    t.draft.forEach(function (l, li) { out.push({ k: 'd' + li, l: l, max: l.qty, w: !!l.w, lock: false, where: 'En saisie' }); });
+    return out;
+  }
+  // retire de la table les quantités choisies ; renvoie { draft: [...], sent: [...] } (copies des lignes retirées)
+  function takeLines(t, picks) {
+    var got = { draft: [], sent: [] };
+    Object.keys(picks).forEach(function (k) {
+      var q = picks[k]; if (!(q > 0)) return;
+      var l, list;
+      if (k.charAt(0) === 'd') { list = t.draft; l = list[+k.slice(1)]; }
+      else { var p = k.slice(1).split('_'); list = t.sent[+p[0]].lines; l = list[+p[1]]; }
+      if (!l) return;
+      q = l.w ? l.qty : Math.min(q, l.qty);
+      var c = JSON.parse(JSON.stringify(l)); c.qty = q; c.uid = uid();
+      (k.charAt(0) === 'd' ? got.draft : got.sent).push(c);
+      l.qty = l.w ? 0 : l.qty - q; l._rm = l.qty <= 0;
+    });
+    t.draft = t.draft.filter(function (l) { return !l._rm; });
+    t.sent.forEach(function (x) { x.lines = x.lines.filter(function (l) { return !l._rm; }); x.total = linesTotal(x.lines); });
+    t.sent = t.sent.filter(function (x) { return x.lines.length; });
+    return got;
+  }
+  function tableEmpty(t) { return !t.draft.length && !t.sent.some(function (x) { return !x.paid; }); }
+  function moveTo(src, dst, picks, full) {
+    var S = T(src), D = T(dst), wasFree = tableEmpty(D);
+    var got = takeLines(S, picks);
+    got.draft.forEach(function (l) { D.draft.push(l); });
+    if (got.sent.length) D.sent.push({ code: code4(), local: true, at: Date.now(), lines: got.sent, total: linesTotal(got.sent), note: '', moved: tableLabel(src) });
+    if (!D.openedAt) D.openedAt = S.openedAt || Date.now();
+    if (!D.owner) D.owner = S.owner || (vendeur ? { code: vendeur.code, name: vendeur.name } : null);
+    if (full) {
+      D.covers = wasFree ? (S.covers || D.covers) : (D.covers || 0) + (S.covers || 0);
+      if (S.note) D.note = D.note ? D.note + ' / ' + S.note : S.note;
+      if (S.client && !D.client) D.client = S.client;
+    }
+    if (tableEmpty(S) && !S.sent.length) delete tables[src];
+    saveAll();
+    if (got.sent.length) printPrep(dst, got.sent, '', 'TRANSFERT DEPUIS ' + tableLabel(src));
+    return got.draft.length + got.sent.length;
+  }
+  function openSel(mode) {
+    var t = T(ui.table);
+    ui.sel = { mode: mode, full: mode === 'tr', picks: {}, dst: null };
+    if (mode === 'pay') ui.sel.full = false;
+    selLines(t, mode === 'pay').forEach(function (x) { ui.sel.picks[x.k] = 0; });
+    renderSel(); openLayer('m-sel');
+  }
+  function renderSel() {
+    var t = T(ui.table), S = ui.sel, items = selLines(t, S.mode === 'pay'), isPay = S.mode === 'pay';
+    if (S.full) items.forEach(function (x) { S.picks[x.k] = x.lock ? 0 : x.max; });
+    var nLock = items.filter(function (x) { return x.lock; }).length;
+    $('sel-t').textContent = isPay ? '✂️ Encaisser une partie · ' + tableLabel(ui.table) : '⇄ Transférer · ' + tableLabel(ui.table);
+    var h = isPay ? '<p class="hint" style="margin-top:0">Choisissez les articles payés par cette personne. Le reste reste sur la table.</p>' :
+      '<div class="seltabs"><button data-act="sel-full" data-v="1" class="' + (S.full ? 'on' : '') + '">Toute la table</button><button data-act="sel-full" data-v="0" class="' + (S.full ? '' : 'on') + '">Certains articles</button></div>';
+    if (!S.full || isPay) {
+      h += items.map(function (x) {
+        var q = S.picks[x.k] || 0;
+        return '<div class="sl' + (x.lock ? ' lock' : '') + '"><div class="d"><b>' + esc(x.l.name) + '</b><small>' + (x.w ? fmtKg(x.l.qty) + ' kg' : x.l.qty + ' ×') + ' · ' + esc(x.where) + (x.l.note ? ' · ' + esc(x.l.note) : '') + (x.lock ? ' · déjà en caisse, non transférable' : '') + '</small></div>' +
+          (x.lock ? '' : x.w ? '<div class="st"><button data-act="sel-q" data-k="' + x.k + '" data-d="' + (q ? -1 : 1) + '">' + (q ? '✓' : '+') + '</button></div>'
+            : '<div class="st"><button data-act="sel-q" data-k="' + x.k + '" data-d="-1">−</button><b>' + q + '/' + x.max + '</b><button data-act="sel-q" data-k="' + x.k + '" data-d="1">+</button></div>') + '</div>';
+      }).join('');
+    } else {
+      var n = items.filter(function (x) { return !x.lock; }).length;
+      h += '<div class="msg in">' + n + ' article(s), ' + (t.covers || 0) + ' couvert(s)' + (t.note ? ', la note' : '') + (t.client ? ' et le client' : '') + ' seront déplacés.</div>';
+    }
+    if (nLock && !isPay) h += '<div class="msg er" style="margin-top:8px">' + nLock + ' article(s) sont déjà dans un panier de la caisse : ils restent sur ' + esc(tableLabel(ui.table)) + ' (OOPOS ne permet pas de modifier un panier).</div>';
+    var sum = items.reduce(function (s, x) { var q = S.picks[x.k] || 0; return s + (x.w ? (q ? 1 : 0) * x.l.qty : q) * r3(x.l.price * (1 - (x.l.remise || 0) / 100)); }, 0);
+    if (!isPay) {
+      var T2 = parseTables(cfg.tables), cur = ui.table;
+      h += '<div class="sec" style="padding:14px 0 0">Vers quelle table ?</div>' + T2.map(function (z) {
+        return '<div style="font-weight:800;font-size:12px;color:var(--mu);margin-top:10px">' + esc(z.name) + '</div><div class="dst">' + z.tables.filter(function (x) { return x !== cur; }).map(function (x) {
+          var tt = tables[x], busy = tt && !tableEmpty(tt), own = busy && tt.owner ? tt.owner.name : '';
+          return '<button data-act="sel-dst" data-t="' + esc(x) + '" class="' + (S.dst === x ? 'on' : busy ? 'busy' : '') + '">' + esc(tableShort(x)) + '<small>' + (busy ? esc(own || 'occupée') : 'libre') + '</small></button>';
+        }).join('') + '</div>';
+      }).join('');
+    }
+    $('sel-b').innerHTML = h;
+    var any = Object.keys(S.picks).some(function (k) { return S.picks[k] > 0; });
+    $('sel-f').innerHTML = '<button class="btn btn-g" data-act="close">Annuler</button>' + (isPay
+      ? '<button class="btn btn-p" data-act="sel-go"' + (any ? '' : ' disabled') + '>Encaisser ' + money(r3(sum)) + '</button>'
+      : '<button class="btn btn-p" data-act="sel-go"' + (any && S.dst ? '' : ' disabled') + '>' + (S.dst ? 'Transférer vers ' + esc(tableLabel(S.dst)) : 'Choisissez la table') + '</button>');
+  }
+  function selGo() {
+    var S = ui.sel, src = ui.table;
+    if (S.mode === 'pay') { closeLayers(); openPay(S.picks); return; }
+    var dst = S.dst; if (!dst) return;
+    var D = tables[dst], other = D && !tableEmpty(D) && D.owner && vendeur && D.owner.code !== vendeur.code;
+    var go = function () {
+      var n = moveTo(src, dst, S.picks, S.full);
+      closeLayers(); toast(n + ' article(s) transféré(s) de ' + tableLabel(src) + ' vers ' + tableLabel(dst) + ' ✓', 'in', 4000);
+      if (tables[src]) { renderProducts(); renderCart(); } else { show('s-plan'); renderPlan(); }
+    };
+    if (other && cfg.lock !== false) { closeLayers(); askPin(go); } else go();
+  }
+
+  /* =================== COMPTE CLIENT =================== */
+  var recentCli = LS.get('so_clients', []);
+  function cliName(r) { var n = [r.Prenom, r.Nom].filter(function (x) { return x && String(x).trim(); }).join(' ').trim(); return n || r.Societe || ('Client n° ' + r.Client); }
+  function cliRow(r) { return { id: r.Client, name: cliName(r), tel: r.Mobile || r.Telephone || '', card: r.Carte_Fidelite || '' }; }
+  function cliSearch(q) {
+    q = String(q || '').trim(); if (q.length < 2) return Promise.resolve([]);
+    var low = norm(q), loc = recentCli.filter(function (c) { return norm(c.name + ' ' + c.tel + ' ' + c.card + ' ' + c.id).indexOf(low) >= 0; });
+    if (isDemo()) {
+      var demoC = [{ id: 1201, name: 'Mohamed Ben Ali', tel: '98 123 456', card: '2900000012345' }, { id: 1202, name: 'Sarra Trabelsi', tel: '22 654 321', card: '' }, { id: 1203, name: 'Société Médina SARL', tel: '71 222 333', card: '' }];
+      return Promise.resolve(demoC.filter(function (c) { return norm(c.name + ' ' + c.tel + ' ' + c.card + ' ' + c.id).indexOf(low) >= 0; }));
+    }
+    var L = sqlStr(q + '%'), LL = sqlStr('%' + q.replace(/\s+/g, '') + '%'), E = sqlStr(q);
+    var sqls = ["SELECT Client, Nom, Prenom, Societe, Mobile, Telephone, Email, Carte_Fidelite FROM clients WHERE Nom LIKE " + L + " OR Prenom LIKE " + L + " OR Societe LIKE " + L + " OR CONCAT(Prenom, ' ', Nom) LIKE " + L + " OR REPLACE(Mobile, ' ', '') LIKE " + LL + " OR REPLACE(Telephone, ' ', '') LIKE " + LL + " OR Carte_Fidelite = " + E + " OR Client = " + E + " LIMIT 25",
+      "SELECT * FROM clients WHERE Nom LIKE " + L + " OR Prenom LIKE " + L + " OR Mobile LIKE " + LL + " LIMIT 25"];
+    var i = 0;
+    function next() {
+      if (i >= sqls.length) {   // sans droit api_query : recherche exacte
+        return Promise.all(['Mobile', 'Carte_Fidelite', 'Nom', 'Client'].map(function (f) {
+          return call(cfg, 'POST', 'recherche-clients.do', '', JSON.stringify({ Search: [{ Field: f, Value: q }] })).then(function (r) { return r.ok && r.json && r.json.result === 'ok' ? r.json.data || [] : []; });
+        })).then(function (a) { return [].concat.apply([], a); });
+      }
+      return qry(cfg, sqls[i++]).then(null, function () { return next(); });
+    }
+    return next().then(function (rows) {
+      var seen = {}, out = [];
+      rows.map(cliRow).concat(loc).forEach(function (c) { if (!seen[c.id] && String(c.id) !== String(cfg.client)) { seen[c.id] = 1; out.push(c); } });
+      return out;
+    }, function () { return loc; });
+  }
+  function setClient(c) {
+    var t = T(ui.table); t.client = c || null;
+    if (c) { recentCli = [c].concat(recentCli.filter(function (x) { return String(x.id) !== String(c.id); })).slice(0, 100); LS.set('so_clients', recentCli); }
+    if (!t.openedAt) t.openedAt = Date.now();
+    saveAll(); renderCart();
+  }
+  function renderCliCur() {
+    var t = T(ui.table);
+    $('cli-cur').innerHTML = t.client ? '<div class="clichip"><span>👤 ' + esc(t.client.name) + (t.client.tel ? ' · ' + esc(t.client.tel) : '') + ' · n° ' + esc(t.client.id) + '</span></div>' : '<p class="hint" style="margin:0">Aucun compte client : la vente sera au nom du client « SALLE ».</p>';
+  }
+  function renderCliList(list, q) {
+    $('cli-l').innerHTML = list.length ? list.map(function (c, i) { return '<button class="cr" data-act="cli-pick" data-i="' + i + '"><span style="font-size:22px">👤</span><span><b>' + esc(c.name) + '</b><small>' + [c.tel, c.card ? 'carte ' + c.card : '', 'n° ' + c.id].filter(Boolean).map(esc).join(' · ') + '</small></span></button>'; }).join('')
+      : (q && q.length >= 2 ? '<div class="empty" style="padding:12px">Aucun client trouvé. Créez-le ci-dessous.</div>' : (recentCli.length ? '<div class="sec" style="padding:4px 0">Clients récents</div>' + recentCli.slice(0, 8).map(function (c, i) { return '<button class="cr" data-act="cli-pick-r" data-i="' + i + '"><span style="font-size:22px">🕘</span><span><b>' + esc(c.name) + '</b><small>' + [c.tel, 'n° ' + c.id].filter(Boolean).map(esc).join(' · ') + '</small></span></button>'; }).join('') : ''));
+    ui.cliList = list;
+  }
+  var cliT = null;
+  function openCli() { $('cli-q').value = ''; $('cn-msg').innerHTML = ''; renderCliCur(); renderCliList([], ''); openLayer('m-cli'); setTimeout(function () { $('cli-q').focus(); }, 80); }
+  function cliCreate() {
+    var nom = $('cn-nom').value.trim(), pre = $('cn-pre').value.trim(), mob = $('cn-mob').value.trim(), mail = $('cn-mail').value.trim();
+    if (!nom && !pre) { $('cn-msg').innerHTML = '<div class="msg er">Saisissez au moins le nom.</div>'; return; }
+    if (isDemo()) { var dc = { id: 1300 + Math.floor(Math.random() * 99), name: (pre + ' ' + nom).trim(), tel: mob, card: '' }; setClient(dc); closeLayers(); toast('Client créé (démonstration)', 'in'); return; }
+    $('cn-msg').innerHTML = '<div class="msg in">Création dans OOPOS…</div>';
+    var rec = { Nom: nom.toUpperCase(), Prenom: pre, Mobile: mob, Email: mail, Magasin_Creation: cfg.magasin || '', Provenance: 'SMARTORDER' };
+    call(cfg, 'POST', 'import-clients.do', '', JSON.stringify([rec])).then(function (r) {
+      if (r.ok && r.json && r.json.result === 'ok' && r.json.data && r.json.data[0] && r.json.data[0].Client) {
+        setClient({ id: r.json.data[0].Client, name: (pre + ' ' + nom).trim(), tel: mob, card: '' }); closeLayers(); toast('Client créé dans OOPOS et affecté à la vente ✓', 'in', 3500);
+      } else $('cn-msg').innerHTML = '<div class="msg er">' + esc(r.ok ? plainError(r) : 'Pas de connexion avec OOPOS : création impossible hors ligne.') + '</div>';
+    });
+  }
 
   /* =================== TABLES =================== */
   function T(label) {
@@ -1660,7 +1844,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('o-title').textContent = isC ? '🛒 Vente comptoir' : tableLabel(ui.table);
     $('scanbar').classList.toggle('on', !cfg || cfg.scanTables !== false || isC);
     document.querySelector('#s-order .cov').style.display = isC ? 'none' : '';
-    $('o-sub').textContent = (vendeur ? vendeur.name : '') + (t.openedAt ? ' · ouverte depuis ' + mins(t.openedAt) : '');
+    $('o-sub').textContent = (t.client ? '👤 ' + t.client.name + ' · ' : '') + (vendeur ? vendeur.name : '') + (t.openedAt ? ' · ouverte depuis ' + mins(t.openedAt) : '');
+    $('b-cli').innerHTML = '👤<span class="lbl"> ' + esc(t.client ? t.client.name.split(' ')[0] : 'Client') + '</span>'; $('b-cli').classList.toggle('on', !!t.client);
+    var hasL = tableLines(t).length > 0;
+    $('b-tr').style.display = hasL ? '' : 'none';
+    $('b-paypart').style.display = cfg && cfg.pay && tableLines(t).length > 1 ? '' : 'none';
     $('cov').textContent = t.covers + ' couv.';
     var h = '';
     if (t.draft.length) {
@@ -1824,7 +2012,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
 
   /* =================== CALQUES =================== */
   function openLayer(id) { $('bk').classList.add('on'); $(id).classList.add('on'); }
-  function closeLayers() { if (typeof camStop === 'function') camStop(); ['m-note', 'm-var', 'm-pin', 'm-adm', 'm-w', 'm-cam', 'm-prq', 'm-confirm', 'm-pay', 'm-done', 'm-hist', 'cart'].forEach(function (i) { $(i).classList.remove('on'); }); $('bk').classList.remove('on'); }
+  function closeLayers() { if (typeof camStop === 'function') camStop(); ['m-note', 'm-var', 'm-pin', 'm-adm', 'm-w', 'm-sel', 'm-cli', 'm-cam', 'm-prq', 'm-confirm', 'm-pay', 'm-done', 'm-hist', 'cart'].forEach(function (i) { $(i).classList.remove('on'); }); $('bk').classList.remove('on'); }
   function confirmBox(title, html, yes, fn) { $('m-c-t').textContent = title; $('m-c-b').innerHTML = html; $('m-c-y').textContent = yes; ui.confirm = fn; openLayer('m-confirm'); }
   function askPin(fn) {
     if (!cfg || !cfg.pin) { fn(); return; }
@@ -1948,6 +2136,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     return { Produit: produit, Couleur: couleur || '', Taille: taille || '', Designation: designation || '', Quantite: qte, Prix_Vente: prix, Remise_Vente: remise || 0 };
   }
   function groupBill() { return cfg && cfg.nature === 'PANIER' && cfg.group !== 'each'; }
+  function clientOf(t) { return t && t.client && t.client.id ? t.client.id : (cfg.client || 0); }
   function buildTicket(label, t, code, lines, note) {
     var lignes = [L('$-', '', '', tableLabel(label) + ' - ' + t.covers + ' couverts - ' + (vendeur ? vendeur.name : ''), 0, 0, 0)];
     if (note === undefined) note = t.note;
@@ -1958,7 +2147,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     });
     if (note && note.trim()) lignes.push(L('$-', '', '', 'NOTE : ' + note.trim().slice(0, 200), 0, 0, 0));
     var tk = {
-      ID: code, Magasin: cfg.magasin, Caisse: cfg.caisse || 1, Client: cfg.client || 0,
+      ID: code, Magasin: cfg.magasin, Caisse: cfg.caisse || 1, Client: clientOf(t),
       Vendeur: vendeur ? vendeur.code : '',
       Observation: 'ID:' + tableLabel(label) + (label === CPT ? '' : ' · ' + t.covers + ' couv.') + ' #' + code,
       Lignes: lignes
@@ -2052,6 +2241,9 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
   function renderPay() {
     var st = payState(), modes = parseModes(cfg.modes);
     $('pay-total').textContent = money(st.total);
+    var np = ui.pay.parts || 1, part = r3(st.total / np), paidN = np > 1 ? Math.min(np, Math.floor((st.paid + 0.0005) / part)) : 0;
+    $('pay-split').innerHTML = 'Partager l\'addition :' + [1, 2, 3, 4, 5, 6, 8, 10].map(function (k) { return '<button data-act="pay-parts" data-n="' + k + '" class="' + (np === k ? 'on' : '') + '">' + (k === 1 ? 'Non' : k) + '</button>'; }).join('') +
+      (np > 1 ? '<span class="pp">👥 ' + np + ' personnes · ' + money(part) + ' par personne · ' + (np - paidN > 0 ? 'personne ' + (paidN + 1) + ' : touchez son mode de règlement' : 'toutes les parts sont réglées') + '</span>' : '');
     $('pay-modes').innerHTML = modes.length ? modes.map(function (m, i) { return '<button data-act="pay-add" data-i="' + i + '">' + esc(m.label) + '</button>'; }).join('')
       : '<div class="msg er" style="grid-column:1/-1">Aucun mode de règlement : ⚙ → section 2 → « Importer les modes de règlement OOPOS ».</div>';
     $('pay-lines').innerHTML = ui.pay.lines.map(function (l, i) {
@@ -2064,18 +2256,21 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('pay-rest').textContent = money(Math.abs(st.rest));
     $('pay-go').disabled = !ok || !ui.pay.lines.length;
   }
-  function openPay() {
-    var t = T(ui.table), ls = tableLines(t);
+  function picked(t, picks) {   // lignes correspondant à une sélection, sans modifier la table
+    var c = JSON.parse(JSON.stringify(t)), g = takeLines(c, picks); return g.sent.concat(g.draft);
+  }
+  function openPay(picks) {
+    var t = T(ui.table), ls = picks ? picked(t, picks) : tableLines(t);
     if (!ls.length) return;
-    ui.pay = { table: ui.table, total: linesTotal(ls), lines: [] };
+    ui.pay = { table: ui.table, total: linesTotal(ls), lines: [], picks: picks || null, parts: 1 };
     var inCaisse = t.sent.filter(function (s) { return !s.local && sentStatus(s.code) === 'sent' && !(outbox.filter(function (o) { return o.code === s.code; })[0] || {}).demo; });
-    $('pay-t').textContent = 'Encaisser ' + tableLabel(ui.table) + ' · ' + ls.reduce(function (s, l) { return s + l.qty; }, 0) + ' article(s)';
+    $('pay-t').textContent = (picks ? 'Encaisser une partie · ' : 'Encaisser ') + tableLabel(ui.table) + ' · ' + ls.reduce(function (s, l) { return s + (l.w ? 1 : l.qty); }, 0) + ' article(s)';
     $('pay-warn').innerHTML = inCaisse.length ? '<div class="msg er">' + inCaisse.length + ' envoi(s) de cette table sont déjà en caisse (réf. ' + inCaisse.map(function (s) { return '#' + s.code; }).join(', ') +
       '). L\'encaissement ici crée la vente complète : <b>supprimez ensuite ces paniers dans la caisse</b> pour ne pas encaisser deux fois.</div>' : '';
     renderPay(); openLayer('m-pay');
   }
   function payGo() {
-    var st = payState(), label = ui.pay.table, t = T(label), ls = tableLines(t);
+    var st = payState(), label = ui.pay.table, t = T(label), picks = ui.pay.picks, ls = picks ? picked(t, picks) : tableLines(t);
     var regs = ui.pay.lines.filter(function (l) { return Number(l.amount) > 0; }).map(function (l) { return { ModeReg: l.code, Montant: r3(Number(l.amount)) }; });
     var over = r3(-st.rest);
     if (over > 0) {   // rendu monnaie : on retire l'excédent du règlement en espèces
@@ -2088,15 +2283,16 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     var code = code4();
     var lignes = [L('$-', '', '', tableLabel(label) + ' - ' + t.covers + ' couverts - ' + (vendeur ? vendeur.name : ''), 0, 0, 0)];
     ls.forEach(function (l) { lignes.push(L(l.code, l.couleur, l.taille, l.name, l.qty, l.price, l.remise)); });
-    var ticket = { ID: code, Magasin: cfg.magasin, Caisse: cfg.caisse || 1, Client: cfg.client || 0, Vendeur: vendeur ? vendeur.code : '', Nature: 'VENTE',
+    var ticket = { ID: code, Magasin: cfg.magasin, Caisse: cfg.caisse || 1, Client: clientOf(t), Vendeur: vendeur ? vendeur.code : '', Nature: 'VENTE',
       Observation: 'ID:' + tableLabel(label) + ' · vente tablette #' + code, Lignes: lignes, Reglements: regs };
     if (label === CPT) ticket.Lignes[0] = L('$-', '', '', 'VENTE COMPTOIR - ' + (vendeur ? vendeur.name : ''), 0, 0, 0);
     var item = { kind: 'vente', code: code, label: label, ticket: ticket, status: 'pending', createdAt: Date.now(), date: today(), tries: 0, total: st.total,
-      rendu: st.rest < 0 ? r3(-st.rest) : 0, covers: label === CPT ? 0 : t.covers, vendeur: vendeur ? vendeur.name : '', modes: ui.pay.lines.map(function (l) { return l.label + ' ' + money(Number(l.amount) || 0); }).join(' + '),
+      rendu: st.rest < 0 ? r3(-st.rest) : 0, covers: label === CPT ? 0 : t.covers, vendeur: vendeur ? vendeur.name : '', modes: ui.pay.lines.map(function (l) { return l.label + ' ' + money(Number(l.amount) || 0); }).join(' + '), client: t.client ? t.client.name : '', partial: !!picks,
       saved: { table: JSON.parse(JSON.stringify(t)) } };
     outbox.push(item);
     if (label === CPT) printPrep(CPT, ls.slice(), t.note);
-    delete tables[label];   // la table est libérée : la vente part à OOPOS
+    if (picks) { takeLines(t, picks); if (tableEmpty(t) && !t.sent.length) delete tables[label]; }   // paiement partiel : le reste reste sur la table
+    else delete tables[label];   // la table est libérée : la vente part à OOPOS
     saveAll();
     ui.waitSale = code;
     closeLayers(); show('s-plan'); renderPlan();
@@ -2161,6 +2357,7 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     out.push({ t: lr(tableLabel(o.label), (o.covers ? o.covers + ' couv.' : '')) });
     out.push({ t: lr('Serveur : ' + (o.vendeur || ''), pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes())) });
     out.push({ t: 'Ticket : #' + o.code + (o.entete && o.entete !== '?' ? '   Pièce OOPOS n° ' + o.entete : '') });
+    if (o.client) out.push({ t: 'Client : ' + o.client });
     out.push({ t: da });
     (tk.Lignes || []).forEach(function (l) {
       if (String(l.Produit).charAt(0) === '$') return;
@@ -2344,6 +2541,12 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
     $('m-w-tot').textContent = wi && wv > 0 ? '= ' + money(r3(wv * r3(wi.variants[0].price * (1 - (wi.variants[0].remise || 0) / 100)))) : '';
   });
   $('m-w-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.querySelector('[data-act=w-ok]').click(); });
+  $('cli-q').addEventListener('input', function () {
+    var q = this.value; clearTimeout(cliT);
+    if (q.trim().length < 2) { renderCliList([], q); return; }
+    $('cli-l').innerHTML = '<div class="empty" style="padding:12px">Recherche…</div>';
+    cliT = setTimeout(function () { cliSearch(q).then(function (l) { if ($('cli-q').value === q) renderCliList(l, q); }); }, 350);
+  });
   $('adm-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') admTry(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkPaid(); processOutbox(); } });
 
@@ -2514,7 +2717,11 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
       case 'pay-open': openPay(); break;
       case 'pay-add':
         var pm = parseModes(cfg.modes)[+b.getAttribute('data-i')], pst = payState();
-        if (pm) { ui.pay.lines.push({ code: pm.code, label: pm.label, amount: pst.rest > 0 ? pst.rest : 0 }); renderPay(); }
+        if (pm) {
+          var np2 = ui.pay.parts || 1, part2 = r3(pst.total / np2), k2 = ui.pay.lines.length + 1;
+          var amt = np2 > 1 ? (pst.rest - part2 < 0.01 ? pst.rest : part2) : pst.rest;   // la dernière part absorbe l'arrondi
+          ui.pay.lines.push({ code: pm.code, label: (np2 > 1 ? 'Personne ' + k2 + ' · ' : '') + pm.label, amount: amt > 0 ? r3(amt) : 0 }); renderPay();
+        }
         break;
       case 'pay-del': ui.pay.lines.splice(+b.getAttribute('data-i'), 1); renderPay(); break;
       case 'pay-go':
@@ -2726,6 +2933,21 @@ textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-
         }
         break;
       case 'counter': openCounter(); break;
+      case 'tr-open': openSel('tr'); break;
+      case 'pay-part': openSel('pay'); break;
+      case 'sel-full': ui.sel.full = b.getAttribute('data-v') === '1'; if (!ui.sel.full) Object.keys(ui.sel.picks).forEach(function (k) { ui.sel.picks[k] = 0; }); renderSel(); break;
+      case 'sel-q':
+        var sk = b.getAttribute('data-k'), it0 = selLines(T(ui.table), ui.sel.mode === 'pay').filter(function (x) { return x.k === sk; })[0];
+        if (it0) { var nq = (ui.sel.picks[sk] || 0) + (+b.getAttribute('data-d')); ui.sel.picks[sk] = it0.w ? (nq > 0 ? it0.max : 0) : Math.max(0, Math.min(it0.max, nq)); renderSel(); }
+        break;
+      case 'sel-dst': ui.sel.dst = b.getAttribute('data-t'); renderSel(); break;
+      case 'sel-go': selGo(); break;
+      case 'pay-parts': ui.pay.parts = +b.getAttribute('data-n') || 1; ui.pay.lines = []; renderPay(); break;
+      case 'cli-open': openCli(); break;
+      case 'cli-pick': var cp = (ui.cliList || [])[+b.getAttribute('data-i')]; if (cp) { setClient(cp); closeLayers(); toast('👤 ' + cp.name + ' affecté(e) à la vente', 'in'); } break;
+      case 'cli-pick-r': var cr2 = recentCli[+b.getAttribute('data-i')]; if (cr2) { setClient(cr2); closeLayers(); toast('👤 ' + cr2.name + ' affecté(e) à la vente', 'in'); } break;
+      case 'cli-none': setClient(null); closeLayers(); toast('Vente au nom du client « SALLE »', 'in'); break;
+      case 'cli-create': cliCreate(); break;
       case 'live-newkey': $('c-livekey').value = newLiveKey(); liveLinkShow(); setMsg('live-msg', 'in', 'Nouvelle clé générée : enregistrez, puis mettez le nouveau lien dans le bouton de la caisse et la même clé sur les autres téléphones (export du paramétrage).'); break;
       case 'live-copy':
         liveLinkShow(); var lk = $('c-livelink').value;
